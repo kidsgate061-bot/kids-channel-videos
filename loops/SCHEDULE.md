@@ -14,4 +14,4 @@ Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily up
 | Slot | Video | Status |
 |---|---|---|
 | 2026-12-18 13:45 UTC | 001-lastpiece | rendering |
-| 2026-12-18 21:45 UTC | 002-sorter | rendering |
+| 2026-12-18 21:45 UTC | 002-sorter | ready |
