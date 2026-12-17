@@ -31,8 +31,8 @@ sc.render.resolution_percentage = RES
 sc.render.engine = ENGINE
 if ENGINE == "CYCLES":
     sc.cycles.device = "CPU"
-    sc.cycles.samples = 28
-    sc.cycles.adaptive_threshold = .05
+    sc.cycles.samples = 10
+    sc.cycles.adaptive_threshold = .08
     sc.cycles.use_denoising = False
     sc.cycles.max_bounces = 4
     sc.cycles.diffuse_bounces = 2
