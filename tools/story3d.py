@@ -441,7 +441,163 @@ def story_sandwich():
     girl.look(a + d * .4, -25); girl.mood(a + d * .7, "happy"); girl.blink(a + d * .55)
     return "He Left a Sandwich on the Same Bench Every Day"
 
-STORIES = {"sandwich": story_sandwich}
+
+def sapling(loc):
+    e = empty(loc)
+    cyl((0, 0, .16), .025, .32, (.4, .25, .12), parent=e, verts=8)
+    sphere((0, 0, .36), .13, (.3, .7, .2), parent=e, seg=12, rough=.8)
+    sphere((.07, .02, .3), .09, (.28, .62, .18), parent=e, seg=12, rough=.8)
+    e.scale = (0, 0, 0); return e
+
+def bigtree(loc, s=1.0):
+    e = empty(loc); col = (.18, .47, .14)
+    cyl((0, 0, 1.1 * s), .17 * s, 2.2 * s, (.32, .2, .11), r2=.11 * s, parent=e)
+    for dx, dy, dz, r in ((0, 0, 2.6, .95), (-.6, .1, 2.2, .7), (.6, -.1, 2.25, .72), (.1, .3, 3.1, .7), (-.2, -.4, 2.7, .6)):
+        sphere((dx * s, dy * s, dz * s), r * s, (col[0] * random.uniform(.85, 1.1), col[1] * random.uniform(.85, 1.1), col[2]), parent=e, seg=16, rough=.8)
+    e.scale = (0, 0, 0); return e
+
+def house(x, y, col, roof=(.65, .25, .18)):
+    cube((x, y, .7), (.8, .7, .7), col, bevel=.03)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.35, depth=.8, location=(x, y, 1.8), rotation=(0, 0, math.radians(45)))
+    o = bpy.context.object; o.scale = (1, .9, 1); assign(o, mat(roof, .7))
+    cube((x, y - .71, .45), (.18, .02, .3), (.35, .2, .1), bevel=.01)
+    for wx in (-.45, .45): cube((x + wx, y - .71, .95), (.16, .02, .16), (.6, .8, .95), bevel=.01)
+
+HILL = (0, 8); HR = 8.0; HH = 1.2
+def hz(x, y): return HH * math.sqrt(max(0, 1 - ((x - HILL[0]) ** 2 + (y - HILL[1]) ** 2) / HR ** 2))
+def on(x, y, dz=0): return (x, y, hz(x, y) + dz)
+
+def story_trees():
+    sky = world((.55, .75, 1.0), 1.0); lights()
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 10, 0)); g = bpy.context.object; assign(g, mat((.27, .56, .19), .9))
+    sphere((HILL[0], HILL[1], 0), (HR, HR, HH), (.3, .6, .2), seg=48, rough=.9)
+    for x, y, s_ in ((-9, 3, 1.2), (9, 14, 1.4), (-12, 16, 1.5), (14, 6, 1.2)): tree(x, y, s_)
+    house(-3.5, -2.2, (.95, .9, .8)); bush(-6, 0, .7); bush(9, 1, .8)
+    # the hot town (far to the right)
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(40, 6, .01)); tg = bpy.context.object; assign(tg, mat((.78, .66, .35), .9))
+    for (x, y), c in zip(((36, 3), (40, 4.5), (44.5, 3), (37.5, 8), (43, 8.5), (47, 6)), ((.95, .85, .7), (.9, .75, .6), (.85, .88, .9), (.95, .9, .75), (.9, .8, .8), (.8, .85, .75))):
+        house(x, y, c)
+    sun_disc = empty((52, 60, 26)); sphere((0, 0, 0), 4.5, (1, .85, .4), parent=sun_disc, emit=6); sun_disc.scale = (0, 0, 0)
+    pos = [(-1.2, 6.05), (.2, 5.75), (1.35, 6.9), (1.85, 6.45)]
+    random.seed(11)
+    while len(pos) < 26:
+        a = random.uniform(0, 2 * math.pi); r = random.uniform(.6, 5.2)
+        x, y = HILL[0] + math.cos(a) * r, HILL[1] + math.sin(a) * r
+        if all((x - px) ** 2 + (y - py) ** 2 > .8 for px, py in pos): pos.append((x, y))
+    saps = [sapling(on(x, y, -.02)) for x, y in pos]
+    SEAT = (2.3, 3.5)
+    bigpos = [p_ for i, p_ in enumerate(pos) if i % 2 == 0 and not (p_[1] < 4.6 and abs(p_[0] - SEAT[0]) < 2.4)][:12] + [(SEAT[0] - .2, SEAT[1] + .9)]
+    bigs = [bigtree(on(x, y, -.05), random.uniform(.8, 1.0)) for x, y in bigpos]
+    def pop(o, t, s_=1.0): ks(o, t, 0); ks(o, t + .25, s_ * 1.25); ks(o, t + .4, s_)
+
+    boy = Person(.78, top=(.25, .55, .85), pants=(.35, .3, .25), hair=(.15, .08, .04), kid=True, shoes=(.45, .4, .35))
+    k1 = Person(.82, top=(.2, .65, .3), pants=(.15, .15, .2), hair=(.85, .6, .2), kid=True)
+    k2 = Person(.8, top=(.6, .25, .7), pants=(.2, .25, .5), hair=(.1, .06, .03), kid=True)
+    man = Person(1.06, top=(.25, .55, .85), pants=(.35, .3, .25), hair=(.15, .08, .04), beard=True)
+    a1 = Person(1.04, top=(.2, .65, .3), pants=(.15, .15, .2), hair=(.85, .6, .2))
+    a2 = Person(1.0, top=(.6, .25, .7), pants=(.2, .25, .5), hair=(.1, .06, .03), beard=True)
+    fam = [Person(h_, top=c, pants=(.2, .25, .4), hair=hc, kid=kd) for h_, c, hc, kd in
+           ((1.0, (.9, .55, .1), (.2, .1, .05), False), (.95, (.85, .3, .4), (.5, .3, .1), False), (.7, (.95, .85, .2), (.2, .1, .05), True),
+            (1.02, (.3, .3, .35), (.6, .6, .6), False), (.72, (.3, .8, .7), (.1, .05, .02), True))]
+    hs_man = sapling((0, 0, .02)); hs_man.parent = man.hand
+    mud = sphere(OFF, (.7, .5, .02), (.3, .2, .1), rough=.3)
+    bgc = sky.inputs[0]
+    def skycol(t, col, sun_e=None, sun_c=None):
+        bgc.keyframe_insert("default_value", frame=F(t) - 1); bgc.default_value = (*col, 1); bgc.keyframe_insert("default_value", frame=F(t))
+        if sun_e is not None:
+            SUN.data.keyframe_insert("energy", frame=F(t) - 1); SUN.data.energy = sun_e; SUN.data.keyframe_insert("energy", frame=F(t))
+        if sun_c is not None:
+            SUN.data.keyframe_insert("color", frame=F(t) - 1); SUN.data.color = sun_c; SUN.data.keyframe_insert("color", frame=F(t))
+    def laugh(k, t0, t1, point=True):
+        k.mood(t0, "happy"); t = t0
+        while t < t1 - .3:
+            kr(k.body, t, (0, 0, 0)); kr(k.body, t + .15, (12, 0, 0)); t += .3
+        kr(k.body, t1, (0, 0, 0))
+        if point: kr(k.arms[1], t0, (0, 0, 0)); kr(k.arms[1], t0 + .25, (-85, 0, 0)); kr(k.arms[1], t1, (-85, 0, 0))
+    def plant(t, x, y, i, d):
+        boy.place(t, on(x, y + .45), 0); boy.mood(t, "neutral")
+        boy.reach(t + d * .1, d * .5, ang=-70, bend=38); pop(saps[i], t + d * .3); boy.mood(t + d * .55, "happy")
+    cam_hill = lambda t, x, y: cam(t, (x + 1.2, y - 3.0, hz(x, y) + 1.0), (x, y + .2, hz(x, y) + .45), 36)
+
+    # 0 — every time someone was mean, he planted a tree
+    a, b = shot(0); d = b - a
+    cam(a, (-.4, 3.0, 2.0), (-1.2, 6.2, 1.45), 38, loc2=(-.6, 3.6, 1.9), t2=b)
+    plant(a, *pos[0], 0, d)
+    # 1 — laughed at his old shoes … he planted one
+    a, b = shot(1); d = b - a
+    cam(a, (5.4, -3.6, 1.1), (6.2, .1, .7), 34)
+    boy.place(a, (5.4, -.5, 0), 40); boy.mood(a, "sad"); boy.look(a, 0, -28)
+    k1.place(a, (6.5, .25, 0), -130); k2.place(a, (7.2, .6, 0), -120)
+    laugh(k1, a, a + d * .55); laugh(k2, a + .1, a + d * .55, False)
+    cam_hill(a + d * .55, *pos[1]); plant(a + d * .55, *pos[1], 1, d * .45)
+    k1.hide(a + d * .55); k2.hide(a + d * .55)
+    # 2 — pushed into the mud … he planted two
+    a, b = shot(2); d = b - a
+    cam(a, (4.0, -3.4, 1.0), (5.8, 0, .55), 34)
+    boy.place(a, (5.4, -.5, 0), 40); boy.mood(a, "neutral")
+    k1.place(a, (6.05, .05, 0), -130); k2.place(a, (6.9, .55, 0), -120); laugh(k2, a, a + d * .55, False)
+    k1.reach(a + d * .05, .4, side=0, ang=-80, bend=15); k1.reach(a + d * .05, .4, side=1, ang=-80, bend=15)
+    boy.mood(a + d * .1, "surprised"); kr(boy.root, a + d * .12, (0, 0, 40)); kr(boy.root, a + d * .25, (-78, 0, 40))
+    cut(mud, a + d * .1, loc=(5.2, -.85, .01)); boy.mood(a + d * .3, "sad")
+    cam_hill(a + d * .55, 1.6, 6.7); plant(a + d * .55, 1.6, 6.95, 2, d * .45); pop(saps[3], a + d * .55 + d * .45 * .45)
+    k1.hide(a + d * .55); k2.hide(a + d * .55); cut(mud, a + d * .55, loc=OFF)
+    # 3 — the hill fills with little trees
+    a, b = shot(3); d = b - a
+    cam(a, (0, 2.0, 2.4), (0, 7.5, 1.2), 32, loc2=(0, -1.8, 4.0), tgt2=(0, 7.5, .8), t2=b)
+    boy.place(a, on(-.4, 7.6), 0); boy.mood(a, "happy")
+    for i in range(4, len(saps)): pop(saps[i], a + .3 + (i - 4) / (len(saps) - 4) * d * .7)
+    # 4 — the weird tree kid
+    a, b = shot(4); d = b - a
+    cam(a, (3.8, -2.0, 1.15), (1.6, 3.6, 1.0), 34)
+    boy.place(a, on(.6, 4.4), 160); boy.mood(a, "happy"); boy.wave(a + d * .3, b, 1)
+    k1.place(a, (2.7, 1.3, 0), 160); k2.place(a, (3.4, 1.5, 0), 170)
+    laugh(k1, a, b); laugh(k2, a + .1, b, False)
+    # 5 — twenty years later, the hottest summer
+    a, b = shot(5); d = b - a
+    k1.hide(a); k2.hide(a); boy.hide(a)
+    for sp in saps: ks(sp, a - .05, sp.scale.x if sp.scale.x else 1); ks(sp, a, 0)
+    for bt in bigs: ks(bt, a - .05, 0); ks(bt, a, 1)
+    skycol(a, (1.0, .62, .32), 4.5, (1, .75, .45)); cut(sun_disc, a, s=1)
+    cam(a, (40, -5.6, 1.7), (40, 3, 1.6), 30, loc2=(40, -4.6, 1.5), t2=b)
+    for pp, (x, y) in zip(fam[:3], ((38.6, -.4), (40.3, -.9), (41.6, -.2))):
+        pp.place(a, (x, y, 0), random.uniform(-25, 25)); pp.mood(a, "worried"); pp.wave(a + random.uniform(0, .5), b, 1)
+    # 6 — no shade anywhere… except one place
+    a, b = shot(6); d = b - a
+    cam(a, (40, -6.0, 1.6), (40, 4, 1.5), 30, loc2=(26, -9, 4), tgt2=(0, 8, 3.2), t2=a + d * .8)
+    for pp in fam[:3]: kr(pp.root, a + d * .3, [math.degrees(v) for v in pp.root.rotation_euler]); kr(pp.root, a + d * .5, (0, 0, -80)); pp.mood(a + d * .5, "surprised")
+    # 7 — the hill behind his house
+    a, b = shot(7); d = b - a
+    for pp in fam[:3]: pp.hide(a)
+    cam(a, (1.0, -2.5, 2.0), (0, 8, 2.8), 30, loc2=(.6, -.5, 2.3), t2=b)
+    # 8 — every family climbs up to sit in the shade
+    a, b = shot(8); d = b - a
+    cam(a, (4.6, .6, 2.1), (-.2, 6.2, 1.4), 30, loc2=(4.2, 1.4, 2.1), t2=b)
+    seats = [(bx + .5, by - .6) for bx, by in bigpos[:9]]
+    for pp, (x, y) in zip(fam, seats):
+        pp.sit(a, on(x, y, -(pp.hip - .07) * pp.root.scale.x), random.uniform(-40, 40)); pp.mood(a, "happy")
+    for pp, (x0, y0), (x1, y1) in zip((a1, a2), ((-2.5, .8), (-1.6, .4)), ((-1.4, 3.6), (-.6, 3.3))):
+        pp.place(a, (x0, y0, 0), 0); pp.walk(a, b, (x0, y0, 0), on(x1, y1)); pp.mood(a, "worried")
+    man.place(a, on(*seats[5], 0), 180); man.mood(a, "happy")
+    # 9 — even the kids who laughed at him
+    a, b = shot(9); d = b - a
+    sx, sy = SEAT
+    for pp, dx in ((a1, -.35), (a2, .35)):
+        pp.sit(a, on(sx + dx, sy, -(pp.hip - .07) * pp.root.scale.x), 0); pp.mood(a, "worried"); pp.look(a, 0, -15, .01)
+    cam(a, (sx + .3, sy - 2.6, hz(sx, sy) + .8), (sx, sy, hz(sx, sy) + .45), 40, loc2=(sx + .2, sy - 2.0, hz(sx, sy) + .75), t2=b)
+    man.hide(a)
+    # 10 — he just hands each of them a little tree
+    a, b = shot(10); d = b - a
+    cam(a, (sx - .9, sy - 2.9, hz(sx, sy) + 1.0), (sx + .35, sy - .1, hz(sx, sy) + .55), 34)
+    man.place(a, on(sx + 2.2, sy + .3), -110); man.mood(a, "neutral")
+    ks(hs_man, a, 1.3)
+    man.walk(a + .1, a + d * .35, on(sx + 2.2, sy + .3), on(sx + .8, sy - .45))
+    man.turn(a + d * .35, a + d * .42, -125)
+    kr(man.arms[1], a + d * .42, (0, 0, 0)); kr(man.arms[1], a + d * .55, (-70, 0, 0)); kr(man.arms[1], b, (-70, 0, 0))
+    a2.look(a + d * .4, 40, 10); a2.mood(a + d * .6, "surprised"); a2.mood(a + d * .78, "happy"); man.mood(a + d * .7, "happy")
+    a1.look(a + d * .5, 40, 10); a1.mood(a + d * .8, "happy")
+    return "Every Time They Bullied Him, He Planted a Tree"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
