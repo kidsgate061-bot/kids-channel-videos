@@ -39,8 +39,11 @@ Compare views per video, write down which topics and formats won, make more of t
 ## Getting better every week (the user's ask: better animation, 3D and cartoons)
 Every new story adds at least one visual upgrade to tools/story3d.py, then keeps it for all later stories:
 1. Softer, richer light: a real sky texture, warm bounce light, and soft shadows.
+   ✅ (story 003) night scenes with street lamps, glowing windows, car headlights and lightning.
 2. Better characters: rounder bodies, bendy knees and elbows, hands, blinking, and mouths that move with feelings.
 3. Camera like a film: depth of field (blurry background), slow push-ins, and over-the-shoulder shots.
+   ✅ (story 003) depth of field (DOF) and cameras that follow a walking character (cam(follow=...)).
 4. Living sets: grass, flowers, birds, moving clouds, and rain or leaves when the story needs them.
+   ✅ (story 003) real falling rain (rain()), a wet shiny road, and a street set (street()).
 5. More sets: a home, a school, a street, a shop, and a beach.
 6. Smoother motion: 30 fps renders and higher sample counts as soon as render time allows.

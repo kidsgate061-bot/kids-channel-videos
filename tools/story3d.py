@@ -316,10 +316,16 @@ def park():
         sphere((random.uniform(-9, 9), random.uniform(1, 10), .02), .05, (1, 1, .9) if i % 3 else (1, .6, .7), seg=8)
 
 # ------------------------------------------------------------------ cameras: one per shot, switched with markers
-def cam(t, loc, tgt, lens=30, loc2=None, tgt2=None, t2=None):
+DOF = None   # set to an f-stop (e.g. 3.5) for a film-like blurred background
+def cam(t, loc, tgt, lens=30, loc2=None, tgt2=None, t2=None, focus=None, follow=None):
+    """follow=a Person: the camera keeps aiming at that person's chest (tgt is then ignored)."""
     c = bpy.data.cameras.new("c"); c.lens = lens; c.clip_end = 200
     o = bpy.data.objects.new("c", c); sc.collection.objects.link(o); o.location = loc
-    g = empty(tgt); tc = o.constraints.new("TRACK_TO"); tc.target = g; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+    g = empty((0, 0, .85), follow.root) if follow else empty(tgt)
+    if follow: tgt2 = None
+    tc = o.constraints.new("TRACK_TO"); tc.target = g; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+    if DOF:
+        c.dof.use_dof = True; c.dof.aperture_fstop = DOF; c.dof.focus_object = focus or g
     if loc2 or tgt2:
         if loc2: kl(o, t, loc); kl(o, t2, loc2)
         if tgt2: kl(g, t, tgt); kl(g, t2, tgt2)
@@ -597,7 +603,176 @@ def story_trees():
     a1.look(a + d * .5, 40, 10); a1.mood(a + d * .8, "happy")
     return "Every Time They Bullied Him, He Planted a Tree"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees}
+
+def umbrella(parent, col=(.15, .35, .85), z=1.55):
+    e = empty((.13, -.02, 0), parent)
+    bpy.ops.mesh.primitive_cone_add(vertices=10, radius1=.58, radius2=.02, depth=.24, location=(0, 0, z))
+    o = bpy.context.object; smooth(o); assign(o, mat(col, .35)); o.parent = e
+    m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .01
+    cyl((0, 0, z - .42), .012, .84, (.2, .2, .22), parent=e, verts=8)
+    sphere((0, 0, z + .13), .025, (.2, .2, .22), parent=e, seg=8)
+    e.scale = (0, 0, 0); return e
+
+def car(col=(.75, .1, .1)):
+    e = empty(OFF)
+    cube((0, 0, .45), (1.05, .48, .26), col, parent=e, bevel=.1)
+    cube((-.1, 0, .86), (.6, .44, .2), col, parent=e, bevel=.1)
+    for wx in (-.08,):
+        cube((wx + .22, 0, .88), (.25, .45, .14), (.35, .45, .55), parent=e, bevel=.04)
+    for x in (-.65, .65):
+        for y in (-.48, .48): cyl((x, y, .22), .22, .14, (.05, .05, .05), rot=(90, 0, 0), parent=e)
+    for y in (-.3, .3): sphere((1.04, y, .5), (.04, .1, .07), (1, .95, .8), parent=e, emit=8)
+    for y in (-.3, .3):
+        l = bpy.data.lights.new("hl", "SPOT"); l.energy = 300; l.spot_size = math.radians(50); l.color = (1, .95, .8)
+        lo = bpy.data.objects.new("hl", l); sc.collection.objects.link(lo); lo.parent = e
+        lo.location = (1.1, y, .5); lo.rotation_euler = (0, math.radians(95), 0)
+    return e
+
+def rain(area=(0, 2, 6.5), size=(14, 10)):
+    """Falling rain streaks (a particle system); the emitter is moved away when the rain should stop."""
+    bpy.ops.mesh.primitive_cylinder_add(vertices=4, radius=.005, depth=.35, rotation=(0, math.radians(90), 0))
+    st = bpy.context.object; bpy.ops.object.transform_apply(rotation=True); assign(st, mat((.75, .82, .95), .2, emit=1.2))
+    st.location = OFF
+    bpy.ops.mesh.primitive_plane_add(size=1, location=area); em = bpy.context.object; em.scale = (size[0], size[1], 1)
+    ps = em.modifiers.new("rain", "PARTICLE_SYSTEM").particle_system; ps.seed = 3; pst = ps.settings
+    pst.count = int(500 * DUR); pst.frame_start = -40; pst.frame_end = F(DUR); pst.lifetime = 40
+    pst.normal_factor = 0; pst.object_align_factor = (0, 0, -9); pst.render_type = "OBJECT"; pst.instance_object = st
+    pst.particle_size = 1; pst.use_rotations = True; pst.rotation_mode = "VEL"; em.show_instancer_for_render = False
+    pst.use_emit_random = True
+    return em
+
+def street(night_windows=True):
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 10, 0)); g = bpy.context.object; assign(g, mat((.2, .32, .16), .9))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, .006)); r = bpy.context.object; r.scale = (60, 3.2, 1); assign(r, mat((.12, .12, .13), .12))
+    for x in range(-28, 30, 3): cube((x, 0, .012), (.6, .05, .002), (.9, .85, .6), bevel=0)
+    cube((0, 2.4, .06), (30, .8, .06), (.55, .55, .55), bevel=.01)
+    # bus stop
+    for x in (1.2, 2.8): cyl((x, 3.05, 1.1), .03, 2.2, (.25, .25, .28))
+    cube((2.0, 3.05, 2.2), (1.0, .45, .04), (.3, .32, .35), bevel=.01)
+    cube((2.0, 3.25, 1.2), (.9, .02, .8), (.7, .8, .85), bevel=.0)
+    cube((2.0, 3.05, .45), (.7, .15, .04), (.4, .3, .2), bevel=.01)
+    cyl((.6, 2.7, 1.1), .025, 2.2, (.25, .25, .28)); cube((.6, 2.68, 2.15), (.2, .02, .2), (.15, .5, .9), bevel=.02)
+    for x in (-7, 6.5, 14):
+        cyl((x, 2.1, 1.6), .05, 3.2, (.1, .1, .12)); sphere((x, 2.1, 3.25), (.16, .16, .2), (1, .85, .55), emit=6)
+        l = bpy.data.lights.new("lp", "POINT"); l.energy = 120; l.color = (1, .8, .5); lo = bpy.data.objects.new("lp", l); sc.collection.objects.link(lo); lo.location = (x, 2.1, 3.0)
+    for x, c in ((-9, (.85, .8, .7)), (-4.5, (.7, .78, .85)), (5, (.85, .75, .7)), (9.5, (.8, .85, .75))):
+        house(x, 5.6, c)
+        for wx in (-.45, .45): cube((x + wx, 5.6 - .72, .95), (.15, .01, .15), (1, .8, .45), bevel=0).data.materials[0] = mat((1, .8, .45), .5, emit=3)
+    for x in (-12, 12, 16): tree(x, 8, 1.2)
+
+def story_umbrella():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 16
+    sky = world((.45, .5, .58), .8); lights(); SUN.data.energy = 1.2; SUN.data.color = (.8, .85, 1)
+    street()
+    rn = rain()
+    bgc, bgs = sky.inputs[0], sky.inputs[1]
+    man = Person(1.0, top=(.2, .3, .45), pants=(.18, .18, .2), hair=(.12, .08, .05))
+    girl = Person(.62, top=(1, .8, .1), pants=(.25, .3, .55), hair=(.08, .05, .03), kid=True, pigtails=True)
+    lady = Person(.92, top=(.55, .2, .35), pants=(.3, .3, .32), old=True, cap=(.55, .2, .35))
+    wife = Person(.96, top=(.8, .35, .5), pants=(.25, .25, .35), hair=(.35, .2, .1))
+    woman = Person(.98, top=(1, .8, .1), pants=(.2, .22, .35), hair=(.08, .05, .03))
+    um = umbrella(man.root); ug = umbrella(girl.root); ul = umbrella(lady.root, z=1.5); uw = umbrella(woman.root)
+    bag = cube(OFF, (.13, .1, .16), (.85, .7, .45), bevel=.02)
+    mycar = car((.2, .45, .7)); hercar = car((.85, .85, .8))
+    rack = empty(OFF)
+    for i in range(14):
+        a = i / 14 * 2 * math.pi
+        cyl((math.cos(a) * .12, math.sin(a) * .12, .45), .012, .9, (.15, .35, .85), rot=(math.cos(a) * 8, math.sin(a) * 8, 0), parent=rack, verts=6)
+    cyl((0, 0, .25), .2, .5, (.3, .3, .32), parent=rack)
+    def hold(p, u, t, on=True):
+        ks(u, t - .04, tuple(u.scale)); ks(u, t, 1 if on else 0)
+        kr(p.arms[1], t, (-35, 0, 0) if on else (0, 0, 0))
+    def drop(t, a, b): cut(rn, t, loc=(0, 2, 6.5) if a else OFF)
+
+    # 0 — every time it rained, he gave his umbrella away
+    a, b = shot(0); d = b - a
+    cam(a, (-3.4, -1.6, 1.4), None, 34, loc2=(-.6, -1.4, 1.35), t2=b, follow=man)
+    man.place(a, (-4.5, 2.6, .12), -90); hold(man, um, a); man.mood(a, "happy")
+    man.walk(a, b, (-4.5, 2.6, .12), (.4, 2.6, .12)); kr(man.arms[1], a + .01, (-35, 0, 0))
+    girl.place(a, (1.7, 2.75, .12), 10); girl.mood(a, "sad"); girl.lean(a, 6, .3, axis=0)
+    # 1 — a girl at the bus stop… an old woman with bags
+    a, b = shot(1); d = b - a
+    cam(a, (1.5, .3, 1.05), (1.4, 2.7, .95), 38, focus=girl.root)
+    man.place(a, (.85, 2.6, .12), -80); hold(man, um, a); kr(man.arms[1], a, (-35, 0, 0)); man.mood(a, "happy")
+    girl.place(a, (1.7, 2.75, .12), -70); girl.mood(a, "sad")
+    man.reach(a + d * .12, .7, side=1, ang=-60, bend=15); hold(man, um, a + d * .3, False); hold(girl, ug, a + d * .3); girl.mood(a + d * .32, "happy")
+    girl.hide(a + d * .5); man.hide(a + d * .5)
+    cam(a + d * .5, (-5.0, .4, 1.1), (-6.0, 2.6, .95), 36, focus=lady.root)
+    lady.place(a + d * .5, (-6.2, 2.65, .12), 90); lady.mood(a + d * .5, "worried"); cut(bag, a + d * .5, loc=(-6.0, 2.4, .28))
+    man.place(a + d * .5, (-4.6, 2.6, .12), -90); hold(man, um, a + d * .5); kr(man.arms[1], a + d * .5, (-35, 0, 0))
+    man.walk(a + d * .5, a + d * .72, (-4.6, 2.6, .12), (-5.35, 2.55, .12)); man.reach(a + d * .74, .6, ang=-55)
+    hold(man, um, a + d * .86, False); hold(lady, ul, a + d * .86); lady.mood(a + d * .88, "happy")
+    # 2 — walks home soaking wet; buys a new one next day
+    a, b = shot(2); d = b - a
+    lady.hide(a); cut(bag, a, loc=OFF)
+    cam(a, (-1.2, .2, 1.3), None, 34, loc2=(-3.4, .4, 1.25), t2=a + d * .55, follow=man)
+    man.place(a, (-1.0, 2.55, .12), 90); man.mood(a, "happy"); man.walk(a, a + d * .55, (-1.0, 2.55, .12), (-5.0, 2.55, .12))
+    for e in man.eyes: pass
+    drop(a + d * .55, False, None)
+    bgc.keyframe_insert("default_value", frame=F(a + d * .55) - 1); bgc.default_value = (.6, .78, 1, 1); bgc.keyframe_insert("default_value", frame=F(a + d * .55))
+    SUN.data.keyframe_insert("energy", frame=F(a + d * .55) - 1); SUN.data.energy = 3.0; SUN.data.keyframe_insert("energy", frame=F(a + d * .55))
+    cam(a + d * .55, (-4.5, .3, 1.2), (-4.5, 3.8, 1.0), 32, focus=man.root)
+    man.place(a + d * .55, (-4.5, 3.4, .12), 0); man.mood(a + d * .55, "happy"); hold(man, um, a + d * .55); kr(man.arms[1], a + d * .55, (-35, 0, 0))
+    ks(um, a + d * .55 + .3, 1.15); ks(um, a + d * .55 + .5, 1)
+    # 3 — his wife called him crazy; fourteen umbrellas
+    a, b = shot(3); d = b - a
+    cam(a, (-4.1, 2.0, 1.15), (-4.4, 4.6, .9), 34, focus=wife.root)
+    man.place(a, (-3.7, 4.1, .12), -150); hold(man, um, a, False); man.mood(a, "happy")
+    wife.place(a, (-4.9, 4.55, 0), 160); wife.mood(a, "worried")
+    for arm, sg in zip(wife.arms, (1, -1)): kr(arm, a, (0, sg * 40, 0))
+    for i in range(6): wife.look(a + .3 + i * .35, 18 if i % 2 else -18, 0, .17)
+    cut(rack, a, loc=(-4.45, 4.2, 0))
+    man.lean(a + d * .5, 0, .2); kr(man.arms[0], a + d * .55, (0, -50, 0)); kr(man.arms[1], a + d * .55, (0, 50, 0))
+    # 4 — one stormy night, his car broke down far from home
+    a, b = shot(4); d = b - a
+    wife.hide(a); cut(rack, a, loc=OFF); drop(a, True, None)
+    bgc.keyframe_insert("default_value", frame=F(a) - 1); bgc.default_value = (.08, .1, .18, 1); bgc.keyframe_insert("default_value", frame=F(a))
+    SUN.data.keyframe_insert("energy", frame=F(a) - 1); SUN.data.energy = .7; SUN.data.keyframe_insert("energy", frame=F(a))
+    SUN.data.keyframe_insert("color", frame=F(a) - 1); SUN.data.color = (.6, .7, 1); SUN.data.keyframe_insert("color", frame=F(a))
+    for t in (a + d * .35, a + d * .4, a + d * .9):  # lightning
+        bgs.keyframe_insert("default_value", frame=F(t) - 1); bgs.default_value = 6; bgs.keyframe_insert("default_value", frame=F(t)); bgs.default_value = .8; bgs.keyframe_insert("default_value", frame=F(t) + 2)
+    cam(a, (3.5, -3.6, 1.3), (1.5, -.6, .7), 30, focus=mycar)
+    cut(mycar, a, loc=(-6, -.8, 0)); kl(mycar, a, (-6, -.8, 0)); kl(mycar, a + d * .45, (1.2, -.8, 0)); kl(mycar, a + d * .6, (1.6, -.8, 0))
+    man.place(a, OFF, 0); man.place(a + d * .62, (2.0, -1.5, 0), -60); man.mood(a + d * .62, "worried")
+    man.walk(a + d * .64, a + d * .9, (2.0, -1.5, 0), (2.9, -.8, 0)); man.look(a + d * .92, 0, -25)
+    # 5 — no phone, no umbrella, just rain
+    a, b = shot(5); d = b - a
+    cam(a, (3.0, -3.8, .9), (3.0, -.7, 1.0), 40, loc2=(3.0, -3.1, .95), t2=b, focus=man.root)
+    man.place(a, (3.0, -.75, 0), 0); man.mood(a, "sad")
+    for arm, sg in zip(man.arms, (1, -1)): kr(arm, a, (-55, 0, sg * -35))
+    man.blink(a + d * .5)
+    # 6 — headlights; a young woman steps out
+    a, b = shot(6); d = b - a
+    cam(a, (5.6, -3.2, 1.1), (3.6, -.6, .9), 30, focus=man.root)
+    man.place(a, (3.0, -.75, 0), 100); man.mood(a, "surprised")
+    cut(hercar, a, loc=(12, .7, 0), rot=(0, 0, 180)); kl(hercar, a, (12, .7, 0)); kl(hercar, a + d * .45, (5.2, .7, 0))
+    woman.place(a, OFF, 0); woman.place(a + d * .55, (4.4, -.3, 0), 110); hold(woman, uw, a + d * .55); kr(woman.arms[1], a + d * .55, (-35, 0, 0))
+    woman.walk(a + d * .6, a + d * .95, (4.4, -.3, 0), (3.55, -.75, 0)); woman.mood(a + d * .55, "happy")
+    # 7 — "you gave me this when I was nine"
+    a, b = shot(7); d = b - a
+    cam(a, (3.1, -2.9, 1.25), (3.27, -.73, 1.2), 38, focus=woman.root)
+    man.place(a, (2.95, -.7, 0), 65); man.mood(a, "surprised")
+    woman.place(a, (3.6, -.75, 0), -65); hold(woman, uw, a); kr(woman.arms[1], a, (-55, 0, 0)); woman.mood(a, "happy")
+    t = a + .2
+    while t < b - .3:  # she talks
+        ks(woman.mouth_open, t, (1, 1, 1)); ks(woman.mouth_open, t + .12, (1, 1, .3)); t += .24
+    man.mood(a + d * .8, "worried"); man.blink(a + d * .6)
+    # 8 — his old blue umbrella
+    a, b = shot(8); d = b - a
+    cam(a, (3.25, -2.9, 1.25), (3.28, -.72, 1.35), 34, loc2=(3.25, -2.5, 1.25), t2=b, focus=man.root)
+    man.mood(a, "sad"); man.look(a, 0, 15)
+    # 9 — he walks home dry
+    a, b = shot(9); d = b - a
+    cam(a, (-1.9, -.5, 1.3), None, 34, loc2=(-4.2, -.3, 1.3), t2=b, follow=man)
+    cut(hercar, a, loc=OFF); cut(mycar, a, loc=OFF)
+    man.place(a, (-2.6, 2.45, .12), 90); man.mood(a, "happy")
+    woman.place(a, (-2.6, 2.85, .12), 90); hold(woman, uw, a); kr(woman.arms[1], a, (-35, 0, 0)); woman.mood(a, "happy")
+    man.walk(a, b, (-2.6, 2.45, .12), (-5.6, 2.45, .12)); woman.walk(a, b, (-2.6, 2.85, .12), (-5.6, 2.85, .12))
+    kr(woman.arms[1], a + .02, (-35, 0, 0))
+    return "He Gave His Umbrella to a Stranger Every Time It Rained"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
