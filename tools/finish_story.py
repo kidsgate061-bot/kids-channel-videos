@@ -34,7 +34,7 @@ SFX = {
     "crack": lambda: noise(.05, 90) * .35, "pop": lambda: sweep(900, 200, .12, 30) * .4,
     "boing": lambda: (lambda tt: np.sin(2 * np.pi * np.cumsum(220 + 500 * (1 - np.exp(-tt * 12)) + 40 * np.sin(2 * np.pi * 18 * tt)) / SR) * np.exp(-tt * 7))(np.arange(int(.35 * SR)) / SR) * .45,
     "cheep": lambda: np.concatenate([sweep(2800, 3600, .08, 20), np.zeros(int(.04 * SR)), sweep(2900, 3800, .08, 20)]) * .22,
-    "thud": lambda: (sweep(140, 50, .25, 14) + noise(.08, 60, 20)) * .55, "whoosh": lambda: noise(.5, 5, 30) * .25,
+    "thud": lambda: (sweep(140, 50, .25, 14) + np.pad(noise(.08, 60, 20), (0, int(.25 * SR) - int(.08 * SR)))) * .55, "whoosh": lambda: noise(.5, 5, 30) * .25,
     "swish": lambda: noise(.25, 10, 15) * .18, "flap": lambda: np.concatenate([noise(.04, 80, 8) for _ in range(8)]) * .25,
     "dizzy": lambda: sum(tone(st(n), .9, 3, kind="bell") for n in (28, 31, 35)) * .08,
     "sparkle": lambda: np.concatenate([tone(st(n), .12, 12, kind="bell") for n in (24, 28, 31, 36, 40)]) * .18,

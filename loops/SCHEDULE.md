@@ -7,3 +7,11 @@ Plan: 2 Shorts a day, about 13:30 and 21:30 UTC. Funny shape characters plus sat
 |---|---|---|
 | 1 | 001-lastpiece | The Last Cube Was Too Scared to Go In 😰🟨 |
 | 2 | 002-sorter | The Square Didn't Know Where to Go 😭🟨 |
+
+Channel: "3D Loop" (YouTube handle 3dloop-e5w), Uplika workspace ws_aa22368a077f3ebf, account conn_5c8af974c00df4c4. Connected 2026-12-17.
+Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily upload is used by Kids gate).
+
+| Slot | Video | Status |
+|---|---|---|
+| 2026-12-18 13:45 UTC | 001-lastpiece | rendering |
+| 2026-12-18 21:45 UTC | 002-sorter | rendering |
