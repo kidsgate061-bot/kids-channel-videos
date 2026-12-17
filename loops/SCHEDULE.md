@@ -24,7 +24,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 
 | Slot | Video | Title | Status |
 |---|---|---|---|
-| next free slot | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | ready |
+| 2026-12-18 08:10 UTC | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | scheduled in Uplika (post_08f5169db3875b03): do not upload again; add the YouTube link once it is out |
 | after that | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | ready |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
