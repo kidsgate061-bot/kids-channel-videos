@@ -296,4 +296,4 @@ sc.render.image_settings.file_format = "PNG"
 if STILL:
     sc.frame_set(STILL); sc.render.filepath = os.path.join(OUT, f"still_{STILL:04d}.png"); bpy.ops.render.render(write_still=True)
 else:
-    sc.frame_step = STEP; sc.render.filepath = os.path.join(OUT, "f_"); bpy.ops.render.render(animation=True)
+    sc.frame_step = STEP; sc.render.use_overwrite = False; sc.render.filepath = os.path.join(OUT, "f_"); bpy.ops.render.render(animation=True)
