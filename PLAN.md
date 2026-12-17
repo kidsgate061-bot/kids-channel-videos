@@ -32,7 +32,8 @@ Compare views per video, write down which topics and formats won, make more of t
 - Uploads go through Uplika (its YouTube upload allowance is shared and resets 08:00 UTC) and
   Windsor (1 a day on the free plan). If both are full, the video goes out on the next run.
 - Shorts thumbnails come from the video itself, so every video opens on a strong first frame.
-  Custom thumbnails for long videos need the channel verified at youtube.com/verify.
+- Channels are phone-verified: every Sunday (11:23 UTC) each channel gets a 2-6 minute compilation
+  of the week with a custom thumbnail (tools/make_compilation.py). Long videos also build watch hours.
 - vidIQ AI video credits are used up (2 left); everything is rendered here for free instead.
 
 ## Getting better every week (the user's ask: better animation, 3D and cartoons)
