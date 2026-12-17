@@ -15,3 +15,13 @@ Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily up
 |---|---|---|
 | 2026-12-18 13:45 UTC | 001-lastpiece | rendering |
 | 2026-12-18 21:45 UTC | 002-sorter | ready |
+
+## Narrated 3D stories (main format from 2026-12-17)
+
+Research (vidIQ outliers, Dec 2026): faceless narrated 3D cartoon stories are the top view-getters
+(16.8M views on a 71 s story with soft piano, bold captions, one boy across his life).
+About 2 of every 3 uploads on this channel are now narrated stories; loops fill the rest.
+
+| Slot | Video | Title | Status |
+|---|---|---|---|
+| next free slot | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | rendering |

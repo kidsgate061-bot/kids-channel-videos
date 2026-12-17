@@ -1,0 +1,453 @@
+"""Narrated 3D cartoon stories (faceless storytelling Shorts), rendered with Blender (Cycles, CPU).
+
+Run:  blender -b -P tools/story3d.py -- STORY WORK_DIR [RES_PCT=40] [STILL_SEC=-1] [STEP=2]
+  STORY: sandwich
+  WORK_DIR must hold timing.json from tools/narrate.py: every shot is timed to its narration line.
+  STILL_SEC>=0 renders one still at that second (for checks); otherwise the animation every STEP frames.
+Every model, material and motion is built here from primitives: fully original.
+"""
+import bpy, math, sys, os, json, random
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+STORY = argv[0] if argv else "sandwich"
+OUT = argv[1] if len(argv) > 1 else "/tmp/story"
+RES = int(argv[2]) if len(argv) > 2 else 40
+STILL = float(argv[3]) if len(argv) > 3 else -1
+STEP = int(argv[4]) if len(argv) > 4 else 2
+TM = json.load(open(os.path.join(OUT, "timing.json")))
+LINES = TM["lines"]; DUR = TM["duration"]
+FPS = 30
+F = lambda s: int(round(s * FPS)) + 1
+random.seed(4)
+
+def shot(i):
+    """(start, end) of the shot for narration line i: from its line's start to the next line's start."""
+    t0 = 0 if i == 0 else LINES[i]["start"] - .2
+    t1 = LINES[i + 1]["start"] - .2 if i + 1 < len(LINES) else DUR
+    return t0, t1
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+sc.render.fps = FPS
+sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+sc.render.resolution_percentage = RES
+sc.render.engine = "CYCLES"
+sc.cycles.device = "CPU"
+sc.cycles.samples = 12
+sc.cycles.adaptive_threshold = .08
+sc.cycles.use_denoising = False
+sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1
+sc.render.use_persistent_data = True
+sc.view_settings.view_transform = "Standard"
+sc.view_settings.look = "None"
+
+# ------------------------------------------------------------------ basics
+_mats = {}
+def mat(col, rough=.5, emit=0.0):
+    k = (tuple(round(c, 3) for c in col), rough, emit)
+    if k in _mats: return _mats[k]
+    m = bpy.data.materials.new(str(k)); m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Roughness"].default_value = rough
+    if emit:
+        b.inputs["Emission Color"].default_value = (*col, 1); b.inputs["Emission Strength"].default_value = emit
+    _mats[k] = m; return m
+
+def assign(o, m): o.data.materials.clear(); o.data.materials.append(m)
+def smooth(o):
+    for p in o.data.polygons: p.use_smooth = True
+
+def sphere(loc, scale, col, parent=None, seg=24, rough=.5, emit=0.0):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=max(8, seg // 2), location=loc)
+    o = bpy.context.object; o.scale = scale if not isinstance(scale, (int, float)) else (scale,) * 3
+    smooth(o); assign(o, mat(col, rough, emit))
+    if parent: o.parent = parent
+    return o
+
+def cyl(loc, r, depth, col, rot=(0, 0, 0), parent=None, verts=20, r2=None):
+    bpy.ops.mesh.primitive_cone_add(vertices=verts, radius1=r, radius2=r if r2 is None else r2, depth=depth,
+                                    location=loc, rotation=[math.radians(a) for a in rot])
+    o = bpy.context.object; smooth(o); assign(o, mat(col))
+    if parent: o.parent = parent
+    return o
+
+def cube(loc, scale, col, parent=None, bevel=.02, rot=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cube_add(location=loc, rotation=[math.radians(a) for a in rot])
+    o = bpy.context.object; o.scale = scale
+    if bevel:
+        m = o.modifiers.new("b", "BEVEL"); m.width = bevel; m.segments = 2
+    assign(o, mat(col, .6))
+    if parent: o.parent = parent
+    return o
+
+def empty(loc=(0, 0, 0), parent=None):
+    e = bpy.data.objects.new("e", None); sc.collection.objects.link(e); e.location = loc
+    if parent: e.parent = parent
+    return e
+
+def text(body, loc, size, col, parent=None, font="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"):
+    bpy.ops.object.text_add(location=loc); t = bpy.context.object
+    t.data.body = body; t.data.size = size; t.data.extrude = .002
+    t.data.align_x = "CENTER"; t.data.align_y = "CENTER"
+    t.data.font = bpy.data.fonts.load(font, check_existing=True)
+    assign(t, mat(col, .6))
+    if parent: t.parent = parent
+    return t
+
+# keyframes. Every channel remembers its last value, so a cut can "teleport" an object cleanly.
+def key(o, path, t, val):
+    fr = F(t) if not isinstance(t, tuple) else t[0]
+    setattr(o, path, val); o.keyframe_insert(path, frame=fr)
+def kl(o, t, loc): key(o, "location", t, Vector(loc))
+def kr(o, t, rot): key(o, "rotation_euler", t, [math.radians(a) for a in rot])
+def ks(o, t, s): key(o, "scale", t, (s, s, s) if isinstance(s, (int, float)) else s)
+def cut(o, t, loc=None, rot=None, s=None):
+    """Hold the current value up to the frame before t, then jump to the new one at t."""
+    fr = F(t)
+    for path, val in (("location", loc), ("rotation_euler", rot), ("scale", s)):
+        if val is None: continue
+        o.keyframe_insert(path, frame=fr - 1)
+        if path == "rotation_euler": val = [math.radians(a) for a in val]
+        if path == "scale" and isinstance(val, (int, float)): val = (val,) * 3
+        setattr(o, path, val); o.keyframe_insert(path, frame=fr)
+OFF = (0, 60, -40)   # where hidden things wait
+
+def heading(p0, p1):
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    return math.degrees(math.atan2(dx, -dy))
+
+# ------------------------------------------------------------------ people
+SKIN = (.93, .68, .52); DARK = (.03, .025, .02); WHITE = (1, 1, 1)
+
+class Person:
+    """A cartoon person built from rounded primitives. Faces -y (towards the camera) at rot 0."""
+    def __init__(s, h=1.0, top=(.8, .1, .1), pants=(.15, .25, .55), hair=(.25, .14, .07), shoes=(.15, .1, .08),
+                 kid=False, old=False, beard=False, pigtails=False, cap=None, skin=SKIN):
+        s.root = empty(OFF); s.root.scale = (h, h, h); s.old = old
+        s.body = empty((0, 0, 0), s.root)
+        legl = .40 if not kid else .30
+        s.hip = legl + .05
+        s.legs = []
+        for x in (-.085, .085):
+            p = empty((x, 0, s.hip), s.body)
+            cyl((0, 0, -legl / 2), .068, legl, pants, parent=p)
+            sphere((0, -.04, -legl - .01), (.075, .12, .055), shoes, parent=p)
+            s.legs.append(p)
+        tz = s.hip + .22
+        s.torso = sphere((0, 0, tz), (.2, .15, .27 if not kid else .22), top, parent=s.body)
+        s.arms = []
+        sh = tz + (.17 if not kid else .13)
+        for x in (-.21, .21):
+            p = empty((x, 0, sh), s.body)
+            al = .36 if not kid else .29
+            cyl((0, 0, -al / 2), .055, al, top, parent=p)
+            sphere((0, 0, -al - .02), .058, skin, parent=p)
+            s.arms.append(p)
+        s.hand = empty((0, -.02, -(.36 if not kid else .29) - .05), s.arms[1])
+        hs = 1.18 if kid else 1.0
+        s.head = empty((0, 0, sh + .06), s.body); s.head.scale = (hs, hs, hs)
+        sphere((0, 0, .2), (.2, .19, .21), skin, parent=s.head, seg=32)
+        for x in (-.2, .2): sphere((x, .01, .19), (.035, .03, .05), skin, parent=s.head)
+        s.eyes, s.brows = [], []
+        for x in (-.075, .075):
+            e = empty((x, -.16, .23), s.head)
+            sphere((0, 0, 0), (.052, .035, .062), WHITE, parent=e, rough=.2)
+            sphere((0, -.03, -.005), (.03, .015, .034), DARK, parent=e, rough=.1)
+            sphere((.012, -.044, .012), .009, WHITE, parent=e, emit=1.5)
+            s.eyes.append(e)
+            b = empty((x, -.17, .315), s.head)
+            cube((0, 0, 0), (.045, .012, .011), hair if not old else (.85, .85, .85), parent=b, bevel=.006)
+            s.brows.append(b)
+        sphere((0, -.2, .165), (.032, .03, .03), (skin[0] * .95, skin[1] * .8, skin[2] * .75), parent=s.head)
+        s.mouth = empty((0, -.18, .095), s.head); s.mouth_open = empty((0, -.18, .095), s.head)
+        sphere((0, 0, 0), (.045, .012, .012), (.35, .08, .08), parent=s.mouth)
+        sphere((0, 0, 0), (.042, .012, .03), (.35, .06, .06), parent=s.mouth_open); s.mouth_open.scale = (0, 0, 0)
+        if old:
+            sphere((0, -.185, .125), (.075, .03, .022), (.9, .9, .9), parent=s.head)          # moustache
+            sphere((0, .05, .2), (.205, .18, .17), (.88, .88, .88), parent=s.head)            # white hair at back/sides
+            cyl((0, 0, .37), .2, .07, cap or (.35, .3, .25), parent=s.head)                  # flat cap
+            cube((0, -.17, .345), (.15, .07, .012), cap or (.35, .3, .25), parent=s.head, bevel=.01)
+        else:
+            sphere((0, .03, .26), (.212, .2, .16), hair, parent=s.head)
+            for x, z in ((-.08, .36), (.04, .38), (.12, .34), (-.14, .3)):
+                sphere((x, -.08, z), .07, hair, parent=s.head)
+        if beard:
+            sphere((0, -.08, .07), (.19, .14, .11), hair, parent=s.head)
+            s.mouth.location = (0, -.215, .085); s.mouth_open.location = (0, -.215, .085)
+        if pigtails:
+            for x in (-.22, .22): sphere((x, .05, .26), .075, hair, parent=s.head)
+        s.walk_keys = []
+
+    # --- whole-body moves
+    def place(s, t, loc, rz=0):
+        cut(s.root, t, loc=loc, rot=(0, 0, rz))
+        for p in s.legs + s.arms: cut(p, t, rot=(0, 0, 0))
+        cut(s.body, t, loc=(0, 0, 0), rot=(0, 0, 0)); cut(s.head, t, rot=(0, 0, 0))
+    def hide(s, t): cut(s.root, t, loc=OFF)
+    def turn(s, t0, t1, rz): kr(s.root, t0, [math.degrees(a) for a in s.root.rotation_euler]); kr(s.root, t1, (0, 0, rz))
+    def walk(s, t0, t1, p0, p1, run=False, face=True):
+        if face:
+            h = heading(p0, p1); kr(s.root, t0, (0, 0, h))
+        kl(s.root, t0, p0); kl(s.root, t1, p1)
+        per = .34 if run else (.55 if s.old else .48)
+        sw = 42 if run else 24
+        t, i = t0, 0
+        while t < t1 - per / 4:
+            a = sw if i % 2 == 0 else -sw
+            kr(s.legs[0], t + per / 4, (a, 0, 0)); kr(s.legs[1], t + per / 4, (-a, 0, 0))
+            kr(s.arms[0], t + per / 4, (-a * .8, 0, 0)); kr(s.arms[1], t + per / 4, (a * .8, 0, 0))
+            kl(s.body, t + per / 4, (0, 0, .03 if run else .015)); kl(s.body, t + per / 2, (0, 0, 0))
+            t += per / 2; i += 1
+        for p in s.legs + s.arms: kr(p, t1, (0, 0, 0))
+        if run: kr(s.body, t0, (0, 0, 0)); kr(s.body, t0 + .15, (-12, 0, 0)); kr(s.body, t1 - .1, (-12, 0, 0)); kr(s.body, t1 + .1, (0, 0, 0))
+    def reach(s, t, dur=.8, side=1, ang=-75, bend=18):
+        a = s.arms[side]
+        kr(a, t, (0, 0, 0)); kr(a, t + dur * .35, (ang, 0, 0)); kr(a, t + dur * .65, (ang, 0, 0)); kr(a, t + dur, (0, 0, 0))
+        kr(s.body, t, (0, 0, 0)); kr(s.body, t + dur * .35, (-bend, 0, 0)); kr(s.body, t + dur * .65, (-bend, 0, 0)); kr(s.body, t + dur, (0, 0, 0))
+    def wave(s, t0, t1, side=0):
+        a = s.arms[side]; sgn = -1 if side == 0 else 1
+        kr(a, t0, (0, 0, 0)); kr(a, t0 + .25, (0, sgn * -150, 0))
+        t, i = t0 + .25, 0
+        while t < t1 - .3:
+            t += .22; i += 1; kr(a, t, (0, sgn * (-130 if i % 2 else -165), 0))
+        kr(a, t1, (0, 0, 0))
+    def sit(s, t, loc, rz=0):
+        s.place(t, loc, rz)
+        for p in s.legs: cut(p, t, rot=(-88, 0, 0))
+    def look(s, t, yaw=0, pitch=0, dur=.25):
+        kr(s.head, t, [math.degrees(a) for a in s.head.rotation_euler]); kr(s.head, t + dur, (pitch, 0, yaw))
+    def lean(s, t, ang, dur=.3, axis=1):
+        r = [0, 0, 0]; r[axis] = ang
+        kr(s.body, t, [math.degrees(a) for a in s.body.rotation_euler]); kr(s.body, t + dur, r)
+    # --- faces
+    def mood(s, t, m, dur=.2):
+        tilt = {"sad": 22, "worried": 18, "happy": -8, "neutral": 0, "surprised": -10}[m]
+        lift = {"sad": 0, "worried": .01, "happy": .005, "neutral": 0, "surprised": .03}[m]
+        for b, sg in zip(s.brows, (1, -1)):
+            kr(b, t, [math.degrees(a) for a in b.rotation_euler]); kr(b, t + dur, (0, sg * tilt, 0))
+            kl(b, t, tuple(b.location)); kl(b, t + dur, (b.location.x, -.17, .315 + lift))
+        eye_z = {"happy": .55, "sad": .85, "worried": 1.0, "neutral": 1.0, "surprised": 1.25}[m]
+        for e in s.eyes:
+            ks(e, t, tuple(e.scale)); ks(e, t + dur, (1, 1, eye_z))
+        op = m in ("happy", "surprised")
+        ks(s.mouth, t, tuple(s.mouth.scale)); ks(s.mouth, t + dur, (0, 0, 0) if op else ((.8, 1, 1) if m == "sad" else (1, 1, 1)))
+        ks(s.mouth_open, t, tuple(s.mouth_open.scale)); ks(s.mouth_open, t + dur, (1, 1, 1) if op else (0, 0, 0))
+    def blink(s, t):
+        for e in s.eyes:
+            z = e.scale.z
+            ks(e, t, (1, 1, z)); ks(e, t + .06, (1, 1, .08)); ks(e, t + .14, (1, 1, z))
+
+# ------------------------------------------------------------------ the park
+def world(col, strength=1.0):
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]; bg.inputs[0].default_value = (*col, 1); bg.inputs[1].default_value = strength
+    return bg
+
+SUN = None
+def lights():
+    global SUN
+    s = bpy.data.lights.new("sun", "SUN"); s.energy = 3.2; s.angle = math.radians(8); s.color = (1, .93, .8)
+    SUN = bpy.data.objects.new("sun", s); sc.collection.objects.link(SUN)
+    SUN.rotation_euler = (math.radians(48), math.radians(-18), math.radians(-35))
+
+def tree(x, y, s=1.0, col=(.18, .45, .14)):
+    cyl((x, y, 1.1 * s), .17 * s, 2.2 * s, (.32, .2, .11), r2=.11 * s)
+    for dx, dy, dz, r in ((0, 0, 2.6, .95), (-.6, .1, 2.2, .7), (.6, -.1, 2.25, .72), (.1, .3, 3.1, .7), (-.2, -.4, 2.7, .6)):
+        sphere((x + dx * s, y + dy * s, dz * s), r * s, (col[0] * random.uniform(.85, 1.1), col[1] * random.uniform(.85, 1.1), col[2]), seg=16, rough=.8)
+
+def bush(x, y, s=1.0):
+    for dx, dy, dz, r in ((0, 0, .45, .55), (-.5, .1, .35, .45), (.5, .05, .38, .47), (-.2, -.2, .6, .4), (.25, -.15, .65, .38), (0, .25, .7, .4)):
+        sphere((x + dx * s, y + dy * s, dz * s), r * s, (.14 * random.uniform(.85, 1.15), .4 * random.uniform(.9, 1.1), .12), seg=16, rough=.8)
+    for i in range(7):  # little flowers
+        a = random.uniform(-2.6, -.5)
+        sphere((x + math.cos(a) * .7 * s, y + math.sin(a) * .5 * s, random.uniform(.3, .8) * s), .045, (1, .85, .2) if i % 2 else (1, .5, .6), seg=8, rough=.6)
+
+def bench(x, y):
+    wood = (.55, .32, .15); iron = (.12, .12, .13)
+    for i in range(3): cube((x, y - .14 + i * .14, .46), (.85, .055, .025), wood)
+    for i in range(2): cube((x, y + .24, .64 + i * .16), (.85, .025, .055), wood, rot=(-10, 0, 0))
+    for sx in (-.75, .75):
+        cube((x + sx, y, .23), (.03, .22, .23), iron, bevel=.01)
+        cube((x + sx, y + .24, .62), (.03, .03, .2), iron, bevel=.01)
+
+def lamp(x, y):
+    cyl((x, y, 1.4), .05, 2.8, (.1, .12, .12)); sphere((x, y, 2.9), (.16, .16, .22), (1, .9, .6), emit=.4)
+
+def sandwich(loc=(0, 0, 0), parent=None, s=1.0):
+    e = empty(loc, parent); e.scale = (s, s, s)
+    cube((0, 0, -.03), (.12, .085, .02), (.92, .72, .42), parent=e, bevel=.015)
+    sphere((0, 0, .0), (.135, .1, .012), (.3, .75, .2), parent=e, seg=12)
+    cube((0, 0, .01), (.115, .08, .012), (.95, .3, .2), parent=e, bevel=.008)
+    cube((0, 0, .035), (.12, .085, .02), (.92, .72, .42), parent=e, bevel=.015)
+    return e
+
+def paper(loc, kind, parent=None):
+    e = empty(loc, parent)
+    cube((0, 0, 0), (.17, .22, .003), (.98, .97, .92), parent=e, bevel=0)
+    if kind == "drawing":
+        text("THANK YOU", (0, -.13, .006), .055, (.15, .3, .8), parent=e)
+        h = text("\u2665", (0, .02, .006), .2, (.9, .12, .2), parent=e)
+        for x, hgt in ((-.1, 1.0), (.1, .7)):  # an old man and a kid, holding hands
+            k = (.15, .15, .15); y0 = -.04
+            cube((x, y0 + .045 * hgt, .006), (.004, .035 * hgt, .002), k, parent=e, bevel=0)
+            sphere((x, y0 + .095 * hgt, .006), (.016, .016, .002), k, parent=e)
+            cube((x, y0 + .055 * hgt, .006), (.03, .004, .002), k, parent=e, bevel=0)
+            for lx in (-.012, .012): cube((x + lx, y0 - .01, .006), (.004, .02 * hgt, .002), k, parent=e, bevel=0, rot=(0, 0, 25 if lx > 0 else -25))
+        sphere((.11, .17, .006), (.03, .03, .003), (1, .8, .1), parent=e, emit=.3)  # sun
+    else:
+        f = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf"
+        text("Sorry,", (0, .12, .006), .045, (.1, .1, .25), parent=e, font=f)
+        text("I was sick.", (0, .055, .006), .045, (.1, .1, .25), parent=e, font=f)
+        text("Same time", (0, -.03, .006), .045, (.1, .1, .25), parent=e, font=f)
+        text("tomorrow?", (0, -.095, .006), .045, (.1, .1, .25), parent=e, font=f)
+        text("\u263A", (0, -.17, .006), .06, (.1, .1, .25), parent=e)
+    return e
+
+def park():
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 10, 0)); g = bpy.context.object; assign(g, mat((.25, .55, .18), .9))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -.75, .005)); p = bpy.context.object; p.scale = (40, 1.3, 1); assign(p, mat((.78, .7, .55), .9))
+    bench(0, .45)
+    tree(-2.9, 1.8, 1.0); tree(4.6, 4.5, 1.2, (.2, .5, .16)); tree(-6, 7, 1.4); tree(1.5, 9, 1.5, (.22, .5, .18)); tree(7.5, 9, 1.3)
+    tree(-9, 3, 1.2); tree(-3, 12, 1.6, (.2, .42, .15))
+    bush(2.7, 1.25, 1.0); bush(-5.2, 1.5, .8)
+    lamp(-1.5, .95)
+    for i in range(30):  # grass tufts / small flowers far away
+        sphere((random.uniform(-9, 9), random.uniform(1, 10), .02), .05, (1, 1, .9) if i % 3 else (1, .6, .7), seg=8)
+
+# ------------------------------------------------------------------ cameras: one per shot, switched with markers
+def cam(t, loc, tgt, lens=30, loc2=None, tgt2=None, t2=None):
+    c = bpy.data.cameras.new("c"); c.lens = lens; c.clip_end = 200
+    o = bpy.data.objects.new("c", c); sc.collection.objects.link(o); o.location = loc
+    g = empty(tgt); tc = o.constraints.new("TRACK_TO"); tc.target = g; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
+    if loc2 or tgt2:
+        if loc2: kl(o, t, loc); kl(o, t2, loc2)
+        if tgt2: kl(g, t, tgt); kl(g, t2, tgt2)
+    m = sc.timeline_markers.new("s", frame=F(t)); m.camera = o
+    return o
+
+# ------------------------------------------------------------------ the stories
+def story_sandwich():
+    sky = world((.55, .75, 1.0), 1.0); lights(); park()
+    old = Person(1.0, top=(.45, .3, .2), pants=(.3, .3, .32), old=True, cap=(.3, .32, .35))
+    boy = Person(.78, top=(.85, .12, .1), pants=(.2, .3, .6), hair=(.18, .1, .05), kid=True)
+    man = Person(1.06, top=(.85, .12, .1), pants=(.2, .3, .6), hair=(.18, .1, .05), beard=True)
+    girl = Person(.7, top=(1, .8, .15), pants=(.55, .3, .7), hair=(.08, .05, .03), kid=True, pigtails=True)
+    seat = .49
+    bsand = sandwich(OFF)                      # the sandwich lying on the bench
+    hs_old = sandwich((0, 0, 0), old.hand, .9); hs_boy = sandwich((0, 0, 0), boy.hand, 1.0); hs_man = sandwich((0, 0, 0), man.hand, .9)
+    for h in (hs_old, hs_boy, hs_man): ks(h, 0, 0)
+    drawing = paper(OFF, "drawing"); note = paper(OFF, "note")
+    leaves = [sphere(OFF, (.05, .035, .006), (.85, .45, .1), seg=8) for _ in range(14)]
+    SPOT = (.25, .45, seat + .03)
+
+    # 0 — the old man leaves a sandwich
+    a, b = shot(0); d = b - a
+    cam(a, (0, -5.0, 1.45), (-.7, .2, .85), 34, loc2=(0, -4.2, 1.3), t2=b)
+    old.place(a, (-4.2, -.7, 0), 90); ks(hs_old, a, 1)
+    old.walk(a, a + d * .55, (-4.2, -.7, 0), (.15, -.35, 0))
+    old.turn(a + d * .55, a + d * .65, 180); old.reach(a + d * .62, .9)
+    ks(hs_old, a + d * .62 + .3, 1); ks(hs_old, a + d * .62 + .35, 0)
+    cut(bsand, a + d * .62 + .35, loc=SPOT); old.mood(a, "happy"); old.blink(a + 1.2)
+    # 1 — and walks away
+    a, b = shot(1); d = b - a
+    cam(a, (1.3, 2.0, .9), (-.5, -.4, .9), 34, tgt2=(-2.2, -.6, 1.0), t2=b)
+    old.place(a, (.15, -.35, 0), -90); old.mood(a, "neutral")
+    old.walk(a + .1, b, (.15, -.35, 0), (-4.5, -.7, 0))
+    # 2 — a hungry boy grabs it
+    a, b = shot(2); d = b - a
+    cam(a, (1.3, -3.6, 1.15), (1.4, .7, .6), 33)
+    old.hide(a)
+    boy.place(a, (2.7, 2.05, -.35), 180); boy.mood(a, "worried")
+    kl(boy.root, a + d * .1, (2.7, 2.05, -.35)); kl(boy.root, a + d * .2, (2.7, 2.05, 0)); boy.look(a + d * .2, 30); boy.look(a + d * .3, -30)
+    boy.walk(a + d * .32, a + d * .5, (2.7, 2.05, 0), (1.5, .95, 0), run=True)
+    boy.walk(a + d * .5, a + d * .62, (1.5, .95, 0), (.3, -.25, 0), run=True)
+    boy.turn(a + d * .62, a + d * .66, 180); boy.reach(a + d * .62, .5, ang=-60, bend=25)
+    cut(bsand, a + d * .72, loc=OFF); ks(hs_boy, a + d * .72 - .03, 0); ks(hs_boy, a + d * .72, 1)
+    boy.mood(a + d * .7, "happy")
+    boy.walk(a + d * .74, a + d * .98, (.3, -.25, 0), (2.7, 2.05, 0), run=True)
+    # 3 — he thought nobody knew (reveal: the old man is watching, smiling)
+    a, b = shot(3); d = b - a
+    cam(a, (3.5, 3.1, 1.0), (2.75, 2.05, .8), 45, tgt2=(-3.3, 2.1, 1.1), loc2=(3.6, 3.3, 1.15), t2=a + d * .7)
+    boy.place(a, (2.75, 2.05, 0), 140); boy.mood(a, "happy")
+    kr(boy.arms[1], a, (-125, 0, 0))
+    old.place(a, (-3.3, 2.15, 0), 70); old.mood(a, "happy"); old.lean(a, 10, .4, axis=0)
+    # 4 — the boy leaves a drawing
+    a, b = shot(4); d = b - a
+    cam(a, (.9, -2.5, 1.05), (.5, .3, .65), 32)
+    ks(hs_boy, a, 0); kr(boy.arms[1], a, (0, 0, 0))
+    old.hide(a)
+    boy.place(a, (2.0, .1, 0), 0); boy.mood(a, "neutral")
+    boy.walk(a, a + d * .28, (2.0, .1, 0), (.15, -.25, 0)); boy.turn(a + d * .28, a + d * .34, 180)
+    boy.reach(a + d * .32, .7, ang=-60, bend=25)
+    cut(drawing, a + d * .45, loc=(-.05, .43, seat + .02), rot=(0, 0, 8))
+    cam(a + d * .52, (-.05, .2, 1.35), (-.05, .43, seat), 50)
+    # 5 — the next morning, no sandwich
+    a, b = shot(5); d = b - a
+    cam(a, (.7, -4.0, 1.05), (1.4, .8, .65), 34, loc2=(.8, -3.4, 1.0), t2=b)
+    cut(drawing, a, loc=OFF)
+    boy.place(a, (2.7, 2.0, -.3), 200); boy.mood(a, "worried")
+    kl(boy.root, a + d * .15, (2.7, 2.0, -.3)); kl(boy.root, a + d * .3, (2.7, 2.0, 0))
+    boy.look(a + d * .35, 35); boy.look(a + d * .6, -35); boy.look(a + d * .85, 0)
+    # 6 — a whole week, the bench stays empty
+    a, b = shot(6); d = b - a
+    cam(a, (0, -3.4, 1.05), (0, .45, .75), 34, loc2=(0, -2.3, .95), t2=b)
+    boy.sit(a, (-.1, .38, seat - boy.hip * .78 + .04), 0); boy.mood(a, "sad"); boy.look(a, 0, -18, .01)
+    bgc = sky.inputs[0]; bgc.default_value = (.55, .75, 1.0, 1); bgc.keyframe_insert("default_value", frame=F(a) - 1)
+    bgc.default_value = (.38, .42, .5, 1); bgc.keyframe_insert("default_value", frame=F(a))
+    SUN.data.energy = 3.2; SUN.data.keyframe_insert("energy", frame=F(a) - 1); SUN.data.energy = .9; SUN.data.keyframe_insert("energy", frame=F(a))
+    for i, lf in enumerate(leaves):
+        t = a + (i / len(leaves)) * d * .8; x = random.uniform(-1.6, 1.6); y = random.uniform(-.6, 1.4)
+        cut(lf, t, loc=(x, y, 3.2), rot=(0, 0, 0)); kl(lf, t + 2.2, (x + random.uniform(-.5, .5), y, .02))
+        kr(lf, t + 2.2, (random.uniform(-200, 200), random.uniform(-200, 200), 0))
+    boy.blink(a + d * .5)
+    # 7 — on the eighth day, it's back, with a note
+    a, b = shot(7); d = b - a
+    bgc.keyframe_insert("default_value", frame=F(a) - 1); bgc.default_value = (.55, .75, 1.0, 1); bgc.keyframe_insert("default_value", frame=F(a))
+    SUN.data.keyframe_insert("energy", frame=F(a) - 1); SUN.data.energy = 3.4; SUN.data.keyframe_insert("energy", frame=F(a))
+    for lf in leaves: cut(lf, a, loc=OFF)
+    cam(a, (.6, -4.4, 1.25), (1.0, .5, .65), 32)
+    cut(bsand, a, loc=(.3, .45, seat + .03)); cut(note, a, loc=(-.2, .43, seat + .02), rot=(0, 0, -6))
+    boy.place(a, (2.7, 2.05, 0), 200); boy.mood(a, "surprised")
+    boy.walk(a + d * .2, a + d * .45, (2.7, 2.05, 0), (1.5, .95, 0), run=True)
+    boy.walk(a + d * .45, a + d * .62, (1.5, .95, 0), (0, -.25, 0), run=True)
+    boy.turn(a + d * .62, a + d * .68, 180); boy.look(a + d * .7, 0, -25)
+    # 8 — the note
+    a, b = shot(8); d = b - a
+    cam(a, (-.2, .22, 1.3), (-.2, .43, seat), 52)
+    boy.place(a, (-.25, -.15, 0), -81); boy.mood(a, "happy")
+    old.place(a, (-3.3, -.6, 0), 60); old.mood(a, "happy")
+    cam(a + d * .5, (1.7, -2.7, 1.05), (-1.3, -.35, .9), 32)
+    old.wave(a + d * .5, b, 1); boy.wave(a + d * .62, b, 1)
+    # 9 — twenty years later
+    a, b = shot(9); d = b - a
+    for o in (note,): cut(o, a, loc=OFF)
+    cut(bsand, a, loc=OFF)
+    boy.hide(a); old.hide(a)
+    SUN.data.keyframe_insert("color", frame=F(a) - 1); SUN.data.color = (1, .78, .55); SUN.data.keyframe_insert("color", frame=F(a))
+    bgc.keyframe_insert("default_value", frame=F(a) - 1); bgc.default_value = (1.0, .78, .6, 1); bgc.keyframe_insert("default_value", frame=F(a))
+    cam(a, (0, -5.2, 1.5), (-.7, .2, .9), 34, loc2=(0, -4.4, 1.35), t2=b)
+    man.place(a, (-4.2, -.7, 0), 90); ks(hs_man, a, 1); man.mood(a, "happy")
+    man.walk(a, a + d * .5, (-4.2, -.7, 0), (.15, -.35, 0))
+    man.turn(a + d * .5, a + d * .58, 180); man.reach(a + d * .56, .9)
+    ks(hs_man, a + d * .56 + .3, 1); ks(hs_man, a + d * .56 + .35, 0); cut(bsand, a + d * .56 + .35, loc=SPOT)
+    man.turn(a + d * .8, a + d * .88, -90)
+    man.walk(a + d * .88, b + 2, (.15, -.35, 0), (-2.6, -.6, 0))
+    # 10 — someone small is watching
+    a, b = shot(10); d = b - a
+    cam(a, (4.7, -.7, .8), (3.5, 1.5, .62), 40, loc2=(4.55, -.35, .78), t2=b)
+    girl.place(a, (3.1, 1.75, 0), -25); girl.mood(a, "worried")
+    kl(girl.root, a + d * .2, (3.0, 1.75, 0)); kl(girl.root, a + d * .4, (3.75, 1.5, 0)); girl.lean(a + d * .2, -12, .5)
+    girl.look(a + d * .4, -25); girl.mood(a + d * .7, "happy"); girl.blink(a + d * .55)
+    return "He Left a Sandwich on the Same Bench Every Day"
+
+STORIES = {"sandwich": story_sandwich}
+STORIES[STORY]()
+sc.frame_start, sc.frame_end = 1, F(DUR)
+sc.render.image_settings.file_format = "PNG"
+if STILL >= 0:
+    sc.frame_set(F(STILL)); sc.render.filepath = os.path.join(OUT, f"still_{STILL:05.1f}.png")
+    bpy.ops.render.render(write_still=True)
+else:
+    sc.frame_step = STEP; sc.render.use_overwrite = False; sc.render.filepath = os.path.join(OUT, "f_")
+    bpy.ops.render.render(animation=True)
