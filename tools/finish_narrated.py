@@ -48,7 +48,7 @@ for ln in lines:
         t1 = t0 + d * (len(g) + 2) / tot; caps.append((t0, t1, g.upper())); t0 = t1
 cd = os.path.join(W, "caps"); os.makedirs(cd, exist_ok=True)
 font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-filt = ["hqdn3d=3:3:4:4", "scale=1080:1920:flags=lanczos", "fps=30"]
+filt = ["hqdn3d=10:8:12:10", "scale=1080:1920:flags=lanczos", "unsharp=5:5:.4", "fps=30"]
 for k, (a, b, g) in enumerate(caps):
     p = os.path.join(cd, f"{k:03d}.txt"); open(p, "w").write(g)
     filt.append(f"drawtext=fontfile={font}:textfile={p}:fontsize=74:fontcolor=white:borderw=7:bordercolor=black@0.95"
@@ -56,6 +56,6 @@ for k, (a, b, g) in enumerate(caps):
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "15", "-pattern_type", "glob", "-i", os.path.join(W, "f_*.png"),
                 "-i", os.path.join(W, "narration.wav"), "-i", os.path.join(W, "music.wav"),
                 "-filter_complex", f"[0:v]{','.join(filt)}[v];[1:a]aresample=44100,volume=1.6[n];[2:a]volume=1.0[m];[n][m]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
-                "-map", "[v]", "-map", "[a]", "-t", f"{T:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20",
+                "-map", "[v]", "-map", "[a]", "-t", f"{T:.2f}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23",
                 "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", OUT], check=True)
 print("wrote", OUT)

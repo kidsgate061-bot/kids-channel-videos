@@ -1222,7 +1222,176 @@ def story_airport():
 
 def d_(a, b): return b - a
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport}
+# ------------------------------------------------------------------ sweeper story (Part 1) — shops, a broom, a coder's room, a time-lapse
+def storefront(x, name, col, awning=(.85, .2, .2), y=4.6):
+    cube((x, y + .6, 1.4), (1.4, .6, 1.4), col, bevel=.03)
+    cube((x, y + .02, .9), (.95, .02, .55), (.65, .8, .9), bevel=0).data.materials[0] = mat((1, .9, .7), .3, emit=1.2)
+    cube((x + 1.05, y - .01, .9), (.25, .03, .9), (.35, .22, .12), bevel=.01)
+    for k in range(7):
+        cube((x - 1.2 + k * .4, y - .35, 2.05), (.2, .4, .03), awning if k % 2 == 0 else (.95, .95, .95), bevel=0, rot=(-25, 0, 0))
+    t = text(name, (x, y - .02, 2.55), .32, (1, 1, 1)); t.rotation_euler = (math.radians(90), 0, 0)
+    cube((x, y, 2.55), (1.0, .015, .22), (.15, .15, .2), bevel=0)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(x, (y + 3.2) / 2, .12)); o = bpy.context.object
+    o.scale = (2.9, y - 3.2, 1); assign(o, mat((.6, .58, .55), .7))
+
+def broom(parent, loc=(0, -.03, -.02)):
+    e = empty(loc, parent)
+    cyl((0, 0, -.15), .018, 1.3, (.55, .35, .15), parent=e, verts=8)
+    cube((0, 0, -.82), (.16, .05, .08), (.85, .7, .3), parent=e, bevel=.02)
+    return e
+
+def study_room(x0=60):
+    bpy.ops.mesh.primitive_plane_add(size=6, location=(x0, 0, .001)); assign(bpy.context.object, mat((.3, .22, .16), .6))
+    cube((x0, 2.0, 1.5), (3, .05, 1.5), (.45, .5, .55), bevel=0); cube((x0 - 1.6, 0, 1.5), (.05, 3, 1.5), (.42, .47, .52), bevel=0)
+    cube((x0 + 2.2, 0, 1.5), (.05, 3, 1.5), (.42, .47, .52), bevel=0); cube((x0, -2.6, 1.5), (3, .05, 1.5), (.42, .47, .52), bevel=0)
+    cube((x0, 0, 3.0), (3, 3, .05), (.4, .4, .42), bevel=0)
+    win_m, win_e = glow_mat((.1, .14, .3), 1.0)
+    w = cube((x0 - .9, 1.94, 1.6), (.45, .02, .45), (.1, .1, .2), bevel=0); assign(w, win_m)
+    cube((x0 - .9, 1.92, 1.6), (.47, .01, .02), (.9, .9, .9), bevel=0); cube((x0 - .9, 1.92, 1.6), (.02, .01, .47), (.9, .9, .9), bevel=0)
+    cube((x0, 1.0, .72), (.75, .4, .03), (.45, .3, .18), bevel=.01)                                   # desk
+    for dx in (-.7, .7):
+        for dy in (.65, 1.35): cube((x0 + dx, dy, .36), (.03, .03, .36), (.35, .22, .12), bevel=0)
+    cube((x0, 1.05, .76), (.28, .19, .012), (.2, .2, .22), bevel=.005)                                # laptop base
+    lid = cube((x0, 1.24, .94), (.28, .012, .18), (.2, .2, .22), bevel=.005, rot=(-12, 0, 0))
+    scr = cube((x0, 1.225, .94), (.25, .005, .155), (.4, .7, 1), bevel=0, rot=(-12, 0, 0)); assign(scr, mat((.45, .75, 1), .3, emit=3.5))
+    l = bpy.data.lights.new("scr", "AREA"); l.energy = 70; l.size = .5; l.color = (.6, .8, 1)
+    lo = bpy.data.objects.new("scr", l); sc.collection.objects.link(lo); lo.location = (x0, 1.0, .98); lo.rotation_euler = (math.radians(-80), 0, 0)
+    l = bpy.data.lights.new("desk", "POINT"); l.energy = 45; l.color = (1, .7, .4)
+    lo = bpy.data.objects.new("desk", l); sc.collection.objects.link(lo); lo.location = (x0 + .6, 1.1, 1.3)
+    cyl((x0 + .6, 1.15, .9), .02, .35, (.2, .2, .2)); cyl((x0 + .6, 1.15, 1.1), .1, .1, (.9, .6, .2), r2=.04)
+    e = empty((x0, -.05, 0)); cube((0, 0, .44), (.25, .24, .03), (.3, .3, .35), parent=e); cube((0, -.24, .8), (.25, .03, .35), (.3, .3, .35), parent=e)
+    cups = []
+    for k in range(10):
+        c = cyl((x0 - .62 + (k % 5) * .1, .8 + (k // 5) * .12, .8), .035, .09, (.95, .93, .88), r2=.042); c.scale = (0, 0, 0); cups.append(c)
+    return win_e, cups
+
+def story_sweeper1():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 16
+    sky = world((.6, .78, 1.0), 1.0); lights(); SUN.data.energy = 3.4; SUN.data.color = (1, .9, .75)
+    street(night_windows=False)
+    storefront(-1.3, "CORNER SHOP", (.9, .85, .7)); storefront(9.0, "BAKERY", (.95, .8, .75), awning=(.95, .6, .2))
+    win_e, cups = study_room(60)
+    sw = Person(1.0, top=(1, .5, .1), pants=(.25, .3, .45), hair=(.1, .07, .05), shoes=(.35, .3, .28))
+    cube((0, -.155, sw.hip + .32), (.16, .01, .025), (.9, .9, .5), parent=sw.body, bevel=0)          # reflective stripe
+    for x in (-.06, .06): sphere((x, -.1, -.39), (.03, .03, .02), (.9, .75, .65), parent=sw.legs[0 if x < 0 else 1])   # holes in his shoes
+    br = broom(sw.hand)
+    own = Person(1.05, top=(.95, .95, .95), pants=(.3, .3, .32), hair=(.55, .55, .55), beard=True)
+    sui = Person(1.0, top=(.15, .15, .2), pants=(.15, .15, .2), hair=(.25, .15, .08))
+    k1 = Person(.68, top=(.2, .7, .3), pants=(.2, .25, .5), hair=(.85, .6, .2), kid=True)
+    k2 = Person(.65, top=(.8, .3, .6), pants=(.25, .2, .3), hair=(.1, .06, .03), kid=True, pigtails=True)
+    gran = Person(.9, top=(.95, .82, .65), pants=(.4, .3, .3), old=True, granny=True)
+    rich = Person(1.02, top=(.06, .06, .08), pants=(.06, .06, .08), hair=(.1, .07, .05))
+    cube((0, -.16, rich.hip + .35), (.03, .02, .14), (.75, .6, .2), parent=rich.body, bevel=0)
+    shades = empty((0, 0, 0), rich.head)
+    for x in (-.075, .075): sphere((x, -.2, .225), (.068, .025, .05), (.02, .02, .03), parent=shades, rough=.1)
+    cube((0, -.215, .235), (.04, .01, .008), (.02, .02, .03), parent=shades, bevel=0)
+    bread = sphere(OFF, (.11, .06, .05), (.8, .5, .2)); 
+    leaves = [sphere(( -.2 + random.uniform(-.25, .25), 2.25 + random.uniform(-.15, .15), .14), (.05, .04, .012),
+                     random.choice(((.85, .45, .1), (.7, .3, .08), (.9, .65, .15))), seg=8) for _ in range(22)]
+    blk = car((.05, .05, .06))
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    def sweep(t0, t1):
+        t = t0
+        while t < t1 - .3:
+            kr(sw.arms[1], t, (-40, 0, -15)); kr(sw.arms[1], t + .3, (-40, 0, 20)); t += .6
+            kr(sw.body, t - .6, (0, 0, -6)); kr(sw.body, t - .3, (0, 0, 6))
+    def laugh(k, t0, t1):
+        k.mood(t0, "happy"); t = t0
+        while t < t1 - .3:
+            kr(k.body, t, (0, 0, 0)); kr(k.body, t + .15, (12, 0, 0)); t += .3
+        kr(k.body, t1, (0, 0, 0)); kr(k.arms[1], t0, (0, 0, 0)); kr(k.arms[1], t0 + .25, (-85, 0, 0)); kr(k.arms[1], t1, (-85, 0, 0))
+    SP = (-.2, 2.45, .12)
+    # 0 — every morning he swept the same street
+    a, b = shot(0); d = b - a
+    cam(a, (1.3, .2, .75), (-.2, 2.45, .95), 30, loc2=(.8, .9, .85), t2=b, focus=sw.root)
+    sw.place(a, SP, 20); sw.mood(a, "neutral"); sweep(a, b); sw.blink(a + d * .6)
+    own.place(a, (-1.3, 4.25, .12), 10); own.mood(a, "worried"); kr(own.arms[1], a + d * .5, (-80, 0, 0))
+    # 1 — the shop owner yells; a man in a suit walks through the pile
+    a, b = shot(1); d = b - a; ln = LINES[1]
+    cam(a, (-2.2, -.2, 1.4), (-.75, 3.3, 1.0), 26, loc2=(-1.9, .2, 1.38), t2=b, focus=own.root)
+    sw.place(a, SP, 20); sw.mood(a, "sad"); own.place(a, (-1.3, 4.25, .12), 160); own.mood(a, "worried")
+    for br_ in own.brows: kr(br_, a, (0, 0, 0))
+    talk(own, ln["start"], ln["start"] + d * .45)
+    for i in range(4): kr(own.arms[1], a + .2 + i * .3, (-95 if i % 2 else -60, 0, 0))
+    sui.place(a, (-4.5, 2.35, .12), 90); sui.walk(a + d * .4, b, (-4.5, 2.35, .12), (3.5, 2.35, .12)); sui.mood(a, "neutral")
+    tp = a + d * .4 + (b - a - d * .4) * (4.3 / 8.0)
+    random.seed(9)
+    for lf in leaves:
+        p0 = tuple(lf.location); kl(lf, tp, p0)
+        kl(lf, tp + .5, (p0[0] + random.uniform(.4, 1.6), p0[1] + random.uniform(-.8, .8), .14 + random.uniform(.2, .5)))
+        kl(lf, tp + 1.0, (p0[0] + random.uniform(1.0, 2.4), p0[1] + random.uniform(-1.2, 1.0), .135))
+    # 2 — kids laugh at his torn shoes
+    a, b = shot(2); d = b - a
+    cam(a, (2.2, .4, .9), (.3, 2.45, .65), 34, loc2=(1.8, .8, .9), t2=b, focus=sw.root)
+    sw.place(a, SP, 60); sw.mood(a, "sad"); sw.look(a + .4, 0, 28, .4); own.hide(a); sui.hide(a)
+    k1.place(a, (1.0, 2.25, .12), -100); k2.place(a, (1.35, 2.65, .12), -110); laugh(k1, a + .2, b); laugh(k2, a + .4, b)
+    # 3 — the old lady at the bakery gives him warm bread
+    a, b = shot(3); d = b - a
+    k1.hide(a); k2.hide(a)
+    cam(a, (7.5, 1.0, 1.4), (8.8, 3.8, 1.1), 32, loc2=(7.7, 1.3, 1.37), t2=b, focus=gran.root)
+    gran.place(a, (9.1, 4.05, .12), -150); gran.mood(a, "happy")
+    sw.place(a, (8.45, 3.35, .12), 40); sw.mood(a, "neutral"); cut(br, a, s=0)
+    bread.parent = None; cut(bread, a, loc=(9.0, 3.8, 1.0))
+    kl(bread, a + d * .25, (9.0, 3.8, 1.0)); kl(bread, a + d * .45, (8.7, 3.55, 1.0))
+    gran.reach(a + d * .1, d * .4, side=1, ang=-70, bend=10); sw.reach(a + d * .3, d * .35, side=1, ang=-60, bend=0)
+    sw.mood(a + d * .5, "happy"); kl(bread, a + d * .65, (8.55, 3.45, .85))
+    # 4 — at night, a tiny room; he writes code until sunrise
+    a, b = shot(4); d = b - a
+    cut(bread, a, loc=OFF)
+    cam(a, (61.5, .9, 1.2), (60, .05, 1.0), 32, loc2=(61.2, .75, 1.17), t2=b, focus=sw.root)
+    sw.sit(a, (60, -.05, .02), 180); sw.mood(a, "neutral")
+    t = a
+    while t < b - .2:
+        kr(sw.arms[0], t, (-62, 0, 0)); kr(sw.arms[1], t, (-58, 0, 0)); kr(sw.arms[0], t + .1, (-58, 0, 0)); kr(sw.arms[1], t + .1, (-62, 0, 0)); t += .2
+    sw.blink(a + d * .5); sw.look(a + d * .3, 0, 10, .3)
+    # 5 — three years, every night (time-lapse: the window flips day/night, cups pile up)
+    a, b = shot(5); d = b - a
+    cam(a, (61.6, -1.6, 1.7), (60, 1.0, 1.05), 28, loc2=(61.3, -1.1, 1.55), t2=b, focus=sw.root)
+    sw.sit(a, (60, -.05, .02), 180)
+    n = 8
+    for i in range(n):
+        t = a + d * i / n
+        win_e.default_value = 1.0; win_e.keyframe_insert("default_value", frame=F(t))
+        win_e.default_value = 12.0 if i % 2 else 1.0; win_e.keyframe_insert("default_value", frame=F(t + d / n * .5))
+    for i, c in enumerate(cups): ks(c, a + d * (i + .5) / len(cups) - .02, 0); ks(c, a + d * (i + .5) / len(cups), 1)
+    t = a
+    while t < b - .2:
+        kr(sw.arms[0], t, (-62, 0, 0)); kr(sw.arms[1], t, (-58, 0, 0)); kr(sw.arms[0], t + .1, (-58, 0, 0)); kr(sw.arms[1], t + .1, (-62, 0, 0)); t += .2
+    # 6 — one morning he didn't come; the broom leans on the lamp post
+    a, b = shot(6); d = b - a
+    sw.hide(a); bk = broom(None, (6.25, 2.2, 1.0)); bk.rotation_euler = (0, math.radians(12), 0); ks(bk, a - .05, 0); ks(bk, a, 1)
+    cam(a, (.8, -.2, 1.3), (-1.3, 4.0, 1.1), 32, loc2=(.5, .3, 1.28), t2=b, focus=own.root)
+    own.place(a, (-1.3, 4.25, .12), 0); own.mood(a, "neutral"); own.look(a + d * .2, -40, 0, .4); own.look(a + d * .55, 40, 0, .4); own.look(a + d * .85, 0, 0, .3)
+    own.mood(a + d * .6, "worried")
+    # 7 — a black car stops; a man in a perfect suit steps out
+    a, b = shot(7); d = b - a
+    cam(a, (1.8, .1, .35), (-.4, 2.0, 1.1), 26, loc2=(1.5, .3, .4), t2=b, focus=rich.root)
+    cut(blk, a, loc=(-12, 1.2, 0)); kl(blk, a, (-12, 1.2, 0)); kl(blk, a + d * .45, (-1.2, 1.2, 0))
+    rich.place(a, OFF); rich.place(a + d * .55, (-.55, 1.95, .12), 180 - 30); rich.mood(a + d * .55, "neutral")
+    rich.walk(a + d * .6, a + d * .95, (-.55, 1.95, .12), (-.5, 2.85, .12)); own.place(a, (-1.3, 4.25, .12), 0)
+    # 8 — the shop owner runs to shake his hand… and freezes
+    a, b = shot(8); d = b - a
+    cam(a, (1.1, 1.55, 1.45), (-.95, 3.7, 1.15), 40, focus=own.root)
+    rich.place(a, (-.5, 2.85, .12), 160); own.place(a, (-1.3, 4.25, .12), -170); own.mood(a, "happy")
+    own.walk(a + .1, a + d * .35, (-1.3, 4.25, .12), (-.85, 3.6, .12)); own.turn(a + d * .35, a + d * .45, -20)
+    kr(own.arms[1], a + d * .45, (0, 0, 0)); kr(own.arms[1], a + d * .55, (-70, 0, 0)); kr(own.arms[1], b, (-70, 0, 0))
+    ks(shades, a + d * .55, 1); ks(shades, a + d * .62, 0)
+    kr(rich.arms[0], a + d * .5, (0, 0, 0)); kr(rich.arms[0], a + d * .58, (-150, 0, 20)); kr(rich.arms[0], a + d * .75, (0, 0, 0))
+    own.mood(a + d * .65, "surprised"); own.blink(a + d * .85)
+    # 9 — close on his face. Part two…
+    a, b = shot(9); d = b - a
+    rz = math.radians(160); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (-.5 + hx * 1.6, 2.85 + hy * 1.6, 1.25), (-.5, 2.85, 1.18), 42, loc2=(-.5 + hx * 1.2, 2.85 + hy * 1.2, 1.22), t2=b, focus=rich.root)
+    rich.place(a, (-.5, 2.85, .12), 160); rich.mood(a, "neutral"); rich.mood(a + d * .6, "happy", .6)
+    own.place(a, (-.85, 3.6, .12), -20); own.mood(a, "surprised")
+    return "Everyone Treated the Street Sweeper Like Dirt, Part 1"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
