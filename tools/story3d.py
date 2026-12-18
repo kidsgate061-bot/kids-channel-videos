@@ -1391,6 +1391,124 @@ def story_sweeper1():
     own.place(a, (-.85, 3.6, .12), -20); own.mood(a, "surprised")
     return "Everyone Treated the Street Sweeper Like Dirt, Part 1"
 
+def story_sweeper2():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 14
+    sky = world((.6, .78, 1.0), 1.0); lights(); SUN.data.energy = 3.4; SUN.data.color = (1, .9, .75)
+    street(night_windows=False)
+    storefront(-1.3, "CORNER SHOP", (.9, .85, .7)); storefront(9.0, "BAKERY", (.95, .8, .75), awning=(.95, .6, .2))
+    own = Person(1.05, top=(.95, .95, .95), pants=(.3, .3, .32), hair=(.55, .55, .55), beard=True)
+    k1 = Person(.68, top=(.2, .7, .3), pants=(.2, .25, .5), hair=(.85, .6, .2), kid=True, shoes=(.95, .95, .97))
+    k2 = Person(.65, top=(.8, .3, .6), pants=(.25, .2, .3), hair=(.1, .06, .03), kid=True, pigtails=True, shoes=(.95, .2, .25))
+    gran = Person(.9, top=(.95, .82, .65), pants=(.4, .3, .3), old=True, granny=True)
+    rich = Person(1.02, top=(.06, .06, .08), pants=(.06, .06, .08), hair=(.1, .07, .05))
+    cube((0, -.16, rich.hip + .35), (.03, .02, .14), (.75, .6, .2), parent=rich.body, bevel=0)
+    blk = car((.05, .05, .06)); cut(blk, 0, loc=(-2.6, 1.2, 0))
+    keyo = empty(OFF); cyl((0, 0, 0), .03, .008, (1, .8, .2), parent=keyo, verts=16, rot=(90, 0, 0)); cube((0, 0, -.06), (.008, .004, .04), (1, .8, .2), parent=keyo, bevel=0)
+    tray = cube(OFF, (.2, .14, .01), (.75, .75, .78), bevel=.005)
+    for x in (-.1, 0, .1): sphere((x, 0, .04), (.045, .035, .03), (.8, .5, .2), parent=tray)
+    paper = empty((0, -.06, -.04), rich.hand); cube((0, 0, 0), (.08, .005, .11), (.97, .97, .95), parent=paper, bevel=0); ks(paper, 0, 0)
+    br = broom(rich.hand); ks(br, 0, 0)
+    for p_ in (own, k1, k2, gran): p_.mood(0, "neutral")
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    def bounce(k, t0, t1):
+        t = t0
+        while t < t1 - .3:
+            kl(k.body, t, (0, 0, 0)); kl(k.body, t + .15, (0, 0, .12)); t += .3
+        kl(k.body, t1, (0, 0, 0))
+    def wave(p, t0, t1, side=1):
+        kr(p.arms[side], t0, (0, 0, 0)); t = t0 + .2
+        while t < t1 - .25:
+            kr(p.arms[side], t, (-150, 0, 25)); kr(p.arms[side], t + .2, (-150, 0, -10)); t += .4
+        kr(p.arms[side], t1, (0, 0, 0))
+    R0 = (-.5, 2.85, .12)
+    # 0 — the whole street knew that face (everyone stares)
+    a, b = shot(0); d = b - a
+    cam(a, (2.6, -.6, 1.1), (-.4, 3.0, 1.05), 28, loc2=(2.1, -.1, 1.15), t2=b, focus=rich.root)
+    rich.place(a, R0, 160); rich.mood(a, "neutral")
+    own.place(a, (-.95, 3.65, .12), -20); own.mood(a, "surprised")
+    k1.place(a, (1.0, 2.3, .12), -100); k2.place(a, (1.35, 2.7, .12), -110); k1.mood(a, "surprised"); k2.mood(a, "surprised")
+    k1.look(a + d * .3, -20, 0, .3); k2.look(a + d * .4, -25, 0, .3)
+    # 1 — the shop owner starts to say sorry; he smiles and walks right past
+    a, b = shot(1); d = b - a
+    cam(a, (.9, 1.5, 1.4), (-.8, 3.3, 1.15), 36, loc2=(1.2, 1.2, 1.4), tgt2=(.4, 2.6, 1.1), t2=b, focus=own.root)
+    own.place(a, (-.95, 3.65, .12), -20); own.mood(a, "worried"); talk(own, a + .2, a + d * .45)
+    kr(own.arms[1], a + .2, (-60, 0, 0)); kr(own.arms[1], a + d * .5, (-20, 0, 0))
+    rich.place(a, R0, 160); rich.mood(a + d * .4, "happy"); rich.walk(a + d * .55, b, R0, (2.2, 2.6, .12))
+    k1.place(a, (1.0, 2.3, .12), -100); k2.place(a, (1.35, 2.7, .12), -110)
+    # 2 — into the bakery; the old lady drops her tray
+    a, b = shot(2); d = b - a
+    own.hide(a); k1.hide(a); k2.hide(a)
+    cam(a, (10.0, 1.5, 1.3), (8.8, 3.7, 1.0), 32, loc2=(9.85, 1.8, 1.28), t2=b, focus=gran.root)
+    gran.place(a, (9.1, 4.05, .12), -40); gran.mood(a, "neutral")
+    kr(gran.arms[1], a, (-70, 0, 0)); kr(gran.arms[0], a, (-70, 0, 0))
+    rich.place(a, (7.2, 2.9, .12), 60); rich.walk(a, a + d * .45, (7.2, 2.9, .12), (8.45, 3.35, .12)); rich.turn(a + d * .45, a + d * .5, 137)
+    T0 = (8.95, 3.72, .98)
+    cut(tray, a, loc=T0); kl(tray, a + d * .55, T0); kl(tray, a + d * .75, (8.9, 3.55, .14)); kr(tray, a + d * .55, (0, 0, 0)); kr(tray, a + d * .75, (25, 10, 30))
+    kr(gran.arms[1], a + d * .52, (-70, 0, 0)); kr(gran.arms[1], a + d * .6, (-20, 0, 0)); kr(gran.arms[0], a + d * .52, (-70, 0, 0)); kr(gran.arms[0], a + d * .6, (-20, 0, 0))
+    gran.mood(a + d * .5, "surprised")
+    # 3 — he puts a set of keys in her hand
+    a, b = shot(3); d = b - a
+    cam(a, (9.95, 1.9, 1.25), (8.8, 3.75, 1.0), 38, loc2=(9.95, 1.95, 1.25), t2=b, focus=gran.root)
+    gran.place(a, (9.1, 4.05, .12), -40); gran.mood(a, "surprised"); cut(tray, a, loc=(8.9, 3.55, .14))
+    rich.place(a, (8.45, 3.35, .12), 137); rich.mood(a, "happy")
+    rich.reach(a + .2, d * .5, side=1, ang=-70, bend=10); gran.reach(a + d * .3, d * .6, side=1, ang=-55, bend=15)
+    cut(keyo, a, loc=(8.62, 3.48, .95)); kl(keyo, a + d * .35, (8.62, 3.48, .95)); kl(keyo, a + d * .55, (8.85, 3.72, .92))
+    gran.mood(a + d * .6, "happy", .5); gran.blink(a + d * .8)
+    # 4 — he turns to the shop owner; everyone waits
+    a, b = shot(4); d = b - a
+    cut(keyo, a, loc=OFF); gran.hide(a)
+    cam(a, (1.6, .6, 1.2), (-.7, 3.4, 1.1), 30, loc2=(1.3, .9, 1.2), t2=b, focus=own.root)
+    own.place(a, (-.95, 3.65, .12), -20); own.mood(a, "worried")
+    rich.place(a, (.3, 2.75, .12), 120); rich.mood(a, "neutral")
+    k1.place(a, (1.5, 2.2, .12), -140); k2.place(a, (1.8, 2.6, .12), -150); k1.mood(a, "worried"); k2.mood(a, "worried")
+    own.blink(a + d * .6)
+    # 5 — he cuts his rent in half (hands him a paper)
+    a, b = shot(5); d = b - a
+    rz = math.radians(-20); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (-.95 + hx * 1.5, 3.65 + hy * 1.5, 1.3), (-.95, 3.65, 1.15), 40, loc2=(-.95 + hx * 1.25, 3.65 + hy * 1.25, 1.28), t2=b, focus=own.root)
+    own.place(a, (-.95, 3.65, .12), -20); own.mood(a, "worried"); rich.place(a, (-.45, 3.05, .12), 140)
+    ks(paper, a - .05, 0); ks(paper, a, 1); rich.reach(a + .1, d * .6, side=1, ang=-70, bend=0)
+    own.reach(a + d * .3, d * .6, side=1, ang=-60, bend=20); own.mood(a + d * .5, "surprised", .4); own.blink(a + d * .8)
+    ks(paper, b - .05, 1); ks(paper, b, 0)
+    # 6 — the kids get new school shoes
+    a, b = shot(6); d = b - a
+    own.hide(a); rich.hide(a)
+    cam(a, (1.2, .9, .45), (1.15, 2.45, .3), 34, loc2=(1.2, 1.1, .5), tgt2=(1.15, 2.45, .45), t2=b, focus=k1.root)
+    k1.place(a, (.95, 2.4, .12), -10); k2.place(a, (1.4, 2.5, .12), 10); k1.mood(a, "happy"); k2.mood(a, "happy")
+    bounce(k1, a + .2, b); bounce(k2, a + .35, b)
+    # 7 — every sunrise he still comes out with his broom
+    a, b = shot(7); d = b - a
+    k1.hide(a); k2.hide(a)
+    SUN.data.color = (1, .9, .75); SUN.data.keyframe_insert("color", frame=F(a) - 1); SUN.data.energy = 3.4; SUN.data.keyframe_insert("energy", frame=F(a) - 1)
+    SUN.data.color = (1, .55, .3); SUN.data.keyframe_insert("color", frame=F(a)); SUN.data.energy = 2.2; SUN.data.keyframe_insert("energy", frame=F(a))
+    sky.inputs[0].default_value = (.6, .78, 1.0, 1); sky.inputs[0].keyframe_insert("default_value", frame=F(a) - 1)
+    sky.inputs[0].default_value = (1.0, .62, .42, 1); sky.inputs[0].keyframe_insert("default_value", frame=F(a))
+    cam(a, (1.3, .2, .75), (-.2, 2.45, .95), 30, loc2=(.8, .9, .85), t2=b, focus=rich.root)
+    rich.place(a, (-.2, 2.45, .12), 20); rich.mood(a, "happy"); ks(br, a - .05, 0); ks(br, a, 1)
+    t = a
+    while t < b - .3:
+        kr(rich.arms[1], t, (-40, 0, -15)); kr(rich.arms[1], t + .3, (-40, 0, 20)); t += .6
+    # 8 — and this time everyone says good morning (waves)
+    a, b = shot(8); d = b - a
+    cam(a, (.9, -1.0, 1.45), (1.0, 3.0, 1.0), 30, loc2=(.9, -.7, 1.42), t2=b, focus=rich.root)
+    rich.place(a, (.4, 2.45, .12), 0); rich.mood(a, "happy"); wave(rich, a + d * .5, b, 0)
+    own.place(a, (-1.0, 3.9, .12), -10); own.mood(a, "happy"); wave(own, a + .2, b)
+    gran.place(a, (2.6, 3.5, .12), -20); gran.mood(a, "happy"); wave(gran, a + .3, b)
+    k1.place(a, (1.4, 2.0, .12), -30); k2.place(a, (1.85, 2.35, .12), -35); k1.mood(a, "happy"); k2.mood(a, "happy")
+    wave(k1, a + .1, b); wave(k2, a + .4, b)
+    # 9 — close on his smile
+    a, b = shot(9); d = b - a
+    rz = math.radians(10); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (.4 + hx * 1.6, 2.45 + hy * 1.6, 1.28), (.4, 2.45, 1.2), 40, loc2=(.4 + hx * 1.25, 2.45 + hy * 1.25, 1.26), t2=b, focus=rich.root)
+    own.hide(a); gran.hide(a); k1.hide(a); k2.hide(a)
+    rich.place(a, (.4, 2.45, .12), 10); rich.mood(a, "happy"); rich.blink(a + d * .5); wave(rich, a + d * .3, b, 1)
+    return "The Street Sweeper Came Back, Part 2"
+
 # ------------------------------------------------------------------ restaurant set (Underestimated U3)
 def restaurant():
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 2, 0)); assign(bpy.context.object, mat((.32, .2, .12), .35))   # wood floor
@@ -1479,7 +1597,7 @@ def story_restaurant():
     kr(mx.root, ln["end"] - .3, (0, 0, 30)); mx.walk(ln["end"] - .05, b, M0, (.9, 2.6, 0))
     return "They Thought He Was the Delivery Guy"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant}
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
