@@ -33,7 +33,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | after that | stories/007-airport | They Thought He Was in the Wrong Line ✈️ (Underestimated U2) | scheduled in Uplika (post_3f20c04aef544b69) for 12-19 12:20 UTC |
 | after that | stories/006-sweeper1 | Everyone Treated the Street Sweeper Like Dirt… Part 1 🧹 | scheduled in Uplika (post_b37910acd50a95c6) for 12-19 14:20 UTC |
 | after that | stories/008-restaurant | They Thought He Was the Delivery Guy 🍝 (Underestimated U3) | scheduled in Uplika (post_504f9d7fc2b60ee5) for 12-19 16:20 UTC |
-| after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | rendering; next free slot 12-19 18:20 UTC |
+| after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | scheduled in Uplika (post_e71295b9e2cde6cc) for 12-19 18:20 UTC |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
