@@ -7,7 +7,7 @@ One original funny 3D story Short a day at about 13:20 UTC (about 7 PM India). N
 | 2026-12-17 | 001 | Count the Balloons 1 to 10 | published https://www.youtube.com/watch?v=iJIbErth0f4 |
 | 2026-12-18 | 003-pip-lonely | The Lonely Little Chick Found a Best Friend 🥺💛 \| 3D Animation #shorts | published 2026-12-18 15:02 UTC: https://www.youtube.com/watch?v=NhS7UvwHrSU |
 | 2026-12-18 | 004-pip-shell | Can You Find Pip? 🥚 Only Sharp Eyes Can! \| 3D Cup Game #shorts | published 2026-12-18 15:14 UTC: https://www.youtube.com/watch?v=9XCcLieQ-Zs |
-| 2026-12-20 | 005-pip-fly | Little Chick Tries to Fly 😂🪽 Watch What Happens! \| 3D Animation #shorts | ready |
+| 2026-12-18 | 005-pip-fly | Little Chick Tries to Fly 😂🪽 Watch What Happens! \| 3D Animation #shorts | published 2026-12-18 15:40 UTC: https://www.youtube.com/watch?v=6jyMXEsC_h4 |
 | 2026-12-21 | 006-pip-snow | Pip's First Snow Day ❄️⛄ He Built a New Friend! \| 3D Animation #shorts | ready |
 | 2026-12-22 | 007-pip-ball | Chick Kicked the Ball Too Hard 😱⚽ Wait for It... \| 3D Animation #shorts | ready |
 | 2026-12-23 | (new) | New funny Pip story: to be written and rendered by the daily task | to make |
