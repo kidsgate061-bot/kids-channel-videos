@@ -323,10 +323,11 @@ def park():
         sphere((random.uniform(-9, 9), random.uniform(1, 10), .02), .05, (1, 1, .9) if i % 3 else (1, .6, .7), seg=8)
 
 # ------------------------------------------------------------------ cameras: one per shot, switched with markers
+CLIP = .1    # near clip (raised in snowy stories so flakes at the lens vanish)
 DOF = None   # set to an f-stop (e.g. 3.5) for a film-like blurred background
 def cam(t, loc, tgt, lens=30, loc2=None, tgt2=None, t2=None, focus=None, follow=None):
     """follow=a Person: the camera keeps aiming at that person's chest (tgt is then ignored)."""
-    c = bpy.data.cameras.new("c"); c.lens = lens; c.clip_end = 200
+    c = bpy.data.cameras.new("c"); c.lens = lens; c.clip_end = 200; c.clip_start = CLIP
     o = bpy.data.objects.new("c", c); sc.collection.objects.link(o); o.location = loc
     g = empty((0, 0, .85), follow.root) if follow else empty(tgt)
     if follow: tgt2 = None
@@ -782,8 +783,8 @@ def story_umbrella():
 # ------------------------------------------------------------------ home sets (story 004 upgrade: a real home + snow)
 def snow(area=(0, -3, 6.5), size=(16, 14), rate=260):
     """Slow, drifting snowflakes (a particle system with no gravity and a little random drift)."""
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.022)
-    fl = bpy.context.object; assign(fl, mat((1, 1, 1), .6, emit=.6)); fl.location = OFF
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.016)
+    fl = bpy.context.object; assign(fl, mat((.95, .96, 1), .6, emit=.25)); fl.location = OFF
     bpy.ops.mesh.primitive_plane_add(size=1, location=area); em = bpy.context.object; em.scale = (size[0], size[1], 1)
     ps = em.modifiers.new("snow", "PARTICLE_SYSTEM").particle_system; ps.seed = 7; pst = ps.settings
     pst.count = int(rate * (DUR + 9)); pst.frame_start = -260; pst.frame_end = F(DUR); pst.lifetime = 260
@@ -813,7 +814,7 @@ def porch_house():
         cube((wx, .48, 1.6), (.45, .03, .5), (.35, .22, .15), bevel=.01)
         cube((wx, .45, 1.6), (.38, .02, .43), (1, .78, .42), bevel=0).data.materials[0] = mat((1, .78, .42), .5, emit=4)
         cube((wx, .43, 1.6), (.02, .01, .43), (.35, .22, .15), bevel=0); cube((wx, .43, 1.6), (.38, .01, .02), (.35, .22, .15), bevel=0)
-    cube((0, .49, 1.15), (.5, .01, 1.05), (1, .8, .5), bevel=0).data.materials[0] = mat((1, .8, .5), .5, emit=3)  # doorway glow
+    cube((0, .49, 1.15), (.5, .01, 1.05), (1, .8, .5), bevel=0).data.materials[0] = mat((.9, .6, .35), .5, emit=.5)  # doorway glow
     hinge = empty((-.46, .45, .2)); H["door"] = hinge
     cube((.46, 0, 1.0), (.46, .035, 1.0), (.55, .12, .12), parent=hinge, bevel=.02)
     sphere((.8, -.06, .95), .045, (.85, .7, .3), parent=hinge, rough=.2)
@@ -827,10 +828,10 @@ def porch_house():
     for x in (-1.85, 1.85): cyl((x, -.8, 1.4), .06, 2.5, (.92, .9, .88))
     cube((0, -.2, 2.68), (2.15, .85, .06), (.95, .96, 1))
     cube((.9, .44, 2.0), (.09, .04, .14), (.15, .15, .17))
-    bm, H["bulb_e"] = glow_mat((1, .82, .5), 14)
+    bm, H["bulb_e"] = glow_mat((1, .82, .5), 5)
     b = sphere((.9, .36, 1.85), (.075, .075, .09), (1, .82, .5)); assign(b, bm); H["bulb"] = b
-    l = bpy.data.lights.new("porch", "POINT"); l.energy = 90; l.color = (1, .78, .45); l.shadow_soft_size = .15
-    lo = bpy.data.objects.new("porch", l); sc.collection.objects.link(lo); lo.location = (.9, .15, 1.8); H["lamp"] = l
+    l = bpy.data.lights.new("porch", "POINT"); l.energy = 30; l.color = (1, .78, .45); l.shadow_soft_size = .15
+    lo = bpy.data.objects.new("porch", l); sc.collection.objects.link(lo); lo.location = (.9, -.15, 1.9); H["lamp"] = l
     for x in (-1.65, 1.65):
         l = bpy.data.lights.new("win", "POINT"); l.energy = 40; l.color = (1, .75, .4)
         lo = bpy.data.objects.new("win", l); sc.collection.objects.link(lo); lo.location = (x, -.2, 1.6)
@@ -891,7 +892,8 @@ def dining_room(x0=40):
 
 def story_porch():
     global DOF
-    DOF = 3.5; sc.cycles.samples = 16
+    global CLIP; CLIP = .7
+    DOF = 5.6; sc.cycles.samples = 16;
     sky = world((.07, .09, .17), .9); lights(); SUN.data.energy = .8; SUN.data.color = (.6, .7, 1)
     H = porch_house(); dining_room(40); sn = snow()
     bulb_e, lamp, door, gate = H["bulb_e"], H["lamp"], H["door"], H["gate"]
@@ -905,11 +907,11 @@ def story_porch():
         if flick:
             for i, v in enumerate((1, .1, .9, 0, .7, .05, .4, 0)):
                 tt = t + i * .09
-                bulb_e.default_value = 14 * v; bulb_e.keyframe_insert("default_value", frame=F(tt))
-                lamp.energy = 90 * v; lamp.keyframe_insert("energy", frame=F(tt))
+                bulb_e.default_value = 5 * v; bulb_e.keyframe_insert("default_value", frame=F(tt))
+                lamp.energy = 30 * v; lamp.keyframe_insert("energy", frame=F(tt))
             return
         bulb_e.keyframe_insert("default_value", frame=F(t) - 1); lamp.keyframe_insert("energy", frame=F(t) - 1)
-        bulb_e.default_value = 14 if on else 0; lamp.energy = 90 if on else 0
+        bulb_e.default_value = 5 if on else 0; lamp.energy = 30 if on else 0
         bulb_e.keyframe_insert("default_value", frame=F(t)); lamp.keyframe_insert("energy", frame=F(t))
     def talk(p, t0, t1):
         t = t0
@@ -927,7 +929,7 @@ def story_porch():
 
     # 0 — for ten years she left her porch light on
     a, b = shot(0); d = b - a
-    cam(a, (2.6, -8.8, 1.7), (.2, -.2, 1.6), 30, loc2=(1.5, -6.2, 1.55), tgt2=(.3, -.2, 1.5), t2=b, focus=gran.root)
+    cam(a, (1.7, -5.6, 1.55), (.2, -.1, 1.45), 32, loc2=(1.1, -3.9, 1.45), tgt2=(.2, -.1, 1.35), t2=b, focus=gran.root)
     light(a, True); gran.place(a, (.15, .05, P), 0); gran.mood(a, "neutral"); door_to(a, 95, .01)
     gran.look(a + d * .4, -20, 0, .4); gran.look(a + d * .7, 0, 0, .4); gran.blink(a + d * .55)
     # 1 — the neighbors laughed
@@ -939,7 +941,7 @@ def story_porch():
     # 2 — her son left after a fight (years ago: a colder, bluer sky)
     a, b = shot(2); d = b - a
     n1.hide(a); n2.hide(a)
-    cam(a, (2.8, -4.2, 1.35), (0, -1.4, 1.0), 30, focus=son.root)
+    cam(a, (2.0, -3.3, 1.3), (0, -.9, 1.0), 30, focus=son.root)
     son.place(a, (0, .25, P), 0); son.mood(a, "worried"); door_to(a, 95, .01)
     son.walk(a + .1, a + d * .32, (0, .25, P), (0, -.95, P)); son.walk(a + d * .32, a + d * .78, (0, -.95, P), (0, -4.2, 0))
     gran.place(a + d * .22, (.1, .3, P), 0); gran.mood(a + d * .22, "worried"); kr(gran.arms[1], a + d * .3, (-60, 0, 0)); kr(gran.arms[1], a + d * .6, (0, 0, 0))
@@ -976,7 +978,7 @@ def story_porch():
         kr(gran.body, t, (6, 0, 0)); kr(gran.body, t + .14, (12, 0, 0)); t += .28
     # 7 — footsteps in the snow; a man at the gate
     a, b = shot(7); d = b - a
-    cam(a, (.55, .3, 1.05), (-.1, -5.3, 1.0), 40, focus=man.root)
+    cam(a, (.85, -.1, 1.2), (-.1, -5.3, .95), 40, focus=man.root)
     gran.sit(a, (0, -.72, -.17), 0); gran.mood(a, "sad"); gran.look(a, 0, 22, .01)
     man.place(a, (-5.5, -6.6, 0), -90); man.walk(a, a + d * .55, (-5.5, -6.6, 0), (0, -6.0, 0)); man.turn(a + d * .55, a + d * .65, 0)
     kr(gate, a + d * .65, (0, 0, 0)); kr(gate, a + d * .8, (0, 0, -70))
@@ -996,7 +998,7 @@ def story_porch():
     gran.place(a, (-.55, -.45, P), -60); gran.mood(a, "happy")
     man.place(a, (.6, -.1, P), 180); man.reach(a + .1, .9, side=1, ang=-160, bend=0)
     cut(nb, a + .45, loc=OFF); light(a + .55, True)
-    ks(H["bulb"], a + .55, 1); ks(H["bulb"], a + .7, 1.5); ks(H["bulb"], a + .9, 1)
+    bs = (.075, .075, .09); ks(H["bulb"], a + .55, bs); ks(H["bulb"], a + .7, tuple(v * 1.5 for v in bs)); ks(H["bulb"], a + .9, bs)
     cam(a + d * .35, (1.6, -7.8, 1.6), (0, -.3, 1.3), 30, loc2=(2.6, -10.5, 2.0), tgt2=(0, 0, 1.6), t2=b, focus=gran.root)
     gran.place(a + d * .35, (-.12, -.35, P), -90); man.place(a + d * .35, (.2, -.35, P), 90)
     for p_ in (gran, man):
