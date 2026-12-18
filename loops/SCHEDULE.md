@@ -28,10 +28,12 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | 2026-12-18 08:10 UTC | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | published 2026-12-18 08:10 UTC: https://www.youtube.com/watch?v=55N2Ly_zmNc |
 | 2026-12-18 15:03 UTC | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | published: https://www.youtube.com/watch?v=j-eUbDy8bTA |
 | 2026-12-18 15:37 UTC | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | published: https://www.youtube.com/watch?v=wtfmTVGR66I |
-| after that | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | rendering |
+| 2026-12-19 08:20 UTC | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | scheduled in Uplika (post_7784fc6e7ddca020): YouTube's daily upload limit was hit on 12-18 after 6 uploads |
 | after that | stories/005-gym | They Thought He Was a Beginner at the Gym 💪 (Underestimated U1) | to render |
 | after that | stories/007-airport | They Thought He Was in the Wrong Line ✈️ (Underestimated U2) | to render |
 | after that | stories/006-sweeper1 | Everyone Treated the Street Sweeper Like Dirt… Part 1 🧹 | to render |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
+
+YouTube daily upload limit: 3D Loop was refused after 6 uploads on 2026-12-18 ("exceeded the number of videos they may upload"). Plan for up to 5 a day.

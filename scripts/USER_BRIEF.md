@@ -24,6 +24,10 @@
 > dont do all this boring i want stories   (= no satisfying loops; stories only)
 > and what i said ealrier about change of script run that now and remember what i said completly
 
+> now this will be our script and context just research on your own and keep generating what have asked for all the xamples i have given
+> and we have to be quick every video should be finished and uploaded within minutes
+> and also not just shorts full videos of some remeber not long but a good full video creative and top class animation use your best
+
 ## What this means in practice
 - 3D Loop channel first, stories only: the 5-shot "Underestimated" Shorts (scripts/UNDERESTIMATED.md) across all topics,
   narrated stories, and the "he gets rich and people treated him badly" series in Part 1 / Part 2.
@@ -31,3 +35,5 @@
   creative knowledge, rich-man stories.
 - Full-length videos too, not only Shorts (scripts/BIG_VIDEOS.md).
 - Upload every video as soon as it is ready; never wait for approval.
+- Be quick: each Short scripted, rendered, finished and uploaded within one run.
+- Full videos: 2-4 minutes, 16:9, top-class animation, custom thumbnail.
