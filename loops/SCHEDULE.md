@@ -14,7 +14,7 @@ Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily up
 | Slot | Video | Status |
 |---|---|---|
 | 2026-12-18 13:45 UTC | 001-lastpiece | published 2026-12-18 13:45 UTC: https://www.youtube.com/watch?v=sirL0-Ea0Fc |
-| 2026-12-18 21:45 UTC | 002-sorter | ready |
+| 2026-12-18 15:52 UTC | 002-sorter | published: https://www.youtube.com/watch?v=tgrPjuKfQuI |
 
 ## Narrated 3D stories (main format from 2026-12-17)
 
