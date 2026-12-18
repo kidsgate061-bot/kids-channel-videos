@@ -46,4 +46,6 @@ Every new story adds at least one visual upgrade to tools/story3d.py, then keeps
 4. Living sets: grass, flowers, birds, moving clouds, and rain or leaves when the story needs them.
    ✅ (story 003) real falling rain (rain()), a wet shiny road, and a street set (street()).
 5. More sets: a home, a school, a street, a shop, and a beach.
+   ✅ (story 004) a home: snowy house front with porch, opening door, porch lamp that flickers, fence gate, and a cosy dining room
+   with a decorated tree and candle light; falling snow (snow()); a granny character (Person(granny=True)).
 6. Smoother motion: 30 fps renders and higher sample counts as soon as render time allows.

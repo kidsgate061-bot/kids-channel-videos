@@ -27,6 +27,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | 2026-12-18 08:10 UTC | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | published 2026-12-18 08:10 UTC: https://www.youtube.com/watch?v=55N2Ly_zmNc |
 | 2026-12-18 15:03 UTC | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | published: https://www.youtube.com/watch?v=j-eUbDy8bTA |
 | after that | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | ready |
+| after that | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | rendering |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
