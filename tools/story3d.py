@@ -123,7 +123,7 @@ SKIN = (.93, .68, .52); DARK = (.03, .025, .02); WHITE = (1, 1, 1)
 class Person:
     """A cartoon person built from rounded primitives. Faces -y (towards the camera) at rot 0."""
     def __init__(s, h=1.0, top=(.8, .1, .1), pants=(.15, .25, .55), hair=(.25, .14, .07), shoes=(.15, .1, .08),
-                 kid=False, old=False, beard=False, pigtails=False, cap=None, skin=SKIN):
+                 kid=False, old=False, beard=False, pigtails=False, cap=None, skin=SKIN, granny=False):
         s.root = empty(OFF); s.root.scale = (h, h, h); s.old = old
         s.body = empty((0, 0, 0), s.root)
         legl = .40 if not kid else .30
@@ -163,7 +163,14 @@ class Person:
         s.mouth = empty((0, -.18, .095), s.head); s.mouth_open = empty((0, -.18, .095), s.head)
         sphere((0, 0, 0), (.045, .012, .012), (.35, .08, .08), parent=s.mouth)
         sphere((0, 0, 0), (.042, .012, .03), (.35, .06, .06), parent=s.mouth_open); s.mouth_open.scale = (0, 0, 0)
-        if old:
+        if granny:
+            sphere((0, .03, .25), (.215, .2, .17), (.9, .9, .92), parent=s.head)             # white hair
+            for x, z in ((-.1, .36), (.05, .385), (.14, .33)):
+                sphere((x, -.07, z), .065, (.9, .9, .92), parent=s.head)
+            sphere((0, .17, .33), .1, (.88, .88, .9), parent=s.head)                          # bun
+            for x in (-.075, .075):                                                           # round glasses
+                g = cyl((x, -.205, .225), .055, .01, (.55, .45, .2), rot=(90, 0, 0), parent=s.head, verts=16)
+        elif old:
             sphere((0, -.185, .125), (.075, .03, .022), (.9, .9, .9), parent=s.head)          # moustache
             sphere((0, .05, .2), (.205, .18, .17), (.88, .88, .88), parent=s.head)            # white hair at back/sides
             cyl((0, 0, .37), .2, .07, cap or (.35, .3, .25), parent=s.head)                  # flat cap
@@ -772,7 +779,232 @@ def story_umbrella():
     kr(woman.arms[1], a + .02, (-35, 0, 0))
     return "He Gave His Umbrella to a Stranger Every Time It Rained"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella}
+# ------------------------------------------------------------------ home sets (story 004 upgrade: a real home + snow)
+def snow(area=(0, -3, 6.5), size=(16, 14), rate=260):
+    """Slow, drifting snowflakes (a particle system with no gravity and a little random drift)."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.022)
+    fl = bpy.context.object; assign(fl, mat((1, 1, 1), .6, emit=.6)); fl.location = OFF
+    bpy.ops.mesh.primitive_plane_add(size=1, location=area); em = bpy.context.object; em.scale = (size[0], size[1], 1)
+    ps = em.modifiers.new("snow", "PARTICLE_SYSTEM").particle_system; ps.seed = 7; pst = ps.settings
+    pst.count = int(rate * (DUR + 9)); pst.frame_start = -260; pst.frame_end = F(DUR); pst.lifetime = 260
+    pst.normal_factor = 0; pst.object_align_factor = (0, 0, -.8); pst.effector_weights.gravity = 0
+    pst.brownian_factor = .25; pst.render_type = "OBJECT"; pst.instance_object = fl
+    pst.particle_size = 1; pst.size_random = .6; em.show_instancer_for_render = False; pst.use_emit_random = True
+    return em
+
+def glow_mat(col, strength):
+    """A material of its own (not shared) whose glow can be animated."""
+    m = bpy.data.materials.new("glow"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*col, 1); b.inputs["Emission Color"].default_value = (*col, 1)
+    b.inputs["Emission Strength"].default_value = strength; return m, b.inputs["Emission Strength"]
+
+def porch_house():
+    """A snowy house front with a porch, an opening door, a porch lamp that can flicker, a fence and gate."""
+    H = {}
+    bpy.ops.mesh.primitive_plane_add(size=90, location=(0, 10, 0)); assign(bpy.context.object, mat((.86, .88, .95), .7))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -7.6, .006)); r = bpy.context.object; r.scale = (60, 2.6, 1); assign(r, mat((.2, .2, .23), .25))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -3.2, .008)); pth = bpy.context.object; pth.scale = (1.0, 4.4, 1); assign(pth, mat((.55, .55, .6), .5))
+    wall = (.62, .42, .36)
+    cube((0, 2.6, 1.55), (2.7, 2.1, 1.55), wall, bevel=.03)
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=4.1, depth=1.7, location=(0, 2.6, 3.95), rotation=(0, 0, math.radians(45)))
+    o = bpy.context.object; o.scale = (1.02, .78, 1); assign(o, mat((.95, .96, 1), .6))
+    cube((1.5, 2.6, 4.2), (.25, .25, .7), (.45, .3, .25))                                   # chimney
+    for wx in (-1.65, 1.65):
+        cube((wx, .48, 1.6), (.45, .03, .5), (.35, .22, .15), bevel=.01)
+        cube((wx, .45, 1.6), (.38, .02, .43), (1, .78, .42), bevel=0).data.materials[0] = mat((1, .78, .42), .5, emit=4)
+        cube((wx, .43, 1.6), (.02, .01, .43), (.35, .22, .15), bevel=0); cube((wx, .43, 1.6), (.38, .01, .02), (.35, .22, .15), bevel=0)
+    cube((0, .49, 1.15), (.5, .01, 1.05), (1, .8, .5), bevel=0).data.materials[0] = mat((1, .8, .5), .5, emit=3)  # doorway glow
+    hinge = empty((-.46, .45, .2)); H["door"] = hinge
+    cube((.46, 0, 1.0), (.46, .035, 1.0), (.55, .12, .12), parent=hinge, bevel=.02)
+    sphere((.8, -.06, .95), .045, (.85, .7, .3), parent=hinge, rough=.2)
+    for zz in (.55, 1.4): cube((.46, -.04, zz), (.32, .01, .3), (.45, .08, .08), parent=hinge, bevel=.02)
+    wr = empty((.46, -.06, 1.55), hinge)                                                     # wreath
+    bpy.ops.mesh.primitive_torus_add(major_radius=.17, minor_radius=.05, location=(0, 0, 0), rotation=(math.radians(90), 0, 0))
+    t = bpy.context.object; assign(t, mat((.1, .4, .15), .7)); t.parent = wr
+    sphere((0, -.03, -.17), .04, (.85, .1, .1), parent=wr)
+    cube((0, -.2, .1), (2.0, .72, .1), (.5, .38, .3))                                         # porch
+    cube((0, -1.12, .05), (.7, .22, .05), (.5, .38, .3))                                      # step
+    for x in (-1.85, 1.85): cyl((x, -.8, 1.4), .06, 2.5, (.92, .9, .88))
+    cube((0, -.2, 2.68), (2.15, .85, .06), (.95, .96, 1))
+    cube((.9, .44, 2.0), (.09, .04, .14), (.15, .15, .17))
+    bm, H["bulb_e"] = glow_mat((1, .82, .5), 14)
+    b = sphere((.9, .36, 1.85), (.075, .075, .09), (1, .82, .5)); assign(b, bm); H["bulb"] = b
+    l = bpy.data.lights.new("porch", "POINT"); l.energy = 90; l.color = (1, .78, .45); l.shadow_soft_size = .15
+    lo = bpy.data.objects.new("porch", l); sc.collection.objects.link(lo); lo.location = (.9, .15, 1.8); H["lamp"] = l
+    for x in (-1.65, 1.65):
+        l = bpy.data.lights.new("win", "POINT"); l.energy = 40; l.color = (1, .75, .4)
+        lo = bpy.data.objects.new("win", l); sc.collection.objects.link(lo); lo.location = (x, -.2, 1.6)
+    for x in [v * .32 for v in range(-14, 15)]:                                               # picket fence with a gate
+        if abs(x) < .6: continue
+        cube((x, -5.4, .45), (.06, .03, .45), (.95, .94, .9), bevel=.01)
+    for x0, x1 in ((-4.7, -.6), (.6, 4.7)): cube(((x0 + x1) / 2, -5.42, .55), ((x1 - x0) / 2, .02, .04), (.95, .94, .9), bevel=0)
+    gate = empty((-.58, -5.4, 0)); H["gate"] = gate
+    for gx in (.15, .45, .75, 1.0): cube((gx, 0, .4), (.05, .03, .4), (.95, .94, .9), parent=gate, bevel=.01)
+    cube((.58, -.02, .5), (.55, .02, .04), (.95, .94, .9), parent=gate, bevel=0)
+    for x, y, c in ((-7.5, 3.5, (.6, .65, .75)), (7.5, 3.5, (.75, .7, .55)), (-12.5, 5, (.7, .6, .6))):
+        cube((x, y, 1.1), (1.6, 1.4, 1.1), c, bevel=.03)
+        bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=2.5, depth=1.2, location=(x, y, 2.8), rotation=(0, 0, math.radians(45)))
+        o = bpy.context.object; o.scale = (1, .8, 1); assign(o, mat((.95, .96, 1), .6))
+        for wx in (-.7, .7): cube((x + wx, y - 1.41, 1.2), (.28, .01, .3), (1, .8, .45), bevel=0).data.materials[0] = mat((1, .8, .45), .5, emit=3)
+    for x, y, s_ in ((-4.6, 1.2, 1.1), (4.8, 1.6, 1.0), (-10, 9, 1.4), (11, 8, 1.3)):          # snowy pines
+        cyl((x, y, .35 * s_), .12 * s_, .7 * s_, (.3, .2, .12))
+        for i, (r_, z_) in enumerate(((1.0, .9), (.78, 1.6), (.52, 2.2))):
+            bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r_ * s_, depth=1.0 * s_, location=(x, y, z_ * s_))
+            o = bpy.context.object; smooth(o); assign(o, mat((.1, .3, .2), .8))
+            bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r_ * s_ * .7, radius2=0, depth=.45 * s_, location=(x, y, (z_ + .3) * s_))
+            o = bpy.context.object; smooth(o); assign(o, mat((.95, .96, 1), .7))
+    return H
+
+def dining_room(x0=40):
+    """A cosy dining room: table for two, a small decorated tree, candle light, snowy window."""
+    bpy.ops.mesh.primitive_plane_add(size=8, location=(x0, 0, .001)); assign(bpy.context.object, mat((.45, .28, .16), .45))
+    cube((x0, 2.2, 1.6), (4, .05, 1.6), (.78, .62, .48), bevel=0)
+    cube((x0 - 3, 0, 1.6), (.05, 4, 1.6), (.72, .56, .44), bevel=0)
+    cube((x0 - .9, 2.14, 1.55), (.6, .02, .55), (.08, .1, .22), bevel=0).data.materials[0] = mat((.08, .12, .28), .5, emit=.6)
+    for dz in (0,): cube((x0 - .9, 2.12, 1.55), (.62, .01, .03), (.95, .92, .85), bevel=0); cube((x0 - .9, 2.12, 1.55), (.03, .01, .57), (.95, .92, .85), bevel=0)
+    cube((x0, 0, .74), (.95, .6, .03), (.95, .92, .86), bevel=.01)                            # table + cloth
+    for dx in (-.85, .85):
+        for dy in (-.5, .5): cube((x0 + dx, dy, .36), (.04, .04, .36), (.35, .2, .1), bevel=0)
+    for dy, rz in ((-.95, 0), (.95, 180)):                                                    # chairs
+        e = empty((x0, dy, 0)); e.rotation_euler = (0, 0, math.radians(rz))
+        cube((0, 0, .44), (.28, .26, .03), (.45, .25, .12), parent=e)
+        cube((0, -.25, .85), (.28, .03, .4), (.45, .25, .12), parent=e)
+        for lx in (-.24, .24):
+            for ly in (-.22, .22): cube((lx, ly, .22), (.025, .025, .22), (.4, .22, .1), parent=e, bevel=0)
+    for dy in (-.38, .38):
+        cyl((x0, dy, .78), .17, .015, (1, 1, 1), verts=24); cyl((x0, dy, .79), .1, .01, (.85, .82, .78), verts=24)
+        cube((x0 + .24, dy, .775), (.012, .07, .004), (.8, .8, .82), bevel=0)
+    cyl((x0, 0, .86), .03, .2, (.95, .93, .85)); sphere((x0, 0, .99), (.018, .018, .035), (1, .7, .3), emit=25)
+    l = bpy.data.lights.new("candle", "POINT"); l.energy = 30; l.color = (1, .65, .3); l.shadow_soft_size = .05
+    lo = bpy.data.objects.new("candle", l); sc.collection.objects.link(lo); lo.location = (x0, 0, 1.05)
+    l = bpy.data.lights.new("room", "AREA"); l.energy = 120; l.size = 2.5; l.color = (1, .8, .6)
+    lo = bpy.data.objects.new("room", l); sc.collection.objects.link(lo); lo.location = (x0 + .5, -.5, 3.0)
+    tx, ty = x0 + 1.9, 1.5
+    cyl((tx, ty, .15), .12, .3, (.6, .15, .1))
+    for r_, z_ in ((.55, .6), (.42, 1.0), (.28, 1.35)):
+        bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r_, depth=.6, location=(tx, ty, z_)); o = bpy.context.object; smooth(o); assign(o, mat((.1, .4, .18), .8))
+    random.seed(5)
+    for i in range(16):
+        a = random.uniform(0, 6.28); z_ = random.uniform(.4, 1.45); r_ = .55 * (1.65 - z_) / 1.25 + .02
+        sphere((tx + math.cos(a) * r_, ty + math.sin(a) * r_, z_), .03, random.choice(((1, .2, .2), (1, .85, .2), (.3, .6, 1))), emit=6, seg=8)
+    sphere((tx, ty, 1.72), .07, (1, .85, .2), emit=8, seg=10)
+
+def story_porch():
+    global DOF
+    DOF = 3.5; sc.cycles.samples = 16
+    sky = world((.07, .09, .17), .9); lights(); SUN.data.energy = .8; SUN.data.color = (.6, .7, 1)
+    H = porch_house(); dining_room(40); sn = snow()
+    bulb_e, lamp, door, gate = H["bulb_e"], H["lamp"], H["door"], H["gate"]
+    gran = Person(.9, top=(.62, .28, .42), pants=(.3, .26, .32), old=True, granny=True, shoes=(.3, .2, .15))
+    son = Person(.95, top=(.15, .5, .35), pants=(.2, .2, .28), hair=(.2, .12, .06))
+    man = Person(1.02, top=(.15, .5, .35), pants=(.2, .2, .28), hair=(.2, .12, .06), beard=True)
+    n1 = Person(1.0, top=(.85, .45, .1), pants=(.2, .2, .3), hair=(.5, .3, .1))
+    n2 = Person(.95, top=(.25, .35, .75), pants=(.25, .2, .2), hair=(.08, .05, .03), beard=True)
+    nb = sphere(OFF, (.05, .05, .065), (1, .95, .8), emit=4)                                   # the new bulb, in his hand
+    def light(t, on, flick=False):
+        if flick:
+            for i, v in enumerate((1, .1, .9, 0, .7, .05, .4, 0)):
+                tt = t + i * .09
+                bulb_e.default_value = 14 * v; bulb_e.keyframe_insert("default_value", frame=F(tt))
+                lamp.energy = 90 * v; lamp.keyframe_insert("energy", frame=F(tt))
+            return
+        bulb_e.keyframe_insert("default_value", frame=F(t) - 1); lamp.keyframe_insert("energy", frame=F(t) - 1)
+        bulb_e.default_value = 14 if on else 0; lamp.energy = 90 if on else 0
+        bulb_e.keyframe_insert("default_value", frame=F(t)); lamp.keyframe_insert("energy", frame=F(t))
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .12, (1, 1, .3)); t += .24
+        ks(p.mouth_open, t1, (0, 0, 0))
+    def laugh(k, t0, t1):
+        k.mood(t0, "happy"); t = t0
+        while t < t1 - .3:
+            kr(k.body, t, (0, 0, 0)); kr(k.body, t + .15, (12, 0, 0)); t += .3
+        kr(k.body, t1, (0, 0, 0)); kr(k.arms[1], t0, (0, 0, 0)); kr(k.arms[1], t0 + .25, (-85, 0, 0)); kr(k.arms[1], t1, (-85, 0, 0))
+    def door_to(t, ang, dur=.3):
+        kr(door, t, [math.degrees(a) for a in door.rotation_euler]); kr(door, t + dur, (0, 0, ang))
+    P = .2   # porch floor height
+
+    # 0 — for ten years she left her porch light on
+    a, b = shot(0); d = b - a
+    cam(a, (2.6, -8.8, 1.7), (.2, -.2, 1.6), 30, loc2=(1.5, -6.2, 1.55), tgt2=(.3, -.2, 1.5), t2=b, focus=gran.root)
+    light(a, True); gran.place(a, (.15, .05, P), 0); gran.mood(a, "neutral"); door_to(a, 95, .01)
+    gran.look(a + d * .4, -20, 0, .4); gran.look(a + d * .7, 0, 0, .4); gran.blink(a + d * .55)
+    # 1 — the neighbors laughed
+    a, b = shot(1); d = b - a
+    gran.hide(a); door_to(a, 0, .01)
+    cam(a, (-2.6, -10.4, 1.3), (-.3, -6.6, 1.15), 34, focus=n1.root)
+    n1.place(a, (-.8, -6.6, 0), 160); n2.place(a, (.25, -6.7, 0), -165)
+    laugh(n1, a + .2, b); laugh(n2, a + .35, b)
+    # 2 — her son left after a fight (years ago: a colder, bluer sky)
+    a, b = shot(2); d = b - a
+    n1.hide(a); n2.hide(a)
+    cam(a, (2.8, -4.2, 1.35), (0, -1.4, 1.0), 30, focus=son.root)
+    son.place(a, (0, .25, P), 0); son.mood(a, "worried"); door_to(a, 95, .01)
+    son.walk(a + .1, a + d * .32, (0, .25, P), (0, -.95, P)); son.walk(a + d * .32, a + d * .78, (0, -.95, P), (0, -4.2, 0))
+    gran.place(a + d * .22, (.1, .3, P), 0); gran.mood(a + d * .22, "worried"); kr(gran.arms[1], a + d * .3, (-60, 0, 0)); kr(gran.arms[1], a + d * .6, (0, 0, 0))
+    son.look(a + d * .5, 0, -10)
+    gran.mood(a + d * .75, "sad"); gran.hide(a + d * .84); door_to(a + d * .84, 0, .12)
+    ks(door, a + d * .84 + .12, 1); ks(door, a + d * .84 + .18, (1.0, 1.0, 1.03)); ks(door, a + d * .84 + .26, 1)
+    son.hide(b - .01)
+    # 3 — if he ever comes home, he'll know the door is open
+    a, b = shot(3); d = b - a
+    cam(a, (1.25, -2.0, 1.35), (.25, .0, 1.15), 40, loc2=(1.0, -1.6, 1.32), t2=b, focus=gran.root)
+    gran.place(a, (.25, -.05, P), 15); gran.mood(a, "happy"); talk(gran, a + .2, b - .3)
+    n1.place(a, (-.7, -1.7, 0), 200); n1.mood(a, "neutral")
+    gran.look(a + d * .6, 0, -8, .4)
+    # 4 — every Christmas, two plates; one stayed empty
+    a, b = shot(4); d = b - a
+    n1.hide(a)
+    cam(a, (41.9, 1.75, 1.45), (40, -.45, .95), 34, loc2=(41.5, 1.4, 1.3), tgt2=(40, .1, .85), t2=b, focus=gran.root)
+    gran.sit(a, (40, -.82, .02), 180); gran.mood(a, "neutral")
+    for arm in gran.arms: kr(arm, a, (-55, 0, 0))
+    gran.look(a + d * .45, 0, 12, .6); gran.mood(a + d * .55, "sad"); gran.blink(a + d * .8)
+    # 5 — one snowy night the bulb flickered and went dark
+    a, b = shot(5); d = b - a
+    cam(a, (2.3, -2.3, 1.55), (.9, .36, 1.85), 36, loc2=(1.9, -1.6, 1.65), t2=b, focus=H["bulb"])
+    gran.place(a, (-.5, -.2, P), -10); gran.mood(a, "neutral")
+    light(a + d * .35, True, flick=True); light(a + d * .35 + .8, False)
+    gran.look(a + d * .55, 0, -25, .3); gran.mood(a + d * .6, "surprised")
+    # 6 — no spare bulb; she sat on the step and cried
+    a, b = shot(6); d = b - a
+    cam(a, (1.3, -3.3, .85), (0, -.8, .55), 34, loc2=(.9, -2.7, .8), t2=b, focus=gran.root)
+    gran.sit(a, (0, -.72, -.17), 0); gran.mood(a, "sad"); gran.look(a, 0, 22, .01)
+    for arm in gran.arms: kr(arm, a, (-40, 0, 0))
+    t = a + .3
+    while t < b - .3:
+        kr(gran.body, t, (6, 0, 0)); kr(gran.body, t + .14, (12, 0, 0)); t += .28
+    # 7 — footsteps in the snow; a man at the gate
+    a, b = shot(7); d = b - a
+    cam(a, (.55, .3, 1.05), (-.1, -5.3, 1.0), 40, focus=man.root)
+    gran.sit(a, (0, -.72, -.17), 0); gran.mood(a, "sad"); gran.look(a, 0, 22, .01)
+    man.place(a, (-5.5, -6.6, 0), -90); man.walk(a, a + d * .55, (-5.5, -6.6, 0), (0, -6.0, 0)); man.turn(a + d * .55, a + d * .65, 0)
+    kr(gate, a + d * .65, (0, 0, 0)); kr(gate, a + d * .8, (0, 0, -70))
+    gran.look(a + d * .5, 0, 0, .5); gran.mood(a + d * .7, "surprised")
+    # 8 — he held up a new light bulb
+    a, b = shot(8); d = b - a
+    cam(a, (2.0, -3.4, 1.3), (-.05, -1.45, 1.2), 34, loc2=(1.6, -2.8, 1.28), t2=b, focus=man.root)
+    gran.place(a, (.05, -.55, P), 175); gran.mood(a, "surprised")
+    man.place(a, (0, -1.65, 0), 0); man.mood(a, "sad")
+    cut(nb, a, loc=OFF); nb.parent = man.hand
+    cut(nb, a + .01, loc=(0, -.03, -.06)); kr(man.arms[1], a, (0, 0, 0)); kr(man.arms[1], a + .5, (-120, 0, 0))
+    talk(man, a + d * .45, b - .2); man.mood(a + d * .6, "happy")
+    gran.blink(a + d * .5); gran.mood(a + d * .9, "sad")
+    # 9 — he fixes the light; they hug; the light is back
+    a, b = shot(9); d = b - a
+    cam(a, (1.9, -2.4, 1.6), (.65, .15, 1.6), 32, focus=man.root)
+    gran.place(a, (-.55, -.45, P), -60); gran.mood(a, "happy")
+    man.place(a, (.6, -.1, P), 180); man.reach(a + .1, .9, side=1, ang=-160, bend=0)
+    cut(nb, a + .45, loc=OFF); light(a + .55, True)
+    ks(H["bulb"], a + .55, 1); ks(H["bulb"], a + .7, 1.5); ks(H["bulb"], a + .9, 1)
+    cam(a + d * .35, (1.6, -7.8, 1.6), (0, -.3, 1.3), 30, loc2=(2.6, -10.5, 2.0), tgt2=(0, 0, 1.6), t2=b, focus=gran.root)
+    gran.place(a + d * .35, (-.12, -.35, P), -90); man.place(a + d * .35, (.2, -.35, P), 90)
+    for p_ in (gran, man):
+        p_.mood(a + d * .35, "happy")
+        for arm, sg in zip(p_.arms, (1, -1)): kr(arm, a + d * .35, (-80, 0, sg * -25))
+    return "She Left Her Porch Light On Every Night for 10 Years"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
