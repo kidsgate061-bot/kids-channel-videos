@@ -20,3 +20,6 @@ Made for kids, so comments are off. Pip episodes go out 3 a day.
 ## Every run
 - list_channel_posts for both channels, get_insights on the last 10, note winners here.
 - list_replies on every recent 3D Loop video, reply to any comment we have not answered (one warm line + a question).
+
+## Render tip
+Before finish_narrated, if frames look grainy run `tools/denoise_frames.sh WORK_DIR` (strong per-frame denoise, originals kept in WORK_DIR/orig). The airport Short went from 54 MB of grain to a clean 3 MB.
