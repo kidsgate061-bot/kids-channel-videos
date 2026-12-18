@@ -13,7 +13,7 @@ Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily up
 
 | Slot | Video | Status |
 |---|---|---|
-| 2026-12-18 13:45 UTC | 001-lastpiece | scheduled in Uplika (post_dacc083dcb9e09b3): do not upload again; add the YouTube link once it is out |
+| 2026-12-18 13:45 UTC | 001-lastpiece | published 2026-12-18 13:45 UTC: https://www.youtube.com/watch?v=sirL0-Ea0Fc |
 | 2026-12-18 21:45 UTC | 002-sorter | ready |
 
 ## Narrated 3D stories (main format from 2026-12-17)
@@ -24,8 +24,8 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 
 | Slot | Video | Title | Status |
 |---|---|---|---|
-| 2026-12-18 08:10 UTC | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | scheduled in Uplika (post_08f5169db3875b03): do not upload again; add the YouTube link once it is out |
-| after that | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | ready |
+| 2026-12-18 08:10 UTC | stories/001-sandwich | He Left a Sandwich on the Same Bench Every Day 🥪 | published 2026-12-18 08:10 UTC: https://www.youtube.com/watch?v=55N2Ly_zmNc |
+| 2026-12-18 15:03 UTC | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | published: https://www.youtube.com/watch?v=j-eUbDy8bTA |
 | after that | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | ready |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
