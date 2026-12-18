@@ -49,3 +49,7 @@ Every new story adds at least one visual upgrade to tools/story3d.py, then keeps
    ✅ (story 004) a home: snowy house front with porch, opening door, porch lamp that flickers, fence gate, and a cosy dining room
    with a decorated tree and candle light; falling snow (snow()); a granny character (Person(granny=True)).
 6. Smoother motion: 30 fps renders and higher sample counts as soon as render time allows.
+
+## Focus change (the user, 2026-12-18): 3D Loop first
+- 3D Loop: 5 uploads a day (08:41, 11:41, 14:41, 17:41, 20:41 UTC); each run makes a new story or Underestimated Short plus a quick satisfying loop.
+- Kids gate: still 3 uploads a day from its ready Pip episodes; it renders a new one only when fewer than 2 are waiting, and never while a 3D Loop render runs.
