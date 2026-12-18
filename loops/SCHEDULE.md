@@ -28,6 +28,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | 2026-12-18 15:03 UTC | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | published: https://www.youtube.com/watch?v=j-eUbDy8bTA |
 | after that | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | ready |
 | after that | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | rendering |
+| after that | stories/005-gym | They Thought He Was a Beginner at the Gym 💪 (Underestimated U1) | to render |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
