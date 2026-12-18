@@ -1,0 +1,13 @@
+{
+ "title": "They Thought He Was in the Wrong Line ✈️ #shorts",
+ "series": "Underestimated U2",
+ "lead": 0.7,
+ "gap": 1.15,
+ "lines": [
+  {"who": "suit", "voice": "am_eric", "text": "Sir, I think economy is that line over there."},
+  {"who": "suit", "voice": "am_eric", "text": "This one's priority. You might lose your seat."},
+  {"who": "attendant", "voice": "af_sarah", "text": "Captain, the plane is ready for you."},
+  {"pause": 2.0},
+  {"who": "sam", "voice": "bm_george", "text": "Don't lose your seat."}
+ ]
+}

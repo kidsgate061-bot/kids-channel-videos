@@ -1108,7 +1108,121 @@ def story_gym():
     kr(leo.arms[1], a, (-45, 0, 0)); kr(leo.arms[1], a + .9, (-75, 0, 25))
     return "They Thought He Was a Beginner at the Gym"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym}
+# ------------------------------------------------------------------ airport set (Underestimated U2)
+def airplane(loc, s=1.0, col=(.95, .95, .97), tail=(.1, .25, .6)):
+    e = empty(loc); e.scale = (s, s, s)
+    cyl((0, 0, 0), .9, 9.0, col, rot=(0, 90, 0), parent=e, verts=32)
+    sphere((4.5, 0, 0), (1.3, .9, .9), col, parent=e)
+    sphere((-4.5, 0, .15), (1.6, .75, .75), col, parent=e)
+    cube((4.6, -.62, .35), (.45, .3, .2), (.1, .15, .25), parent=e, bevel=.08)               # cockpit window
+    cube((.3, 0, -.35), (1.4, 5.5, .08), col, parent=e, bevel=.04, rot=(0, 0, -18))          # wings
+    cube((-5.0, 0, 1.3), (.9, .08, 1.1), tail, parent=e, bevel=.04, rot=(0, -25, 0))          # tail fin
+    cube((-5.1, 0, .4), (.5, 1.8, .05), col, parent=e, bevel=.03)
+    for k in range(14):
+        sphere((3.2 - k * .5, -.89, .25), (.09, .02, .12), (.15, .2, .3), parent=e)
+    cyl((0, 0, -.25), .92, 9.0, tail, rot=(0, 90, 0), parent=e, verts=32).scale = (1, .3, 1.01)
+    for y in (-2.2, 2.2): cyl((.6, y, -.85), .32, 1.4, (.75, .75, .78), rot=(0, 90, 0), parent=e)
+    return e
+
+def airport():
+    bpy.ops.mesh.primitive_plane_add(size=40, location=(0, 2, 0)); assign(bpy.context.object, mat((.82, .8, .76), .15))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(.2, 2.0, .004)); o = bpy.context.object; o.scale = (1.3, 5, 1); assign(o, mat((.15, .2, .45), .6))  # priority carpet
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 30, -.3)); assign(bpy.context.object, mat((.4, .4, .42), .7))          # tarmac outside
+    for x in [i * 1.6 for i in range(-6, 7)]: cube((x, 5.0, 2.0), (.06, .12, 2.0), (.85, .86, .9), bevel=0)   # window wall mullions
+    cube((0, 5.0, .15), (10, .15, .15), (.85, .86, .9), bevel=0); cube((0, 5.0, 4.0), (10, .15, .1), (.85, .86, .9), bevel=0)
+    cube((0, 2, 4.4), (12, 8, .1), (.95, .95, .96), bevel=0)                                 # ceiling
+    for x in (-4.5, 0, 4.5):
+        l = bpy.data.lights.new("al", "AREA"); l.energy = 300; l.size = 2.5
+        lo = bpy.data.objects.new("al", l); sc.collection.objects.link(lo); lo.location = (x, 1.5, 4.3)
+    cube((1.8, 3.6, .55), (1.0, .35, .55), (.25, .3, .4), bevel=.03)                         # gate desk
+    cube((1.8, 3.62, 2.3), (.75, .04, .3), (.1, .12, .2), bevel=.02)
+    text("GATE 12", (1.8, 3.57, 2.3), .32, (1, .8, .2)).rotation_euler = (math.radians(90), 0, 0)
+    sgn = text("PRIORITY", (.2, 3.0, 1.35), .16, (1, .85, .3)); sgn.rotation_euler = (math.radians(90), 0, 0)
+    cube((.2, 3.02, 1.35), (.42, .02, .12), (.12, .15, .35), bevel=0)
+    for x in (-.9, 1.3):                                                                       # queue posts + belts
+        for y in (.0, 1.0, 2.0, 3.0):
+            cyl((x, y, .45), .035, .9, (.75, .75, .8)); cyl((x, y, .02), .14, .04, (.3, .3, .32))
+        cube((x, 1.5, .85), (.015, 1.5, .03), (.15, .2, .55) if x > 0 else (.55, .15, .15), bevel=0)
+    for k in range(6):                                                                         # seats
+        cube((-4.5 + k * .62, 3.9, .42), (.27, .27, .05), (.2, .25, .35)); cube((-4.5 + k * .62, 4.15, .7), (.27, .05, .3), (.2, .25, .35))
+    cube((-3.0, 3.9, .2), (1.9, .25, .2), (.6, .6, .62), bevel=0)
+    airplane((3.0, 11, 2.3), 1.0)
+    cube((4.6, 7.5, 2.0), (.8, 2.5, .9), (.8, .8, .82), bevel=.05)                           # jet bridge
+
+def captain_hat(parent=None, loc=(0, 0, 0)):
+    e = empty(loc, parent)
+    cyl((0, 0, .06), .2, .12, (.97, .97, .98), parent=e, r2=.23)
+    cyl((0, 0, .0), .19, .05, (.08, .08, .12), parent=e)
+    cube((0, -.19, .0), (.15, .08, .012), (.08, .08, .12), parent=e, bevel=.02, rot=(-12, 0, 0))
+    sphere((0, -.2, .07), (.05, .015, .035), (1, .8, .2), parent=e)
+    return e
+
+def story_airport():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 16
+    world((.65, .8, 1.0), 1.2); lights(); SUN.data.energy = 2.6
+    airport()
+    sam = Person(1.0, top=(.45, .3, .18), pants=(.28, .27, .3), hair=(.72, .72, .74), beard=True)
+    cube((0, .19, sam.hip + .3), (.15, .08, .18), (.2, .35, .3), parent=sam.body)                 # backpack
+    for x in (-.11, .11): cube((x, -.09, sam.hip + .35), (.02, .05, .17), (.2, .35, .3), parent=sam.body, bevel=0)
+    cup = cyl((0, -.03, -.06), .05, .14, (.95, .93, .88), parent=sam.hand, r2=.06); cyl((0, -.03, .02), .061, .03, (.35, .2, .1), parent=sam.hand)
+    suit = Person(1.02, top=(.12, .15, .28), pants=(.12, .15, .28), hair=(.3, .18, .08))
+    cube((0, -.16, suit.hip + .35), (.03, .02, .14), (.7, .1, .1), parent=suit.body, bevel=0)   # tie
+    tkt = cube((0, -.06, -.04), (.08, .005, .05), (1, .8, .2), parent=suit.hand, bevel=0)
+    att = Person(.96, top=(.12, .15, .32), pants=(.12, .15, .32), hair=(.1, .06, .03), pigtails=False)
+    sphere((0, .14, .28), .1, (.1, .06, .03), parent=att.head)                                   # bun
+    cube((0, -.15, att.hip + .5), (.09, .03, .03), (.85, .15, .15), parent=att.body, bevel=.01)  # scarf
+    hat_a = captain_hat(att.hand, (0, -.12, .0)); hat_a.scale = (0, 0, 0)
+    hat_s = captain_hat(sam.head, (0, .0, .37)); hat_s.scale = (0, 0, 0)
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    S0, SR_ = (-.35, 1.4, 0), 35
+    U0, UR = (.6, 1.75, 0), -70
+    U3 = (1.75, 1.6, 0)
+    # 1 — "Sir, I think economy is that line over there."
+    a, b = shot(0); ln = LINES[0]
+    cam(a, (2.3, -1.6, 1.45), (.1, 1.6, 1.1), 32, loc2=(1.9, -1.0, 1.42), t2=b, focus=sam.root)
+    sam.place(a, S0, SR_ - 40); sam.mood(a, "neutral"); kr(sam.arms[1], a, (-55, 0, 0))
+    suit.place(a, U0, UR); suit.mood(a, "happy"); talk(suit, ln["start"], ln["end"])
+    suit.reach(a + .2, .7, side=1, ang=-70, bend=0); kr(suit.arms[0], a + 1.3, (0, -60, -30)); kr(suit.arms[0], b - .2, (0, -60, -30))
+    sam.turn(a + .5, a + .9, SR_)
+    # 2 — "This one's priority. You might lose your seat." (Sam sips his coffee)
+    a, b = shot(1); ln = LINES[1]
+    cam(a, (.15, -.7, 1.35), (.1, 1.55, 1.15), 36, loc2=(.12, -.45, 1.33), t2=b, focus=suit.root)
+    sam.place(a, S0, SR_); suit.place(a, U0, UR); suit.mood(a, "happy"); talk(suit, ln["start"], ln["end"])
+    kr(suit.arms[1], a, (0, 0, 0)); kr(suit.arms[1], a + .4, (-110, 0, 15)); kr(suit.arms[1], b, (-110, 0, 15))
+    kr(sam.arms[1], a, (-55, 0, 0)); kr(sam.arms[1], a + d_(a, b) * .45, (-125, 0, -20)); kr(sam.arms[1], a + d_(a, b) * .7, (-125, 0, -20)); kr(sam.arms[1], a + d_(a, b) * .85, (-55, 0, 0))
+    # 3 — the attendant: "Captain, the plane is ready for you."
+    a, b = shot(2); ln = LINES[2]
+    cam(a, (1.7, -.4, 1.4), (.15, 2.3, 1.1), 42, loc2=(1.5, -.1, 1.38), t2=b, focus=att.root)
+    sam.place(a, S0, SR_); suit.place(a, U0, UR); suit.walk(a + .1, a + .6, U0, U3); suit.turn(a + .6, a + .8, -40); suit.mood(a, "neutral")
+    att.place(a, (2.9, 3.1, 0), -120); att.walk(a, a + 1.0, (2.9, 3.1, 0), (0, 2.45, 0)); att.turn(a + 1.0, a + 1.2, -20)
+    att.mood(a, "happy"); talk(att, ln["start"], ln["end"]); ks(hat_a, a, 1)
+    kr(att.arms[1], a + 1.2, (0, 0, 0)); kr(att.arms[1], a + 1.5, (-45, 0, 25)); kr(att.arms[1], b, (-45, 0, 25))
+    sam.turn(a + .9, a + 1.2, 20); kr(sam.arms[1], a, (-55, 0, 0))
+    # 4 — close-up on the man in the suit. silence.
+    a, b = shot(3)
+    rz = math.radians(-40); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (U3[0] + hx * 1.5, U3[1] + hy * 1.5, 1.2), (U3[0], U3[1], 1.12), 50, loc2=(U3[0] + hx * 1.25, U3[1] + hy * 1.25, 1.19), t2=b, focus=suit.root)
+    suit.place(a, U3, -40); suit.mood(a, "neutral"); suit.mood(a + .5, "worried", .5); suit.blink(a + 1.0)
+    kr(suit.arms[1], a, (-110, 0, 15)); kr(suit.arms[1], a + 1.2, (-20, 0, 0)); suit.look(a + .3, 25, 5, .5)
+    att.place(a, (0, 2.45, 0), -20); ks(hat_a, a, 1)
+    # 5 — Sam puts on the hat: "Don't lose your seat."
+    a, b = shot(4); ln = LINES[4]
+    rz = math.radians(SR_); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (S0[0] + hx * 2.0, S0[1] + hy * 2.0, 1.3), (S0[0], S0[1], 1.15), 36, loc2=(S0[0] + hx * 1.7, S0[1] + hy * 1.7, 1.28), t2=b, focus=sam.root)
+    sam.place(a, S0, SR_); att.place(a, (0, 2.45, 0), -20); suit.hide(a); ks(hat_a, a, 0)
+    kr(sam.arms[0], a, (0, 0, 0)); kr(sam.arms[0], a + .35, (-160, 0, 20)); kr(sam.arms[0], a + .8, (0, 0, 0))
+    ks(hat_s, a, 0); ks(hat_s, a + .45, 1.1); ks(hat_s, a + .6, 1)
+    sam.mood(a, "neutral"); talk(sam, ln["start"], ln["end"]); sam.mood(ln["end"] - .1, "happy")
+    return "They Thought He Was in the Wrong Line"
+
+def d_(a, b): return b - a
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
