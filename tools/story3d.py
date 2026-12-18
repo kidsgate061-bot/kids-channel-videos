@@ -1391,7 +1391,95 @@ def story_sweeper1():
     own.place(a, (-.85, 3.6, .12), -20); own.mood(a, "surprised")
     return "Everyone Treated the Street Sweeper Like Dirt, Part 1"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1}
+# ------------------------------------------------------------------ restaurant set (Underestimated U3)
+def restaurant():
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 2, 0)); assign(bpy.context.object, mat((.32, .2, .12), .35))   # wood floor
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(.3, 1.5, .004)); o = bpy.context.object; o.scale = (1.4, 3, 1); assign(o, mat((.5, .08, .1), .7))  # red runner
+    cube((0, 4.2, 2.2), (8, .1, 2.2), (.55, .2, .15), bevel=0)                                 # back wall (deep red)
+    cube((-4.5, 2, 2.2), (.1, 5, 2.2), (.85, .78, .62), bevel=0)                               # left wall
+    cube((0, 4.08, 1.0), (8, .03, 1.0), (.25, .14, .08), bevel=0)                              # wood panelling
+    text("MAX'S", (0, 4.05, 3.1), .55, (1, .82, .35)).rotation_euler = (math.radians(90), 0, 0)
+    cube((-4.42, .2, 1.15), (.06, .65, 1.15), (.2, .12, .06), bevel=0)                         # front door (left wall)
+    cube((-4.38, .2, 1.15), (.02, .5, 1.0), (.75, .85, .95), bevel=0).data.materials[0] = mat((.75, .85, 1), .1, emit=1.2)
+    cube((2.6, 4.1, 1.1), (.55, .06, 1.1), (.85, .85, .82), bevel=0)                           # kitchen door
+    cube((2.6, 4.06, 1.6), (.18, .02, .18), (1, .9, .6), bevel=0).data.materials[0] = mat((1, .9, .6), .2, emit=2)
+    cube((.45, 1.45, .55), (.28, .2, .55), (.22, .12, .06), bevel=.02)                         # host stand
+    for i, (x, y) in enumerate(((-2.4, 2.6), (-1.0, 3.2), (1.4, 3.0), (3.4, 2.2), (-2.8, 1.0))):  # tables
+        cyl((x, y, .74), .5, .03, (.97, .95, .9), verts=32); cyl((x, y, .37), .05, .74, (.2, .12, .06), verts=12)
+        cyl((x, y, .8), .025, .12, (.95, .93, .85), verts=8); sphere((x, y, .88), (.015, .015, .03), (1, .7, .3), emit=25)
+        for k in range(3): cyl((x + .25 * math.cos(k * 2.1), y + .25 * math.sin(k * 2.1), .77), .09, .01, (1, 1, 1), verts=16)
+    for x in (-2.5, 0, 2.5):                                                                   # warm pendant lamps
+        cyl((x, 2.0, 3.6), .005, 1.2, (.1, .1, .1), verts=6); sphere((x, 2.0, 3.0), (.18, .18, .12), (1, .8, .45), emit=6)
+        l = bpy.data.lights.new("rl", "AREA"); l.energy = 160; l.size = 1.8; l.color = (1, .82, .6)
+        lo = bpy.data.objects.new("rl", l); sc.collection.objects.link(lo); lo.location = (x, 1.6, 3.9)
+    l = bpy.data.lights.new("fill", "AREA"); l.energy = 140; l.size = 3; l.color = (1, .9, .8)
+    lo = bpy.data.objects.new("fill", l); sc.collection.objects.link(lo); lo.location = (0, -2.5, 2.6); lo.rotation_euler = (math.radians(70), 0, 0)
+
+def story_restaurant():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 14
+    world((.3, .22, .18), .5); restaurant()
+    mx = Person(.98, top=(.92, .92, .88), pants=(.2, .25, .4), hair=(.3, .17, .08), shoes=(.6, .35, .2))
+    for x, z, c in ((-.08, .05, (.2, .5, .9)), (.1, -.08, (.95, .3, .2)), (.02, .15, (1, .8, .1)), (-.12, -.15, (.3, .75, .3))):
+        sphere((x, -.205, mx.hip + .3 + z), (.035, .01, .03), c, parent=mx.body)                 # paint stains
+    for x, z in ((-.12, .43), (.1, .44), (0, .46), (.18, .4)): sphere((x, .0, z), .075, (.3, .17, .08), parent=mx.head)   # messy hair
+    cube((.1, .2, mx.hip - .02), (.1, .015, .12), (.95, .95, .95), parent=mx.body, bevel=.01)    # apron in back pocket
+    wt = Person(1.0, top=(.08, .08, .1), pants=(.08, .08, .1), hair=(.08, .06, .05), shoes=(.05, .05, .05))
+    cube((0, -.21, wt.hip + .5), (.05, .01, .02), (.95, .95, .95), parent=wt.body)               # bow tie
+    sphere((0, -.212, wt.hip + .5), .02, (.7, .05, .08), parent=wt.body)
+    book = cube((0, -.06, -.02), (.11, .03, .15), (.45, .08, .1), parent=wt.hand, bevel=.01)
+    ch = Person(1.06, top=(.97, .97, .97), pants=(.15, .15, .18), hair=(.15, .1, .06), beard=True)
+    cyl((0, 0, .5), .2, .32, (1, 1, 1), parent=ch.head, verts=20); sphere((0, 0, .7), (.24, .24, .12), (1, 1, 1), parent=ch.head)  # chef hat
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    M0, MR = (-.55, 1.3, 0), 65
+    W0, WR = (.55, 1.05, 0), -65
+    def front(p0, rz, dist, z, lens, tz=1.1, dist2=None):
+        r = math.radians(rz); hx, hy = math.sin(r), -math.cos(r)
+        a_ = (p0[0] + hx * dist, p0[1] + hy * dist, z); b_ = (p0[0], p0[1], tz)
+        d2 = dist2 or dist * .88
+        return a_, b_, (p0[0] + hx * d2, p0[1] + hy * d2, z - .02)
+    # 1 — wide: the waiter steps in front of Max. "Sorry, deliveries go round the back door."
+    a, b = shot(0); d = b - a; ln = LINES[0]
+    cam(a, (-.1, -2.2, 1.45), (-.05, 1.3, 1.0), 32, loc2=(-.1, -1.8, 1.42), t2=b, focus=wt.root)
+    mx.place(a, (-3.3, .5, 0), 70); mx.walk(a, a + d * .45, (-3.3, .5, 0), M0); mx.turn(a + d * .45, a + d * .55, MR)
+    mx.mood(a, "happy")
+    wt.place(a, (.9, 1.6, 0), -40); wt.walk(a + d * .2, a + d * .55, (.9, 1.6, 0), W0); wt.turn(a + d * .55, a + d * .65, WR)
+    wt.mood(a, "neutral"); talk(wt, ln["start"], ln["end"]); wt.reach(a + d * .7, .8, side=0, ang=-70, bend=10)
+    # 2 — medium on the waiter: he holds up the reservation book.
+    a, b = shot(1); d = b - a; ln = LINES[1]
+    c1, t1_, c2 = front(W0, WR, 1.7, 1.38, 40, 1.12)
+    cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=wt.root)
+    mx.place(a, M0, MR); wt.place(a, W0, WR); wt.mood(a, "neutral")
+    wt.reach(a + .15, 1.0, side=1, ang=-85, bend=30); talk(wt, ln["start"], ln["end"])
+    mx.mood(a, "neutral")
+    # 3 — the head chef rushes out of the kitchen, arms open. "Boss! The critic wants to meet you."
+    a, b = shot(2); d = b - a; ln = LINES[2]
+    cam(a, (-1.9, -1.1, 1.45), (.9, 2.6, 1.15), 30, loc2=(-1.7, -.8, 1.42), tgt2=(-.6, 1.9, 1.12), t2=b, focus=ch.root)
+    mx.place(a, M0, MR); wt.place(a, W0, WR); wt.mood(a, "neutral")
+    ch.place(a, (2.6, 3.8, 0), -150); ch.walk(a, a + d * .55, (2.6, 3.8, 0), (-1.05, 2.05, 0), run=True); ch.turn(a + d * .55, a + d * .65, -170)
+    ch.mood(a, "happy"); talk(ch, ln["start"], ln["end"])
+    ch.reach(a + d * .5, .5, side=0, ang=-60, bend=0); ch.reach(a + d * .5, .5, side=1, ang=-60, bend=0)
+    mx.look(a + d * .4, 30, 0, .3); mx.mood(a + d * .6, "happy")
+    # 4 — close-up: the waiter closes the book. Silence.
+    a, b = shot(3); d = b - a
+    c1, t1_, c2 = front(W0, WR, 1.25, 1.22, 50, 1.16, 1.05)
+    cam(a, c1, t1_, 50, loc2=c2, t2=b, focus=wt.root)
+    mx.place(a, M0, MR); ch.place(a, (-1.05, 2.05, 0), -170); wt.place(a, W0, WR)
+    wt.mood(a, "neutral"); wt.mood(a + d * .35, "worried", .4); wt.blink(a + d * .6); wt.look(a + d * .25, -20, -8, .5)
+    kr(wt.arms[1], a, (-85, 0, 0)); kr(wt.arms[1], a + d * .5, (-20, 0, 0))
+    # 5 — Max walks past toward the kitchen: "Back door it is."
+    a, b = shot(4); d = b - a; ln = LINES[4]
+    cam(a, (.15, -.45, 1.3), (-.55, 1.3, 1.08), 36, loc2=(.1, -.3, 1.28), tgt2=(.1, 1.9, 1.05), t2=b, focus=mx.root)
+    wt.place(a, W0, WR); ch.place(a, (-1.05, 2.05, 0), -170); ch.mood(a, "happy")
+    mx.place(a, M0, 30); mx.mood(a, "happy"); talk(mx, ln["start"], ln["end"])
+    kr(mx.root, ln["end"] - .3, (0, 0, 30)); mx.walk(ln["end"] - .05, b, M0, (.9, 2.6, 0))
+    return "They Thought He Was the Delivery Guy"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"

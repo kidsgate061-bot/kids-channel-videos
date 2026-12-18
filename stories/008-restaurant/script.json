@@ -1,0 +1,13 @@
+{
+ "title": "They Thought He Was the Delivery Guy 🍝 #shorts",
+ "series": "Underestimated U3",
+ "lines": [
+  {"who": "waiter", "voice": "am_puck", "text": "Sorry, deliveries go round the back door."},
+  {"who": "waiter", "voice": "am_puck", "text": "Every table's booked tonight. The café next door is nice."},
+  {"who": "chef", "voice": "am_onyx", "text": "Boss! The critic wants to meet you."},
+  {"pause": 2.0},
+  {"who": "max", "voice": "am_michael", "text": "Back door it is."}
+ ],
+ "lead": 0.7,
+ "gap": 1.15
+}

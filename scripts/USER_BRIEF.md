@@ -37,3 +37,5 @@
 - Upload every video as soon as it is ready; never wait for approval.
 - Be quick: each Short scripted, rendered, finished and uploaded within one run.
 - Full videos: 2-4 minutes, 16:9, top-class animation, custom thumbnail.
+
+- 2026-12-18 21:10 UTC, the user again: "focus more on 3D loop". 3D Loop gets all the render time; Kids gate only posts what is already made unless fewer than 2 are waiting.
