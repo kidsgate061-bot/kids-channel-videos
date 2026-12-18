@@ -29,7 +29,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | 2026-12-18 15:03 UTC | stories/002-trees | Every Time They Bullied Him, He Planted a Tree 🌳 | published: https://www.youtube.com/watch?v=j-eUbDy8bTA |
 | 2026-12-18 15:37 UTC | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | published: https://www.youtube.com/watch?v=wtfmTVGR66I |
 | 2026-12-19 08:20 UTC | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | scheduled in Uplika (post_7784fc6e7ddca020): YouTube's daily upload limit was hit on 12-18 after 6 uploads |
-| after that | stories/005-gym | They Thought He Was a Beginner at the Gym 💪 (Underestimated U1) | to render |
+| after that | stories/005-gym | They Thought He Was a Beginner at the Gym 💪 (Underestimated U1) | scheduled in Uplika (post_8a2a72dd18f23548) for 12-19 10:20 UTC |
 | after that | stories/007-airport | They Thought He Was in the Wrong Line ✈️ (Underestimated U2) | to render |
 | after that | stories/006-sweeper1 | Everyone Treated the Street Sweeper Like Dirt… Part 1 🧹 | to render |
 
