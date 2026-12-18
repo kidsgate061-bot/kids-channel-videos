@@ -1006,7 +1006,109 @@ def story_porch():
         for arm, sg in zip(p_.arms, (1, -1)): kr(arm, a + d * .35, (-80, 0, sg * -25))
     return "She Left Her Porch Light On Every Night for 10 Years"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch}
+# ------------------------------------------------------------------ gym set (Underestimated U1; upgrade: real mirrors + lip-flap talking)
+def mirror_mat():
+    m = bpy.data.materials.new("mirror"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (.9, .92, .95, 1); b.inputs["Metallic"].default_value = 1; b.inputs["Roughness"].default_value = .04
+    return m
+
+def barbell(loc, length=2.0, plates=0, parent=None, rot=(0, 90, 0)):
+    e = empty(loc, parent)
+    cyl((0, 0, 0), .022, length, (.75, .75, .78), rot=rot, parent=e, verts=12)
+    for sx in (-1, 1):
+        cyl((sx * (length / 2 - .25), 0, 0), .04, .05, (.6, .6, .62), rot=rot, parent=e, verts=12)
+        for k in range(plates):
+            cyl((sx * (length / 2 - .32 - k * .06), 0, 0), .22 - k * .02, .05, (.08, .08, .09), rot=rot, parent=e, verts=24)
+    return e
+
+def gym():
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 2, 0)); assign(bpy.context.object, mat((.12, .12, .13), .8))
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 1.6, .004)); o = bpy.context.object; o.scale = (6, 3.2, 1); assign(o, mat((.25, .22, .2), .7))
+    cube((0, 4.2, 2.2), (8, .1, 2.2), (.72, .72, .74), bevel=0)
+    cube((-6, 2, 2.2), (.1, 5, 2.2), (.68, .68, .7), bevel=0)
+    m = cube((0, 4.08, 1.3), (5, .02, .9), (.9, .9, .9), bevel=0); assign(m, mirror_mat())
+    cube((0, 4.06, 2.35), (8, .03, .12), (.95, .55, .05), bevel=0)
+    text("IRON HOUSE", (0, 4.05, 3.0), .5, (.1, .1, .12)).rotation_euler = (math.radians(90), 0, 0)
+    for x in (-.95, .15):                                                                       # Leo's rack
+        cube((x, 2.6, 1.1), (.05, .05, 1.1), (.15, .15, .17), bevel=.005)
+        cube((x, 2.52, 1.3), (.04, .06, .02), (.6, .6, .62), bevel=0)
+    for x in (1.05, 2.15):                                                                      # the lifter's rack
+        cube((x, 2.6, 1.1), (.05, .05, 1.1), (.15, .15, .17), bevel=.005)
+    cube((1.6, 2.6, 2.2), (.6, .05, .05), (.15, .15, .17), bevel=.005)
+    for i in range(7):                                                                          # dumbbell rack
+        x = -4.6 + i * .42
+        for sx in (-.12, .12): cyl((x + sx, 3.7, .75), .07, .06, (.08, .08, .09), rot=(0, 90, 0), verts=16)
+        cyl((x, 3.7, .75), .015, .24, (.7, .7, .72), rot=(0, 90, 0), verts=8)
+    cube((-3.3, 3.7, .6), (1.6, .2, .04), (.15, .15, .17), bevel=0)
+    cube((3.6, 1.6, .25), (.7, .2, .05), (.12, .12, .14)); cube((3.6, 1.6, .12), (.06, .06, .12), (.2, .2, .22), bevel=0)
+    cube((-6, -.2, 1.1), (.04, .55, 1.1), (.3, .3, .32), bevel=0)                              # door frame (left wall)
+    for x, y in ((-2.5, 1), (2.5, 1), (0, -1.5), (-4, 2.5)):
+        l = bpy.data.lights.new("gl", "AREA"); l.energy = 170; l.size = 1.6; l.color = (1, .97, .92)
+        lo = bpy.data.objects.new("gl", l); sc.collection.objects.link(lo); lo.location = (x, y, 4.2)
+
+def story_gym():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 16
+    world((.55, .55, .58), .6); gym()
+    leo = Person(.98, top=(.55, .55, .58), pants=(.18, .18, .2), hair=(.04, .035, .03), shoes=(.95, .95, .95))
+    for x, z in ((-.1, .42), (.1, .41), (0, .44), (-.17, .37), (.17, .36)): sphere((x, -.02, z), .06, (.04, .035, .03), parent=leo.head)  # curls
+    sphere((0, .17, .2), (.2, .08, .16), (.5, .5, .53), parent=leo.head)                      # hood
+    lif = Person(1.0, top=(.1, .55, .9), pants=(.15, .15, .18), hair=(.85, .62, .25))
+    ch = Person(1.12, top=(.85, .1, .12), pants=(.1, .1, .12), hair=(.12, .07, .04), beard=True)
+    cyl((0, 0, ch.hip + .1), .215, .12, (.25, .15, .08), parent=ch.body)                       # lifting belt
+    cube((0, -.21, ch.hip + .1), (.07, .02, .05), (.9, .75, .2), parent=ch.body, bevel=.01)
+    med = cyl((0, -.17, ch.hip + .28), .065, .015, (1, .8, .2), rot=(90, 0, 0), parent=ch.body)
+    for x in (-.06, .06): cyl((x, -.13, ch.hip + .45), .012, .32, (.85, .1, .12), rot=(0, x * 300, 0), parent=ch.body, verts=6)
+    ebar = barbell((-.4, 2.47, 1.36), 1.5)                                                     # Leo's empty bar, on the rack
+    hbar = barbell((1.6, 2.47, 1.36), 2.0, plates=3)                                          # the lifter's heavy bar
+    plate = cyl(OFF, .24, .05, (.08, .08, .09), rot=(0, 90, 0), verts=24)
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    L0, LR = (-.45, 1.7, 0), 25
+    # 1 — "want me to show you how the bar works?"
+    a, b = shot(0); d = b - a; ln = LINES[0]
+    cam(a, (2.0, -1.2, 1.4), (.15, 1.55, 1.05), 32, loc2=(1.6, -.6, 1.35), tgt2=(.15, 1.6, 1.05), t2=b, focus=leo.root)
+    leo.place(a, L0, LR); leo.mood(a, "neutral")
+    lif.place(a, (2.4, .4, 0), -60); lif.walk(a, a + .9, (2.4, .4, 0), (.75, 1.35, 0)); lif.turn(a + .9, a + 1.1, -55)
+    lif.mood(a, "happy"); talk(lif, ln["start"], ln["end"])
+    leo.reach(a + .2, 1.2, side=1, ang=-70, bend=0)
+    leo.look(a + 1.1, 35, 0, .3)
+    # 2 — "start light. everyone starts somewhere." (he loads a plate; Leo nods)
+    a, b = shot(1); d = b - a; ln = LINES[1]
+    cam(a, (1.75, -.1, 1.35), (.95, 1.65, 1.12), 38, loc2=(1.65, .1, 1.33), t2=b, focus=lif.root)
+    lif.place(a, (1.05, 1.6, 0), -175); lif.mood(a, "happy")
+    cut(plate, a, loc=(.95, 2.2, .24)); kl(plate, a + .3, (.95, 2.2, .24)); kl(plate, a + 1.0, (.98, 2.47, 1.36))
+    cut(plate, a + 1.05, loc=OFF); lif.reach(a + .2, 1.0, side=1, ang=-50, bend=25)
+    lif.turn(a + 1.1, a + 1.35, -30); talk(lif, ln["start"], ln["end"])
+    leo.place(a, L0, LR); leo.look(a + d * .55, 20, 12, .2); leo.look(a + d * .65, 20, 0, .2)
+    # 3 — the champion walks in: "Coach! Sorry I'm late."
+    a, b = shot(2); d = b - a; ln = LINES[2]
+    cam(a, (.4, -1.3, 1.45), (-2.2, .9, 1.15), 40, loc2=(.2, -.9, 1.42), tgt2=(-1.5, 1.3, 1.15), t2=b, focus=ch.root)
+    leo.place(a, L0, LR - 60); lif.place(a, (.75, 1.35, 0), -55); lif.mood(a, "happy")
+    ch.place(a, (-5.5, -.2, 0), 70); ch.walk(a, a + d * .6, (-5.5, -.2, 0), (-1.35, 1.3, 0)); ch.turn(a + d * .6, a + d * .7, 70)
+    ch.mood(a, "happy"); talk(ch, ln["start"], ln["end"]); ch.reach(a + d * .72, .6, side=1, ang=-80, bend=0)
+    leo.mood(a + d * .6, "happy"); leo.reach(a + d * .72, .6, side=0, ang=-80, bend=0)
+    # 4 — close-up of the lifter. silence.
+    a, b = shot(3); d = b - a
+    rz = math.radians(-55); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (.75 + hx * 1.5, 1.35 + hy * 1.5, 1.18), (.75, 1.35, 1.1), 50, loc2=(.75 + hx * 1.25, 1.35 + hy * 1.25, 1.17), t2=b, focus=lif.root)
+    lif.place(a, (.75, 1.35, 0), -55); lif.mood(a, "happy"); lif.mood(a + d * .3, "neutral", .5); lif.mood(a + d * .65, "worried", .4)
+    lif.blink(a + d * .5); lif.look(a + d * .2, -25, 0, .5)
+    # 5 — Leo hands the champion the empty bar: "Everyone starts somewhere."
+    a, b = shot(4); d = b - a; ln = LINES[4]
+    rz = math.radians(LR); hx, hy = math.sin(rz), -math.cos(rz)
+    cam(a, (-.45 + hx * 2.1, 1.7 + hy * 2.1, 1.3), (-.6, 1.7, 1.1), 36, loc2=(-.45 + hx * 1.8, 1.7 + hy * 1.8, 1.28), t2=b, focus=leo.root)
+    leo.place(a, L0, LR); ch.place(a, (-1.45, 1.55, 0), 110); ch.mood(a, "happy"); lif.hide(a)
+    cut(ebar, a, loc=OFF); sb = barbell((0, 0, 0), 1.5, parent=leo.hand); sb.location = (0, -.04, -.02)
+    ks(sb, a - .1, 0); ks(sb, a, 1)
+    leo.mood(a, "neutral"); talk(leo, ln["start"], ln["end"]); leo.mood(ln["end"], "happy")
+    kr(leo.arms[1], a, (-45, 0, 0)); kr(leo.arms[1], a + .9, (-75, 0, 25))
+    return "They Thought He Was a Beginner at the Gym"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"

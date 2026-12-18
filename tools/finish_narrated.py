@@ -41,6 +41,7 @@ with wave.open(os.path.join(W, "music.wav"), "w") as f:
 # captions: groups of up to 3 words, each shown for its share of the line by length
 caps = []
 for ln in lines:
+    if not ln["text"]: continue
     words = ln["text"].split(); groups = [" ".join(words[j:j + 3]) for j in range(0, len(words), 3)]
     tot = sum(len(g) + 2 for g in groups); t0 = ln["start"]; d = ln["end"] - ln["start"]
     for g in groups:

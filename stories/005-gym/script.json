@@ -1,0 +1,31 @@
+{
+ "title": "They Thought He Was a Beginner at the Gym 💪 #shorts",
+ "series": "Underestimated U1",
+ "lines": [
+  {
+   "who": "lifter",
+   "voice": "am_puck",
+   "text": "Hey man, want me to show you how the bar works?"
+  },
+  {
+   "who": "lifter",
+   "voice": "am_puck",
+   "text": "Start light. Everyone starts somewhere."
+  },
+  {
+   "who": "champion",
+   "voice": "am_onyx",
+   "text": "Coach! Sorry I'm late."
+  },
+  {
+   "pause": 2.0
+  },
+  {
+   "who": "leo",
+   "voice": "am_michael",
+   "text": "Everyone starts somewhere."
+  }
+ ],
+ "lead": 0.7,
+ "gap": 1.15
+}
