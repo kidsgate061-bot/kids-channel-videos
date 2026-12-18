@@ -15,6 +15,7 @@ Posting: about 13:45 and 21:45 UTC each day, via Uplika (Windsor's free daily up
 |---|---|---|
 | 2026-12-18 13:45 UTC | 001-lastpiece | published 2026-12-18 13:45 UTC: https://www.youtube.com/watch?v=sirL0-Ea0Fc |
 | 2026-12-18 15:52 UTC | 002-sorter | published: https://www.youtube.com/watch?v=tgrPjuKfQuI |
+| next | 003-cradle (The Tiny Ball Wanted to Join the Big Balls 🥺⚪) | rendering |
 
 ## Narrated 3D stories (main format from 2026-12-17)
 

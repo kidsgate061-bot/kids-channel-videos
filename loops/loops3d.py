@@ -58,14 +58,14 @@ def studio(bg=(.06, .06, .09), floor=(.12, .12, .16)):
         l = bpy.data.lights.new("a", "AREA"); l.energy = en; l.size = sz
         o = bpy.data.objects.new("a", l); sc.collection.objects.link(o); o.location = loc; o.rotation_euler = [math.radians(a) for a in rot]
 
-def camera(dist=8.6, height=7.0, look=(0, 0, .6), dur=12.0, sway=12):
-    c = bpy.data.cameras.new("c"); c.lens = 42
+def camera(dist=8.6, height=7.0, look=(0, 0, .6), dur=12.0, sway=12, ang=-35, lens=42):
+    c = bpy.data.cameras.new("c"); c.lens = lens
     cam = bpy.data.objects.new("c", c); sc.collection.objects.link(cam); sc.camera = cam
     tgt = bpy.data.objects.new("t", None); sc.collection.objects.link(tgt); tgt.location = look
     tc = cam.constraints.new("TRACK_TO"); tc.target = tgt; tc.track_axis = "TRACK_NEGATIVE_Z"; tc.up_axis = "UP_Y"
     steps = 24
     for i in range(steps + 1):                                  # gentle sway that ends where it starts
-        t = dur * i / steps; a = math.radians(-35 + sway * math.sin(2 * math.pi * t / dur))
+        t = dur * i / steps; a = math.radians(ang + sway * math.sin(2 * math.pi * t / dur))
         kl(cam, t, (dist * math.sin(a), -dist * math.cos(a), height))
     return cam
 
@@ -288,7 +288,64 @@ def sorter():
     smooth_all(); camera(dur=DUR, look=(0, 0, .5), dist=9.4, height=6.6)
     return DUR, "The Square Didn't Know Where to Go 😭🟨"
 
-DUR, TITLE = {"lastpiece": lastpiece, "marbles": marbles, "sorter": sorter}[KIND]()
+# ------------------------------------------------------------------ 4. the tiny ball wants to join the Newton's cradle
+def cradle():
+    DUR = 12.2; L = 2.0; R = .35; TOP = 3.2; A = 35
+    studio(bg=(.1, .09, .14), floor=(.18, .16, .22))
+    cube((0, 0, .7), (7.6, 1.8, .2), (.95, .92, .86), bevel=.08, rough=.3)
+    for x in (-3.4, 3.4): cube((x, 0, 1.95), (.14, .14, 2.5), (.85, .85, .9), bevel=.04, rough=.15, metal=.8)
+    cube((0, 0, TOP + .05), (7.0, .14, .14), (.85, .85, .9), bevel=.04, rough=.15, metal=.8)
+    cols = palette(5, h0=.55, sat=.55)
+    piv, faces = [], []
+    for i in range(5):
+        x = (i - 2) * (2 * R)
+        pv = empty((x, 0, TOP))
+        b = sphere((0, 0, -L), R, cols[i], rough=.12); b.parent = pv
+        bpy.ops.mesh.primitive_cylinder_add(radius=.012, depth=L, location=(0, 0, -L / 2)); st = bpy.context.object
+        assign(st, mat((.9, .9, .95), .3)); st.parent = pv
+        f = Face(b, size=2 * R, z=.05, gap=.12, er=.085); piv.append(pv); faces.append(f)
+    tiny = empty((6.0, 0, 1.02)); tb = sphere((0, 0, 0), .22, (1, .45, .62), rough=.2); tb.parent = tiny
+    tf = Face(tb, size=.44, z=.03, gap=.08, er=.06)
+    def sw(i, t, ang): kr(piv[i], t, (0, ang, 0))
+    # the steady clack-clack: left out (+A) at even seconds, right out (-A) at odd seconds, a clack every half second between
+    def half(t_out, side, ang=A):
+        i = 0 if side == "L" else 4; a_ = ang if side == "L" else -ang
+        sw(i, t_out - .5, 0); sw(i, t_out, a_); sw(i, t_out + .5, 0); sfx(t_out + .5, "click")
+    for i in range(5): sw(i, 0, 0)
+    sw(0, 0, A); sw(0, .5, 0); sfx(.5, "click")
+    t = 1.0
+    while t < 9.1:
+        half(t, "R" if round(t) % 2 == 1 else "L"); t += 1.0
+    # 9.0 right was out; the tiny ball headbutts it on the way back: the left ball flies out HUGE
+    sw(0, 9.5, 0); sw(0, 10.1, 85); sw(0, 10.7, 0); sfx(10.1, "boing"); sfx(10.7, "click")
+    sw(4, 10.7, 0); sw(4, 11.2, -A); sw(4, 11.7, 0); sfx(11.7, "click"); sw(0, 11.7, 0); sw(0, DUR, A)
+    for f in faces:                                                                          # the big balls are shocked
+        for e in f.eyes: ks(e, 9.4, 1); ks(e, 9.6, 1.45); ks(e, 10.8, 1.45); ks(e, 11.1, 1)
+    # the tiny ball: rolls in, curious
+    kl(tiny, 0, (6.0, 0, 1.02)); kl(tiny, 1.0, (6.0, 0, 1.02)); kl(tiny, 2.1, (2.75, 0, 1.02)); kr(tiny, 1.0, (0, 0, 0)); kr(tiny, 2.1, (0, -540, 0))
+    tf.look(2.2, -1, 1); sfx(1.2, "tiptoe")
+    # attempt 1: hops up just as the right ball swings out: BONK, flies away
+    kl(tiny, 2.55, (2.75, 0, 1.02)); kl(tiny, 2.8, (2.55, 0, 1.55)); sfx(2.82, "bonk")
+    kl(tiny, 3.35, (6.5, 0, 3.6)); kr(tiny, 2.8, (0, -540, 0)); kr(tiny, 3.35, (0, 180, 0)); sfx(2.9, "whoosh")
+    # attempt 2: back, grumpy; ducks under the next swing (squash), relieved
+    kl(tiny, 5.4, (6.5, 0, 1.02)); kl(tiny, 6.3, (2.6, 0, 1.02)); kr(tiny, 5.4, (0, 0, 0)); kr(tiny, 6.3, (0, -500, 0))
+    tf.angry(5.6); tf.look(6.3, -1, 1); sfx(5.6, "tiptoe")
+    ks(tiny, 6.6, 1); ks(tiny, 6.8, (1.35, 1.35, .55)); kl(tiny, 6.6, (2.6, 0, 1.02)); kl(tiny, 6.8, (2.6, 0, .89))
+    kl(tiny, 7.2, (2.6, 0, .89)); ks(tiny, 7.2, (1.35, 1.35, .55)); ks(tiny, 7.4, 1); kl(tiny, 7.4, (2.6, 0, 1.02)); sfx(7.4, "boing")
+    tf.worried(7.5, False); tf.happy(7.5, 8.0)
+    # attempt 3: perfect timing, a headbutt as the right ball swings back
+    kl(tiny, 9.0, (2.6, 0, 1.02)); kl(tiny, 9.28, (2.45, 0, 1.25)); kl(tiny, 9.5, (2.6, 0, 1.02)); sfx(9.3, "tock", 12)
+    tf.blushing(9.8, 10.8); tf.happy(9.8, 10.6); sfx(10.3, "chime")
+    # proud exit, back to where it started (seamless loop)
+    kl(tiny, 10.9, (2.6, 0, 1.02)); kl(tiny, 12.0, (6.0, 0, 1.02)); kr(tiny, 10.9, (0, -500, 0)); kr(tiny, 12.0, (0, 0, 0))
+    for f in (tf,):
+        for e in f.eyes: ks(e, 11.2, 1)
+    kl(tiny, DUR, (6.0, 0, 1.02))
+    for b in tf.brows: kr(b, 11.0, (0, 0, 0))
+    smooth_all(); camera(dur=DUR, dist=7.0, height=2.6, look=(.9, 0, 1.5), sway=6, ang=48, lens=32)
+    return DUR, "The Tiny Ball Wanted to Join the Big Balls 🥺⚪"
+
+DUR, TITLE = {"lastpiece": lastpiece, "marbles": marbles, "sorter": sorter, "cradle": cradle}[KIND]()
 sc.frame_start, sc.frame_end = 1, int(DUR * FPS)
 CUES["duration"] = DUR; CUES["title"] = TITLE
 json.dump(CUES, open(os.path.join(OUT, "cues.json"), "w"), indent=1)
