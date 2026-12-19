@@ -311,13 +311,14 @@ def paper(loc, kind, parent=None):
         text("\u263A", (0, -.17, .006), .06, (.1, .1, .25), parent=e)
     return e
 
-def park():
+def park(clear=False):
     bpy.ops.mesh.primitive_plane_add(size=80, location=(0, 10, 0)); g = bpy.context.object; assign(g, mat((.25, .55, .18), .9))
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -.75, .005)); p = bpy.context.object; p.scale = (40, 1.3, 1); assign(p, mat((.78, .7, .55), .9))
-    bench(0, .45)
+    if not clear: bench(0, .45)
     tree(-2.9, 1.8, 1.0); tree(4.6, 4.5, 1.2, (.2, .5, .16)); tree(-6, 7, 1.4); tree(1.5, 9, 1.5, (.22, .5, .18)); tree(7.5, 9, 1.3)
     tree(-9, 3, 1.2); tree(-3, 12, 1.6, (.2, .42, .15))
-    bush(2.7, 1.25, 1.0); bush(-5.2, 1.5, .8)
+    if not clear: bush(2.7, 1.25, 1.0)
+    bush(-5.2, 1.5, .8)
     lamp(-1.5, .95)
     for i in range(30):  # grass tufts / small flowers far away
         sphere((random.uniform(-9, 9), random.uniform(1, 10), .02), .05, (1, 1, .9) if i % 3 else (1, .6, .7), seg=8)
@@ -1679,7 +1680,116 @@ def story_showroom():
     cut(keyo, a, loc=(-.95, 1.5, 1.0)); kl(keyo, a + .2, (-.95, 1.5, 1.0)); kl(keyo, a + .7, (-.72, 1.32, 1.02))
     return "They Thought He Couldn't Afford a Car"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom}
+def chess_table(x, y, pieces=True):
+    cyl((x, y, .36), .07, .72, (.6, .6, .62), verts=16)
+    cyl((x, y, .03), .22, .06, (.6, .6, .62), verts=20)
+    cube((x, y, .72), (.34, .34, .025), (.68, .68, .7), bevel=.01)
+    for i in range(8):
+        for j in range(8):
+            cube((x - .175 + i * .05, y - .175 + j * .05, .748), (.025, .025, .003), (.95, .92, .85) if (i + j) % 2 else (.15, .12, .1), bevel=0)
+    for sx, sy in ((x, y + .5), (x, y - .5)):
+        cyl((sx, sy, .22), .16, .44, (.6, .6, .62), verts=16)
+    ps = []
+    if pieces:
+        random.seed(11)
+        spots = [(i, j) for i in range(8) for j in (0, 1, 6, 7)]
+        random.shuffle(spots)
+        for k, (i, j) in enumerate(spots[:18]):
+            col = (.95, .93, .88) if j < 4 else (.08, .07, .07)
+            e = empty((x - .175 + i * .05, y - .175 + j * .05, .75))
+            h = .05 if k % 4 else .075
+            cyl((0, 0, h / 2), .014, h, col, parent=e, verts=10, r2=.009)
+            sphere((0, 0, h + .008), .015, col, parent=e, seg=10)
+            ps.append(e)
+    return ps
+
+def story_chess():
+    global DOF
+    DOF = 4.5; sc.cycles.samples = 14
+    sky = world((.55, .75, 1.0), 1.0); lights(); park(clear=True)
+    T = (2.1, 1.6)
+    pcs = chess_table(*T)
+    chess_table(-1.6, 3.6); chess_table(4.9, 4.4)
+    for px in (3.6, 5.4):
+        cyl((px, 5.6, .8), .04, 1.6, (.15, .15, .17))
+    cube((4.5, 5.6, 1.5), (1.0, .03, .25), (.12, .25, .55), bevel=0)
+    text("PARK CHESS OPEN", (4.5, 5.56, 1.5), .2, (1, 1, 1)).rotation_euler = (math.radians(90), 0, 0)
+    chen = Person(.95, top=(.25, .3, .38), pants=(.3, .3, .32), old=True, cap=(.2, .22, .25))
+    kyle = Person(1.0, top=(.9, .45, .1), pants=(.15, .2, .35), hair=(.25, .15, .07), shoes=(.95, .95, .95))
+    sphere((0, .17, .2), (.2, .08, .16), (.85, .4, .08), parent=kyle.head)                   # hood
+    org = Person(.98, top=(.1, .55, .55), pants=(.2, .2, .25), hair=(.15, .08, .04), pigtails=False)
+    for x, z in ((-.16, .12), (.16, .12), (0, .3)): sphere((x, .06, z), .1, (.15, .08, .04), parent=org.head)  # long hair
+    clip = empty((0, -.05, -.05), org.hand); cube((0, 0, 0), (.09, .012, .12), (.55, .4, .25), parent=clip, bevel=.005)
+    cube((0, -.016, .01), (.07, .003, .09), (1, 1, 1), parent=clip, bevel=0)
+    cube((0, -.155, org.hip + .3), (.04, .01, .055), (1, 1, 1), parent=org.body, bevel=.005)   # badge
+    k1 = Person(.7, top=(.9, .2, .25), pants=(.2, .25, .5), hair=(.1, .06, .03), kid=True)
+    k2 = Person(.66, top=(.95, .8, .15), pants=(.4, .25, .6), hair=(.08, .05, .03), kid=True, pigtails=True)
+    bg = [Person(.95, top=(.5, .3, .25), pants=(.3, .3, .3), old=True), Person(1.0, top=(.3, .5, .3), pants=(.2, .2, .25))]
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    def front(p0, rz, dist, z, tz, dist2=None):
+        r = math.radians(rz); hx, hy = math.sin(r), -math.cos(r)
+        d2 = dist2 or dist * .88
+        return (p0[0] + hx * dist, p0[1] + hy * dist, z), (p0[0], p0[1], tz), (p0[0] + hx * d2, p0[1] + hy * d2, z - .02)
+    seatz = .44 - chen.hip * .95 * .78 + .04
+    C0 = (T[0], T[1] + .5, seatz)
+    K0, KR = (T[0] - .7, T[1] - .05, 0), 80
+    O1, OR = (T[0] + .75, T[1] - .2, 0), -75
+    def setbg(t):
+        bg[0].sit(t, (-1.6, 4.1, seatz), 180); bg[1].sit(t, (-1.6, 3.1, .44 - bg[1].hip * .78 + .04), 0)
+        bg[0].mood(t, "neutral"); bg[1].mood(t, "happy")
+    def setchen(t, m="neutral"):
+        chen.sit(t, C0, 180 + 180); chen.mood(t, m); chen.look(t, 0, 18, .01)
+    # 1 — wide: Kyle walks up to the old man at the chess table
+    a, b = shot(0); d = b - a; ln = LINES[0]
+    cam(a, (1.75, -2.2, 1.25), (1.9, 1.6, .85), 30, loc2=(1.75, -1.8, 1.2), t2=b, focus=kyle.root)
+    setbg(a); setchen(a)
+    kyle.place(a, (-.9, .2, 0), 70); kyle.walk(a, a + d * .4, (-.9, .2, 0), K0); kyle.turn(a + d * .4, a + d * .5, KR)
+    kyle.mood(a, "neutral"); talk(kyle, ln["start"], ln["end"])
+    chen.look(ln["start"], -45, 5, .4)
+    for p in (org, k1, k2): p.hide(a)
+    # 2 — medium on Kyle, pointing away
+    a, b = shot(1); d = b - a; ln = LINES[1]
+    c1, t1_, c2 = front(K0, KR, 1.7, 1.35, 1.12)
+    cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=kyle.root)
+    setbg(a); setchen(a); chen.look(a, -45, 5, .01)
+    kyle.place(a, K0, KR); kyle.mood(a, "happy"); talk(kyle, ln["start"], ln["end"])
+    kyle.reach(a + d * .2, d * .6, side=0, ang=-80, bend=0)
+    # 3 — the organizer and two kids run over
+    a, b = shot(2); d = b - a; ln = LINES[2]
+    cam(a, (.6, -1.8, 1.45), (4.0, 2.6, 1.0), 28, loc2=(.7, -1.5, 1.42), tgt2=(2.6, 1.7, .95), t2=b, focus=org.root)
+    setbg(a); setchen(a, "happy"); kyle.place(a, K0, KR); kyle.mood(a, "neutral")
+    org.place(a, (5.5, 3.4, 0), 220); org.walk(a, a + d * .55, (5.5, 3.4, 0), O1, run=True); org.turn(a + d * .55, a + d * .65, OR)
+    org.mood(a, "happy"); talk(org, ln["start"], ln["end"]); kr(org.arms[1], a, (-60, 0, 0))
+    k1.place(a, (5.9, 3.0, 0), 220); k1.walk(a + .3, a + d * .65, (5.9, 3.0, 0), (O1[0] + .45, O1[1] + .45, 0), run=True); k1.mood(a, "happy")
+    k2.place(a, (6.2, 3.7, 0), 220); k2.walk(a + .5, a + d * .75, (6.2, 3.7, 0), (O1[0] + .55, O1[1] - .3, 0), run=True); k2.mood(a, "happy")
+    k1.turn(a + d * .65, a + d * .75, -100); k2.turn(a + d * .75, a + d * .85, -70)
+    k2.wave(a + d * .8, b, side=1)
+    chen.look(a + d * .3, 40, 5, .4); kyle.look(a + d * .35, -40, 0, .3)
+    # 4 — close-up: Kyle, silent
+    a, b = shot(3); d = b - a
+    c1, t1_, c2 = front(K0, KR, 1.25, 1.22, 1.16, 1.05)
+    cam(a, c1, t1_, 50, loc2=c2, t2=b, focus=kyle.root)
+    setbg(a); setchen(a, "happy"); org.place(a, O1, OR); org.mood(a, "happy")
+    k1.place(a, (O1[0] + .45, O1[1] + .45, 0), -100); k2.place(a, (O1[0] + .55, O1[1] - .3, 0), -70)
+    kyle.place(a, K0, KR); kyle.mood(a, "neutral"); kyle.mood(a + d * .35, "worried", .4); kyle.blink(a + d * .6)
+    kyle.look(a + d * .2, 25, -8, .5)
+    # 5 — Chen moves a piece toward Kyle: "Real players."
+    a, b = shot(4); d = b - a; ln = LINES[4]
+    cam(a, (T[0] + .1, T[1] - 1.05, 1.32), (T[0], C0[1], 1.12), 38, loc2=(T[0] + .08, T[1] - .9, 1.3), t2=b, focus=chen.root)
+    setbg(a); setchen(a, "happy"); org.place(a, O1, OR); org.mood(a, "happy")
+    k1.place(a, (O1[0] + .45, O1[1] + .45, 0), -100); k2.place(a, (O1[0] + .55, O1[1] - .3, 0), -70)
+    kyle.place(a, K0, KR); kyle.mood(a, "worried")
+    chen.look(a, -30, 10, .01); talk(chen, ln["start"], ln["end"])
+    chen.reach(a + .1, 1.0, side=1, ang=-55, bend=12)
+    pc = pcs[0]; p0 = tuple(pc.location)
+    kl(pc, a, p0); kl(pc, a + .35, p0); kl(pc, a + .5, (p0[0], p0[1], p0[2] + .05)); kl(pc, a + .7, (T[0] - .1, T[1] - .1, .8)); kl(pc, a + .8, (T[0] - .1, T[1] - .1, .75))
+    return "They Thought the Old Man Couldn't Play Chess"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess}
 STORIES[STORY]()
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"

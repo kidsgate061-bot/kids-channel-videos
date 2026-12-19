@@ -1,0 +1,13 @@
+{
+ "title": "They Thought the Old Man Couldn't Play Chess ♟️ #shorts",
+ "series": "Underestimated U5",
+ "lines": [
+  {"who": "kyle", "voice": "am_puck", "text": "Sir, this table is for real players."},
+  {"who": "kyle", "voice": "am_puck", "text": "There's a checkers board by the fountain."},
+  {"who": "organizer", "voice": "af_sarah", "text": "Grandmaster Chen! The tournament can't start without you."},
+  {"pause": 2.0},
+  {"who": "chen", "voice": "bm_george", "text": "Real players."}
+ ],
+ "lead": 0.7,
+ "gap": 1.15
+}
