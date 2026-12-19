@@ -1,0 +1,13 @@
+{
+ "title": "They Thought He Was Just a Visitor 🏥 #shorts",
+ "series": "Underestimated U6",
+ "lines": [
+  {"who": "receptionist", "voice": "af_sarah", "text": "Sir, visiting hours start at noon."},
+  {"who": "receptionist", "voice": "af_sarah", "text": "The waiting room is just over there."},
+  {"who": "surgeon", "voice": "bm_george", "text": "Doctor Rao! The team is ready for you."},
+  {"pause": 2.0},
+  {"who": "rao", "voice": "am_michael", "text": "Just over there."}
+ ],
+ "lead": 0.7,
+ "gap": 1.15
+}

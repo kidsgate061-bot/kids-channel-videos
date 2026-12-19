@@ -1992,7 +1992,97 @@ def story_epic():
     cam(a, (0, -9, 4.5), (0, 6, 6.8), 32, loc2=(0, -13, 4.2), tgt2=(0, 8, 7.5), t2=b)
     return "The Boy Who Stopped a Titan"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess, "epic": story_epic}
+
+def hospital():
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 2, 0)); assign(bpy.context.object, mat((.5, .52, .55), .12))
+    cube((0, 4.4, 2.3), (8, .1, 2.3), (.62, .72, .72), bevel=0)
+    cube((-4.6, 2, 2.3), (.1, 5, 2.3), (.58, .68, .7), bevel=0)
+    cube((0, 4.28, .5), (8, .03, .5), (.35, .6, .62), bevel=0)
+    text("CITY HOSPITAL", (-1.2, 4.25, 3.6), .4, (.1, .35, .55)).rotation_euler = (math.radians(90), 0, 0)
+    cube((-1.2, 4.27, 3.0), (.12, .01, .35), (.85, .1, .1), bevel=0); cube((-1.2, 4.26, 3.0), (.35, .01, .12), (.85, .1, .1), bevel=0)
+    for dx in (-.42, .42):
+        cube((3.3 + dx, 2.58, 1.1), (.4, .03, 1.1), (.75, .8, .85), bevel=.01)
+        cube((3.3 + dx, 2.55, 1.4), (.15, .01, .15), (.7, .85, 1), bevel=0).data.materials[0] = mat((.75, .88, 1), .1, emit=1.2)
+    cube((3.3, 2.6, 2.35), (.85, .04, .15), (.1, .1, .1), bevel=0)
+    text("SURGERY", (3.3, 2.555, 2.35), .16, (1, .2, .15)).rotation_euler = (math.radians(90), 0, 0)
+    cube((3.3, 3.5, 2.3), (.9, .9, .05), (.8, .85, .85), bevel=0)
+    cube((1.25, 1.55, .55), (.75, .3, .55), (.9, .92, .95), bevel=.02); cube((1.25, 1.55, 1.12), (.8, .34, .03), (.35, .6, .62), bevel=.01)
+    cube((1.0, 1.6, 1.25), (.18, .12, .12), (.15, .15, .18), bevel=.01)
+    for k in range(5):
+        x = -3.6 + k * .62; cube((x, 3.6, .45), (.26, .24, .04), (.25, .5, .7), bevel=.02); cube((x, 3.82, .72), (.26, .03, .26), (.25, .5, .7), bevel=.02)
+        cyl((x, 3.6, .22), .03, .44, (.6, .6, .62), verts=8)
+    cyl((-4.1, 1.0, .25), .22, .5, (.85, .85, .82), verts=16); sphere((-4.1, 1.0, .8), .4, (.2, .55, .2), seg=16, rough=.8)
+    for x, y in ((-2.5, 1.0), (1.0, 1.2), (-1, 3)):
+        l = bpy.data.lights.new("hl", "AREA"); l.energy = 55; l.size = 2.2; l.color = (.95, .98, 1)
+        lo = bpy.data.objects.new("hl", l); sc.collection.objects.link(lo); lo.location = (x, y, 4.4)
+        cube((x, y, 4.55), (.6, .3, .02), (1, 1, 1), bevel=0).data.materials[0] = mat((1, 1, 1), .2, emit=1.5)
+    l = bpy.data.lights.new("fill", "AREA"); l.energy = 40; l.size = 3; l.color = (1, .98, .95)
+    lo = bpy.data.objects.new("fill", l); sc.collection.objects.link(lo); lo.location = (0, -2.5, 2.6); lo.rotation_euler = (math.radians(70), 0, 0)
+
+def story_hospital():
+    global DOF
+    DOF = 4.0; sc.cycles.samples = 14
+    world((.85, .9, .92), .2); hospital()
+    raj = Person(.98, top=(.35, .38, .42), pants=(.2, .25, .4), hair=(.1, .07, .05), shoes=(.9, .9, .9))
+    sphere((0, .17, .2), (.2, .08, .16), (.3, .33, .37), parent=raj.head)                       # hood
+    bagp = empty((0, .2, raj.hip + .35), raj.body); cube((0, 0, 0), (.15, .07, .2), (.15, .15, .18), parent=bagp, bevel=.03)  # backpack
+    sm = Person(.96, top=(.55, .8, .9), pants=(.55, .8, .9), hair=(.12, .07, .04), shoes=(.95, .95, .95), pigtails=False)
+    for x, z in ((-.16, .12), (.16, .12), (0, .3)): sphere((x, .06, z), .1, (.12, .07, .04), parent=sm.head)
+    cloth = empty((0, -.05, -.03), sm.hand); cube((0, 0, 0), (.06, .015, .09), (.95, .95, .95), parent=cloth, bevel=.005)
+    mg = Person(1.04, top=(.25, .55, .5), pants=(.25, .55, .5), hair=(.5, .5, .5), shoes=(.9, .9, .9))
+    cyl((0, 0, .36), .2, .08, (.25, .55, .5), parent=mg.head, verts=20)                         # surgical cap
+    cube((0, -.205, mg.hip + .5), (.04, .01, .05), (1, 1, 1), parent=mg.body, bevel=.005)
+    folder = empty((0, -.05, -.05), mg.hand); cube((0, 0, 0), (.1, .015, .13), (.2, .45, .7), parent=folder, bevel=.005)
+    keyo = empty(OFF)
+    def talk(p, t0, t1):
+        t = t0
+        while t < t1 - .2:
+            ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
+        ks(p.mouth_open, t1, (0, 0, 0))
+    R0, RR = (-.75, 1.05, 0), 65
+    S0, SR = (.3, .85, 0), -65
+    M1 = (-1.15, 1.85, 0)
+    def front(p0, rz, dist, z, tz, dist2=None):
+        r = math.radians(rz); hx, hy = math.sin(r), -math.cos(r)
+        d2 = dist2 or dist * .88
+        return (p0[0] + hx * dist, p0[1] + hy * dist, z), (p0[0], p0[1], tz), (p0[0] + hx * d2, p0[1] + hy * d2, z - .02)
+    # 1 — wide, low by the red car: the salesman steps between Raj and the car
+    a, b = shot(0); d = b - a; ln = LINES[0]
+    cam(a, (.2, -2.3, .75), (-.1, 1.3, .9), 28, loc2=(.15, -1.9, .78), t2=b, focus=sm.root)
+    raj.place(a, (-2.8, .3, 0), 70); raj.walk(a, a + d * .4, (-2.8, .3, 0), R0); raj.turn(a + d * .4, a + d * .5, RR); raj.mood(a, "happy")
+    sm.place(a, (1.4, 1.2, 0), -80); sm.walk(a + d * .15, a + d * .5, (1.4, 1.2, 0), S0); sm.turn(a + d * .5, a + d * .6, SR)
+    sm.mood(a, "neutral"); talk(sm, ln["start"], ln["end"]); sm.reach(a + d * .65, .7, side=0, ang=-60, bend=0)
+    # 2 — medium on the salesman, polishing the car door
+    a, b = shot(1); d = b - a; ln = LINES[1]
+    c1, t1_, c2 = front(S0, SR, 1.7, 1.38, 1.12)
+    cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=sm.root)
+    raj.place(a, R0, RR); raj.mood(a, "happy"); sm.place(a, S0, SR); sm.mood(a, "neutral"); talk(sm, ln["start"], ln["end"])
+    t = a + .1
+    while t < b - .3:
+        kr(sm.arms[1], t, (-55, 0, -20)); kr(sm.arms[1], t + .25, (-55, 0, 15)); t += .5
+    # 3 — the manager runs out of the glass office with a folder
+    a, b = shot(2); d = b - a; ln = LINES[2]
+    cam(a, (-1.4, -1.5, 1.5), (2.6, 2.8, 1.15), 28, loc2=(-1.3, -1.2, 1.47), tgt2=(-1.0, 1.7, 1.12), t2=b, focus=mg.root)
+    raj.place(a, R0, RR); sm.place(a, S0, SR); sm.mood(a, "neutral")
+    mg.place(a, (3.3, 2.3, 0), 140); mg.walk(a, a + d * .6, (3.3, 2.3, 0), M1, run=True); mg.turn(a + d * .6, a + d * .7, 35)
+    mg.mood(a, "happy"); talk(mg, ln["start"], ln["end"]); kr(mg.arms[1], a, (-70, 0, 0))
+    raj.look(a + d * .5, 35, 0, .3)
+    # 4 — close-up: the salesman's cloth stops. Silence.
+    a, b = shot(3); d = b - a
+    c1, t1_, c2 = front(S0, SR, 1.25, 1.22, 1.16, 1.05)
+    cam(a, c1, t1_, 50, loc2=c2, t2=b, focus=sm.root)
+    raj.place(a, R0, RR); mg.place(a, M1, 35); sm.place(a, S0, SR)
+    sm.mood(a, "neutral"); sm.mood(a + d * .35, "worried", .4); sm.blink(a + d * .6); sm.look(a + d * .25, 20, -6, .5)
+    kr(sm.arms[1], a, (-55, 0, 0)); kr(sm.arms[1], a + d * .6, (-20, 0, 0))
+    # 5 — Raj takes the keys: "Only for buyers."
+    a, b = shot(4); d = b - a; ln = LINES[4]
+    cam(a, (-.45, -.85, 1.3), (-.75, 1.05, 1.12), 36, loc2=(-.47, -.7, 1.28), t2=b, focus=raj.root)
+    sm.place(a, S0, SR); mg.place(a, M1, 35); mg.mood(a, "happy")
+    raj.place(a, R0, 25); raj.mood(a, "happy"); talk(raj, ln["start"], ln["end"])
+    kr(raj.arms[1], a + .3, (0, 0, 0)); kr(raj.arms[1], a + .8, (-80, 0, 20)); kr(raj.arms[1], b, (-80, 0, 20))
+    return "They Thought He Was Just a Visitor"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess, "epic": story_epic, "hospital": story_hospital}
 STORIES[STORY]()
 if os.environ.get("DBG"): exec(open(os.environ["DBG"]).read()); sys.exit(0)
 sc.frame_start, sc.frame_end = 1, F(DUR)
