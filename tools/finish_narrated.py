@@ -33,6 +33,35 @@ while t < T:
     m = MEL[i % 16]
     if m and not (sad[0] <= t < sad[1]) and int(i // 16) % 2 == 1: add(piano(hz(m), 2.0), t, .13)
     t += beat; i += 1
+if os.environ.get("SCORE") == "epic":
+    # original epic score: low drone, war drums, a choir-like pad swell; quiet in the fall, big at the arrow, major at dawn
+    mus = np.zeros(n); tt = np.arange(n) / SR
+    L = lines; st = [l["start"] - .2 for l in L] + [T]
+    def seg(i): return st[i], st[i + 1]
+    def env(a, b, att=.6, rel=.8):
+        e = np.clip((tt - a) / att, 0, 1) * np.clip((b - tt) / rel, 0, 1); return e
+    def tone(freqs, a, b, v, vib=0.0, att=.6, rel=.8):
+        e = env(a, b, att, rel); w = sum(np.sin(2 * np.pi * f * tt + vib * np.sin(2 * np.pi * 5.2 * tt)) / (k + 1) ** .3 for k, f in enumerate(freqs))
+        return w * e * v
+    def drum(t, v=1.0, f0=95):
+        k = int(.7 * SR); x = np.arange(k) / SR
+        w = np.sin(2 * np.pi * (f0 * x - 25 * x * x * 30) ) * np.exp(-x * 7) + np.random.RandomState(int(t * 100)).randn(k) * np.exp(-x * 30) * .25
+        add(w * v, t, 1.0)
+    D, F_, A_, Bb, C_ = 73.42, 87.31, 110.0, 116.54, 130.81
+    a, b = seg(0); mus += tone([D / 2, D, A_], a, b + .3, .5)
+    a, b = seg(1); mus += tone([D / 2, D, F_, A_], a, b + .3, .55, vib=.002)
+    a, b = seg(2); mus += tone([Bb / 2, Bb, F_ * 2], a, b + .2, .6, att=.2)
+    t = seg(1)[0]
+    while t < seg(3)[0]:
+        drum(t, .9 if t >= seg(2)[0] else .5); t += 60 / 90
+    a, b = seg(3); mus += tone([D / 2], a, b, .25, att=1.0)
+    a, b = seg(4); mus += tone([D * 2, F_ * 2, A_ * 2], a, seg(5)[1] + .3, .35, vib=.004, att=1.2)
+    a, b = seg(5); mus += tone([D, A_, D * 4, F_ * 4], a, b + .3, .45, vib=.004, att=.3); drum(a, 1.2, 70)
+    a, b = seg(6); mus += tone([C_ / 2, C_, D * 2], a, b + .2, .55, att=.2)
+    t = a
+    while t < b: drum(t, 1.0); t += 60 / 120
+    drum(a + (b - a) * .48 + .6, 1.6, 60)
+    a, b = seg(7); mus += tone([D / 2, D, 92.5, A_, D * 4, 92.5 * 4], a, T + .5, .55, vib=.003, att=.8, rel=1.8)
 fade = np.minimum(1, np.minimum(np.arange(n) / SR / 1.0, (n / SR - np.arange(n) / SR) / 1.5))
 mus = mus * np.clip(fade, 0, 1); mus = mus / (np.abs(mus).max() + 1e-9) * .22
 with wave.open(os.path.join(W, "music.wav"), "w") as f:

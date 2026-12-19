@@ -1789,8 +1789,212 @@ def story_chess():
     kl(pc, a, p0); kl(pc, a + .35, p0); kl(pc, a + .5, (p0[0], p0[1], p0[2] + .05)); kl(pc, a + .7, (T[0] - .1, T[1] - .1, .8)); kl(pc, a + .8, (T[0] - .1, T[1] - .1, .75))
     return "They Thought the Old Man Couldn't Play Chess"
 
-STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess}
+def embers(area=(0, 8, 14), size=(40, 30), rate=180, col=(1, .45, .1), fall=-1.6, emitv=6):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=.03)
+    fl = bpy.context.object; assign(fl, mat(col, .6, emit=emitv)); fl.location = OFF
+    bpy.ops.mesh.primitive_plane_add(size=1, location=area); em = bpy.context.object; em.scale = (size[0], size[1], 1)
+    ps = em.modifiers.new("emb", "PARTICLE_SYSTEM").particle_system; ps.seed = 9; pst = ps.settings
+    pst.count = int(rate * (DUR + 9)); pst.frame_start = -270; pst.frame_end = F(DUR); pst.lifetime = 270
+    pst.normal_factor = 0; pst.object_align_factor = (0, 0, fall); pst.effector_weights.gravity = 0
+    pst.brownian_factor = .6; pst.render_type = "OBJECT"; pst.instance_object = fl
+    pst.particle_size = 1; pst.size_random = .7; em.show_instancer_for_render = False; pst.use_emit_random = True
+    return em
+
+def bow(parent, loc=(0, 0, 0), R=.55, col=(1, .78, .2)):
+    e = empty(loc, parent)
+    pts = [(0, .4 - R * math.cos(math.radians(a)), R * math.sin(math.radians(a))) for a in range(-60, 61, 15)]
+    for p, q in zip(pts, pts[1:]):
+        m = [(p[i] + q[i]) / 2 for i in range(3)]; dy, dz = q[1] - p[1], q[2] - p[2]
+        L = math.hypot(dy, dz); ang = -math.degrees(math.atan2(dy, dz))
+        cyl(m, .022, L + .01, col, rot=(ang, 0, 0), parent=e, verts=10).data.materials[0] = mat(col, .25, emit=.6)
+    cyl((0, pts[0][1], 0), .004, pts[-1][2] - pts[0][2], (1, 1, .9), parent=e, verts=6)
+    return e
+
+def temple_city():
+    bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 40, 0)); assign(bpy.context.object, mat((.2, .09, .06), .95))
+    stone = (.62, .45, .32)
+    for i, (w, h) in enumerate(((2.4, .5), (1.9, .5), (1.4, .5), (.95, .45))):
+        z = sum(hh for _, hh in ((2.4, .5), (1.9, .5), (1.4, .5), (.95, .45))[:i]) * 2
+        cube((0, 3, z + h), (w, w, h), stone, bevel=.03)
+    cyl((0, 3, 4.1), .55, 1.6, (.95, .7, .2), r2=.02, verts=8).data.materials[0] = mat((1, .75, .25), .3, emit=.4)
+    random.seed(21)
+    for k in range(26):
+        x = random.choice([-1, 1]) * random.uniform(3.2, 12); y = random.uniform(-2, 9)
+        h = random.uniform(.6, 1.6); w = random.uniform(.5, .9)
+        cube((x, y, h), (w, w, h), (stone[0] * random.uniform(.8, 1.05), stone[1] * random.uniform(.8, 1.05), stone[2]), bevel=.03)
+        if k % 3 == 0: sphere((x, y, 2 * h), w * .9, (.85, .6, .25), seg=16)
+        for wx in (-.3, .3):
+            cube((x + wx, y - w - .005, h * 1.1), (.08, .01, .14), (1, .6, .2), bevel=0).data.materials[0] = mat((1, .55, .2), .5, emit=2.5)
+    for k in range(14):
+        x = (k - 6.5) * 7 + random.uniform(-2, 2); y = random.uniform(17, 22); r = random.uniform(5, 8); hgt = random.uniform(6, 10)
+        cyl((x, y, hgt / 2), r, hgt, (.16, .07, .06), r2=.4, verts=9).rotation_euler.z = random.uniform(0, 1)
+    for k in range(10):
+        x = (k - 4.5) * 12; cyl((x, 45, 9), 11, 18, (.13, .05, .05), r2=.6, verts=9)
+
+def titan_make():
+    tt = Person(11, top=(.09, .07, .07), pants=(.08, .06, .06), hair=(.06, .05, .05), shoes=(.06, .05, .05), skin=(.11, .08, .07))
+    for e in tt.eyes: sphere((0, -.01, 0), (.06, .045, .07), (1, .55, .1), parent=e, emit=12)
+    for x in (-.14, .14):
+        c = cyl((x, 0, .4), .06, .32, (.05, .04, .04), r2=.005, parent=tt.head, verts=10); c.rotation_euler = (0, math.radians(-35 if x < 0 else 35), 0)
+    random.seed(5)
+    for i in range(40):
+        a = random.uniform(0, 2 * math.pi); zf = random.uniform(-.9, .9); r = math.sqrt(1 - zf * zf)
+        p = (.2 * r * math.cos(a), .15 * r * math.sin(a), tt.hip + .22 + .27 * zf)
+        sphere(p, (random.uniform(.015, .035), random.uniform(.01, .02), random.uniform(.03, .06)), (1, .4, .05), parent=tt.body, emit=7, seg=8)
+    for arm in tt.arms + tt.legs:
+        for i in range(6): sphere((random.uniform(-.05, .05), -.05, -random.uniform(.05, .35)), (.02, .012, .04), (1, .4, .05), parent=arm, emit=7, seg=8)
+    return tt
+
+def canyon(x0=60):
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(x0, 2, .001)); assign(bpy.context.object, mat((.12, .11, .14), .95))
+    for sx in (-1, 1):
+        for j in range(5):
+            cube((x0 + sx * (2.6 + random.uniform(0, .6)), j * 2.5 - 1, 3), (1.2, 1.4, 3 + random.uniform(0, 1.5)), (.17, .16, .2), bevel=.08,
+                 rot=(0, 0, random.uniform(-10, 10)))
+    for k in range(9):
+        sphere((x0 + random.uniform(-1.8, 1.8), random.uniform(-.5, 4), .12), (random.uniform(.15, .35), random.uniform(.15, .3), random.uniform(.1, .2)), (.2, .19, .23), seg=10)
+    cube((x0, .05, .18), (.35, .3, .18), (.22, .21, .25), bevel=.06)
+
+def story_epic():
+    global DOF
+    DOF = None; sc.cycles.samples = 14
+    sky = world((.55, .13, .05), 1.0); lights(); SUN.data.color = (1, .55, .35); SUN.data.energy = 2.4
+    temple_city(); canyon()
+    emb = embers()
+    G = Person(1.0, top=(.95, .55, .1), pants=(.98, .78, .25), hair=(.04, .03, .07), shoes=(.85, .65, .2), skin=(.22, .42, .92))
+    cyl((0, 0, .33), .205, .05, (1, .8, .25), parent=G.head, verts=24).data.materials[0] = mat((1, .8, .25), .3, emit=.5)
+    cyl((0, 0, G.hip + .02), .21, .07, (1, .8, .25), parent=G.body, verts=24)
+    sphere((0, .18, .12), (.11, .07, .22), (.04, .03, .07), parent=G.head)
+    mark = cube((0, -.192, .275), (.008, .004, .03), (1, .85, .3), parent=G.head, bevel=0); mark.data.materials[0] = mat((1, .85, .35), .3, emit=4)
+    gb = bow(G.arms[0], (0, -.02, -.42))
+    irises, swirls = [], []
+    for e in G.eyes:
+        ir = empty((0, -.036, 0), e); sphere((0, 0, 0), (.034, .012, .038), (.1, .55, 1), parent=ir, emit=2.5); ks(ir, 0, 0); irises.append(ir)
+        sw = empty((0, -.05, 0), e); swirls.append(sw)
+        for k in range(6):
+            a = k * math.pi / 3; sphere((.022 * math.cos(a), 0, .022 * math.sin(a)), .0045, (1, 1, 1), parent=sw, emit=12, seg=8)
+        ks(sw, 0, 0)
+    tt = titan_make()
+    TT = (0, 27, 0)
+    arrow = empty(OFF); cyl((0, 0, 0), .025, .9, (1, .95, .7), rot=(90, 0, 0), parent=arrow, verts=8).data.materials[0] = mat((1, .9, .55), .3, emit=15)
+    sphere((0, .45, 0), (.09, .9, .09), (1, .55, .15), parent=arrow, emit=8)
+    flash = sphere(OFF, 1.0, (1, .85, .5), emit=25); ks(flash, 0, 0)
+    aura = empty(OFF)
+    bpy.ops.mesh.primitive_torus_add(major_radius=1.25, minor_radius=.035, location=(0, 0, 0)); tor = bpy.context.object
+    tor.rotation_euler = (math.radians(90), 0, 0); tor.parent = aura; assign(tor, mat((1, .8, .3), .3, emit=10))
+    bpy.ops.mesh.primitive_torus_add(major_radius=.85, minor_radius=.02, location=(0, 0, 0)); t2 = bpy.context.object
+    t2.rotation_euler = (math.radians(90), 0, 0); t2.parent = aura; assign(t2, mat((.2, 1, .8), .3, emit=10))
+    for k in range(12):
+        a = k * 2 * math.pi / 12
+        arm = empty((0, 0, 0), aura); arm.rotation_euler = (0, a, 0)
+        cyl((0, 0, .85), .03, .9, (.4, 1, .85), parent=arm, verts=8).data.materials[0] = mat((.4, 1, .85), .3, emit=7)
+        sphere((0, 0, 1.35), .05, (1, .9, .5), parent=arm, emit=12, seg=10)
+    random.seed(8)
+    for k in range(40):
+        sphere((random.uniform(-2.2, 2.2), .1, random.uniform(-1.5, 2.5)), .015, (1, 1, 1), parent=aura, emit=10, seg=6)
+    moon = bpy.data.lights.new("moon", "AREA"); moon.energy = 0; moon.size = 3; moon.color = (.45, .6, 1)
+    mo = bpy.data.objects.new("moon", moon); sc.collection.objects.link(mo); mo.location = (60.5, -1.6, 4); mo.rotation_euler = (math.radians(35), 0, 0); mo.visible_camera = False
+    face = bpy.data.lights.new("face", "POINT"); face.energy = 0; face.color = (.4, .95, 1); face.shadow_soft_size = .2
+    fo = bpy.data.objects.new("face", face); sc.collection.objects.link(fo); fo.location = (60, -.5, 1.25); fo.visible_camera = False
+    bg = sky.inputs[0]
+    def skyk(t, col, st, sun_e, sun_c, hold=True):
+        if hold:
+            fr = F(t) - 1
+            bg.keyframe_insert("default_value", frame=fr); sky.inputs[1].keyframe_insert("default_value", frame=fr)
+            SUN.data.keyframe_insert("energy", frame=fr); SUN.data.keyframe_insert("color", frame=fr)
+        bg.default_value = (*col, 1); bg.keyframe_insert("default_value", frame=F(t))
+        sky.inputs[1].default_value = st; sky.inputs[1].keyframe_insert("default_value", frame=F(t))
+        SUN.data.energy = sun_e; SUN.data.keyframe_insert("energy", frame=F(t)); SUN.data.color = sun_c; SUN.data.keyframe_insert("color", frame=F(t))
+    def ek(light, t, e): light.energy = e; light.keyframe_insert("energy", frame=F(t))
+    def ek0(light, t, e): ek(light, t - 1 / FPS, light.energy); ek(light, t, e)
+    red = ((.55, .13, .05), 1.0, 2.4, (1, .55, .35))
+    def titan_up(t): tt.place(t, (TT[0], TT[1], -1.5), 0); tt.mood(t, "neutral")
+    # 1 — the sky burns, the titan rises
+    a, b = shot(0); d = b - a
+    skyk(a, *red, hold=False)
+    cam(a, (0, -15, 3.2), (0, 14, 7), 26, loc2=(0, -12.5, 3.0), t2=b)
+    tt.place(a, (TT[0], TT[1], -17), 0); kl(tt.root, a + d * .1, (TT[0], TT[1], -17)); kl(tt.root, a + d * .75, (TT[0], TT[1], -1.5)); tt.mood(a, "neutral")
+    G.place(a, (0, 3, 3.8), 180)
+    # 2 — the guardian on the temple roof
+    a, b = shot(1); d = b - a
+    cam(a, (1.1, .2, 4.4), (0, 3, 4.9), 30, loc2=(1.0, -.2, 5.2), tgt2=(0, 20, 9), t2=b)
+    titan_up(a); G.place(a, (0, 3, 3.8), 180)
+    kr(G.arms[1], a, (0, 0, 0)); kr(G.arms[1], a + d * .5, (0, 0, -15))
+    # 3 — the titan strikes, the guardian leaps
+    a, b = shot(2); d = b - a
+    cam(a, (10, -5, 10), (0, 18, 8), 24, loc2=(9, -4, 10.5), t2=b)
+    titan_up(a); kr(tt.arms[1], a, (0, 0, 0)); kr(tt.arms[1], a + d * .3, (-160, 0, 0)); kr(tt.arms[1], a + d * .6, (-35, 0, 0))
+    kr(tt.body, a, (0, 0, 0)); kr(tt.body, a + d * .6, (-14, 0, 0))
+    G.place(a, (0, 3, 3.8), 180); kl(G.root, a + d * .35, (0, 3, 3.8)); kl(G.root, a + d * .55, (0, 7, 7.5)); kl(G.root, a + d * .75, (0, 11, 9.5))
+    kr(G.body, a + d * .35, (0, 0, 0)); kr(G.body, a + d * .6, (-40, 0, 0))
+    hit = a + d * .6
+    random.seed(3)
+    for k in range(14):
+        r = cube(OFF, (.4, .35, .3), (.2, .1, .08), bevel=.05)
+        p0 = (random.uniform(-3, 3), 20.5 + random.uniform(-1, 1), 1)
+        cut(r, hit, loc=p0); kl(r, hit + .9, (p0[0] * 3, p0[1] + random.uniform(-6, 2), random.uniform(5, 11)))
+        cut(r, b, loc=OFF)
+    cut(flash, hit, loc=(0, 20.5, 2)); ks(flash, hit, 0); ks(flash, hit + .15, 3); ks(flash, hit + .6, 0); cut(flash, b, loc=OFF)
+    # 4 — he fell: the canyon
+    a, b = shot(3); d = b - a
+    skyk(a, (.04, .04, .09), .6, .0, (.6, .7, 1)); ek0(moon, a, 260); emb.location = (60, 2, 8)
+    cam(a, (60.2, -2.4, 1.0), (60, 0, .8), 38, loc2=(60.15, -1.9, 1.0), t2=b)
+    hide = (0, 300, 0)
+    G.sit(a, (60, .05, .36 - G.hip * .78 + .04), 0); G.mood(a, "sad"); G.look(a, 0, 28, .01); G.look(b - .9, 0, 8, .8)
+    for e in G.eyes: ks(e, a, (1, 1, .3))
+    # 5 — his eyes open: galaxies
+    a, b = shot(4); d = b - a
+    G.sit(a, (60, .05, .36 - G.hip * .78 + .04), 0); G.look(a, 0, 0, .01); G.mood(a, "neutral")
+    hz_ = .36 - G.hip * .78 + .04 + 1.13
+    cam(a, (60, -.82, hz_ + .02), (60, 0, hz_), 50, loc2=(60, -.66, hz_ + .01), t2=b)
+    for e in G.eyes: ks(e, a, (1, 1, .08)); ks(e, a + d * .3, (1, 1, .08)); ks(e, a + d * .3 + .15, (1, 1, 1.15))
+    for ir in irises: ks(ir, a + d * .3, 0); ks(ir, a + d * .3 + .2, 1.1); ks(ir, b, 1.0)
+    for sw in swirls:
+        ks(sw, a + d * .3, 0); ks(sw, a + d * .3 + .3, 1); kr(sw, a + d * .3, (0, 0, 0)); kr(sw, b + 5, (0, 900, 0))
+    ek0(face, a, 0); ek(face, a + d * .3, 0); ek(face, a + d * .3 + .3, 3); ek(face, b, 1.5)
+    # 6 — the stars answer: cosmic form
+    a, b = shot(5); d = b - a
+    skyk(a, (.02, .12, .1), .9, 0, (.6, .7, 1))
+    ek0(face, a, 0)
+    G.place(a, (60, .3, 0), 0); G.mood(a, "neutral"); kl(G.root, a + d * .5, (60, .3, .6))
+    for e in G.eyes: ks(e, a, (1, 1, 1))
+    for ir in irises: ks(ir, a, 1)
+    kr(G.arms[1], a, (0, 0, 0)); kr(G.arms[1], a + d * .5, (0, 0, -40))
+    cut(aura, a, loc=(60, .55, 1.5)); kl(aura, a + d * .5, (60, .55, 2.1)); ks(aura, a, 0); ks(aura, a + d * .45, 1.15); ks(aura, b, 1.0)
+    kr(aura, a, (0, 0, 0)); kr(aura, b, (0, 40, 0))
+    cam(a, (60, -3.4, .4), (60, 0, 1.2), 26, loc2=(60, -3.0, .5), tgt2=(60, 0, 2.3), t2=b)
+    # 7 — one arrow
+    a, b = shot(6); d = b - a
+    skyk(a, *red); ek0(moon, a, 0); emb.location = (0, 8, 14); cut(aura, a, loc=OFF)
+    titan_up(a); kr(tt.arms[1], a, (-35, 0, 0)); kr(tt.body, a, (-14, 0, 0))
+    gp0, gp1 = (2, 6, 8.5), (1.2, 12, 10.5)
+    G.place(a, gp0, 180); kl(G.root, b, gp1); kr(G.body, a, (-25, 0, 0))
+    kr(G.arms[0], a, (-90, 0, 0)); kr(G.arms[1], a, (-90, 0, 0)); kr(G.arms[1], a + d * .4, (-90, 0, 0)); kr(G.arms[1], a + d * .5, (-60, 0, 0))
+    cam(a, (5.5, 2.5, 9.5), (1, 14, 9), 28, loc2=(4.8, 6.5, 10.5), tgt2=(0, 24, 6.5), t2=b)
+    rel = a + d * .48; chest = (0, 26.4, 5.8)
+    cut(arrow, a, loc=OFF); cut(arrow, rel - .05, loc=(gp0[0] + (gp1[0] - gp0[0]) * .48, gp0[1] + (gp1[1] - gp0[1]) * .48 + .7, gp0[2] + (gp1[2] - gp0[2]) * .48 + .9))
+    kl(arrow, rel + .6, chest); cut(arrow, rel + .65, loc=OFF)
+    cut(flash, rel + .6, loc=chest); ks(flash, rel + .6, 0); ks(flash, rel + .8, 4); ks(flash, b, 2.5)
+    # 8 — dawn: the titan crumbles
+    a, b = shot(7); d = b - a
+    skyk(a, (.95, .55, .35), 1.0, 2.6, (1, .75, .5)); skyk(b, (.7, .78, .95), 1.1, 3.2, (1, .92, .8), hold=False)
+    emb.location = OFF; cut(flash, a, loc=chest); ks(flash, a, 2.5); ks(flash, a + .6, 0)
+    tt.hide(a)
+    random.seed(13)
+    for k in range(110):
+        c = cube(OFF, (.25, .25, .25), (1, .5, .15) if k % 3 else (.12, .09, .08), bevel=0)
+        if k % 3: c.data.materials[0] = mat((1, .6, .2), .5, emit=5)
+        p0 = (random.uniform(-3, 3), 27 + random.uniform(-1.5, 1.5), random.uniform(2, 15))
+        cut(c, a, loc=p0); kl(c, b, (p0[0] + random.uniform(-2, 2), p0[1] + random.uniform(-2, 2), p0[2] - random.uniform(6, 12)))
+        ks(c, a + d * .4, .25); ks(c, b - .3, 0)
+    G.place(a, (0, 4, 6.5), 0); G.mood(a, "happy"); kl(G.root, b, (0, 4, 6.9))
+    kr(G.arms[0], a, (0, 0, 0))
+    cam(a, (0, -9, 4.5), (0, 6, 6.8), 32, loc2=(0, -13, 4.2), tgt2=(0, 8, 7.5), t2=b)
+    return "The Boy Who Stopped a Titan"
+
+STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess, "epic": story_epic}
 STORIES[STORY]()
+if os.environ.get("DBG"): exec(open(os.environ["DBG"]).read()); sys.exit(0)
 sc.frame_start, sc.frame_end = 1, F(DUR)
 sc.render.image_settings.file_format = "PNG"
 if STILL >= 0:
