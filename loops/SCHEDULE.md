@@ -30,11 +30,11 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | 2026-12-18 15:37 UTC | stories/003-umbrella | He Gave His Umbrella to a Stranger Every Time It Rained ☔ | published: https://www.youtube.com/watch?v=wtfmTVGR66I |
 | 2026-12-19 08:20 UTC | stories/004-porchlight | She Left Her Porch Light On Every Night for 10 Years 💡 | published https://www.youtube.com/watch?v=6NA43DDS9y4 (2026-12-19 08:20 UTC) |
 | after that | stories/005-gym | They Thought He Was a Beginner at the Gym 💪 (Underestimated U1) | published https://www.youtube.com/watch?v=TS_2JZz_QQs (2026-12-19 09:16 UTC, pulled forward) |
-| after that | stories/007-airport | They Thought He Was in the Wrong Line ✈️ (Underestimated U2) | scheduled in Uplika (post_3f20c04aef544b69) for 12-19 10:15 UTC |
-| after that | stories/006-sweeper1 | Everyone Treated the Street Sweeper Like Dirt… Part 1 🧹 | scheduled in Uplika (post_b37910acd50a95c6) for 12-19 11:15 UTC |
-| after that | stories/008-restaurant | They Thought He Was the Delivery Guy 🍝 (Underestimated U3) | scheduled in Uplika (post_504f9d7fc2b60ee5) for 12-19 12:15 UTC |
-| after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | scheduled in Uplika (post_e71295b9e2cde6cc) for 12-19 13:15 UTC |
-| after that | stories/010-showroom | They Thought He Couldn't Afford a Car 🚗 (Underestimated U4) | scheduled in Uplika (post_f1d6339444a19d3a) for 12-20 08:20 UTC |
+| after that | stories/007-airport | They Thought He Was in the Wrong Line ✈️ (Underestimated U2) | published https://www.youtube.com/watch?v=Dx-v85Ke4rM (2026-12-19 09:22 UTC) |
+| after that | stories/006-sweeper1 | Everyone Treated the Street Sweeper Like Dirt… Part 1 🧹 | published https://www.youtube.com/watch?v=OujvkMHaKBA (2026-12-19 09:22 UTC) |
+| after that | stories/008-restaurant | They Thought He Was the Delivery Guy 🍝 (Underestimated U3) | published https://www.youtube.com/watch?v=TYi3n-CHdFU (2026-12-19 09:22 UTC) |
+| after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | published https://www.youtube.com/watch?v=C3R5Ab6dIwE (2026-12-19 09:23 UTC) |
+| after that | stories/010-showroom | They Thought He Couldn't Afford a Car 🚗 (Underestimated U4) | published https://www.youtube.com/watch?v=30cQi-uvY-o (2026-12-19 09:23 UTC) |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
