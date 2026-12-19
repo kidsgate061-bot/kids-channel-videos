@@ -39,3 +39,6 @@
 - Full videos: 2-4 minutes, 16:9, top-class animation, custom thumbnail.
 
 - 2026-12-18 21:10 UTC, the user again: "focus more on 3D loop". 3D Loop gets all the render time; Kids gate only posts what is already made unless fewer than 2 are waiting.
+
+## 2026-12-19 (user): length
+- "every video should be 45 seconds we are giving story not small part" -> every Short is a FULL story of ~45 s (setup, conflict, twist, payoff), not a 15 s clip. Mix narrator lines with dialogue to carry the story.

@@ -2033,53 +2033,89 @@ def story_hospital():
     cyl((0, 0, .36), .2, .08, (.25, .55, .5), parent=mg.head, verts=20)                         # surgical cap
     cube((0, -.205, mg.hip + .5), (.04, .01, .05), (1, 1, 1), parent=mg.body, bevel=.005)
     folder = empty((0, -.05, -.05), mg.hand); cube((0, 0, 0), (.1, .015, .13), (.2, .45, .7), parent=folder, bevel=.005)
-    keyo = empty(OFF)
     def talk(p, t0, t1):
         t = t0
         while t < t1 - .2:
             ks(p.mouth_open, t, (1, 1, 1)); ks(p.mouth_open, t + .11, (1, 1, .25)); t += .22
         ks(p.mouth_open, t1, (0, 0, 0))
-    R0, RR = (-.75, 1.05, 0), 65
-    S0, SR = (.3, .85, 0), -65
-    M1 = (-1.15, 1.85, 0)
     def front(p0, rz, dist, z, tz, dist2=None):
         r = math.radians(rz); hx, hy = math.sin(r), -math.cos(r)
         d2 = dist2 or dist * .88
         return (p0[0] + hx * dist, p0[1] + hy * dist, z), (p0[0], p0[1], tz), (p0[0] + hx * d2, p0[1] + hy * d2, z - .02)
-    # 1 — wide, low by the red car: the salesman steps between Raj and the car
-    a, b = shot(0); d = b - a; ln = LINES[0]
-    cam(a, (.2, -2.3, .75), (-.1, 1.3, .9), 28, loc2=(.15, -1.9, .78), t2=b, focus=sm.root)
-    raj.place(a, (-2.8, .3, 0), 70); raj.walk(a, a + d * .4, (-2.8, .3, 0), R0); raj.turn(a + d * .4, a + d * .5, RR); raj.mood(a, "happy")
-    sm.place(a, (1.4, 1.2, 0), -80); sm.walk(a + d * .15, a + d * .5, (1.4, 1.2, 0), S0); sm.turn(a + d * .5, a + d * .6, SR)
-    sm.mood(a, "neutral"); talk(sm, ln["start"], ln["end"]); sm.reach(a + d * .65, .7, side=0, ang=-60, bend=0)
-    # 2 — medium on the salesman, polishing the car door
+    R0, RR = (-.75, 1.05, 0), 65
+    S0, SR = (.3, .85, 0), -65
+    SEAT = (-2.36, 3.5, .49 - raj.hip * .98 + .04)
+    MD = (3.3, 2.3, 0)
+    cup = empty(OFF); cyl((0, 0, .05), .04, .1, (.95, .95, .92), parent=cup, verts=14); cyl((0, 0, .1), .041, .01, (.35, .2, .1), parent=cup, verts=14)
+    def base(t, raj_at=None):
+        sm.place(t, S0, SR); sm.mood(t, "neutral")
+    # 0 — wide: Rao walks in
+    a, b = shot(0); d = b - a
+    cam(a, (.2, -2.6, 1.5), (-.6, 1.6, 1.0), 26, loc2=(.15, -2.2, 1.45), t2=b, focus=raj.root)
+    base(a); mg.hide(a)
+    raj.place(a, (-3.6, -.6, 0), 60); raj.walk(a + .2, a + d * .75, (-3.6, -.6, 0), R0); raj.turn(a + d * .75, a + d * .85, RR); raj.mood(a, "neutral")
+    # 1 — receptionist: visiting hours
     a, b = shot(1); d = b - a; ln = LINES[1]
-    c1, t1_, c2 = front(S0, SR, 1.7, 1.38, 1.12)
-    cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=sm.root)
-    raj.place(a, R0, RR); raj.mood(a, "happy"); sm.place(a, S0, SR); sm.mood(a, "neutral"); talk(sm, ln["start"], ln["end"])
-    t = a + .1
-    while t < b - .3:
-        kr(sm.arms[1], t, (-55, 0, -20)); kr(sm.arms[1], t + .25, (-55, 0, 15)); t += .5
-    # 3 — the manager runs out of the glass office with a folder
-    a, b = shot(2); d = b - a; ln = LINES[2]
-    cam(a, (-1.4, -1.5, 1.5), (2.6, 2.8, 1.15), 28, loc2=(-1.3, -1.2, 1.47), tgt2=(-1.0, 1.7, 1.12), t2=b, focus=mg.root)
-    raj.place(a, R0, RR); sm.place(a, S0, SR); sm.mood(a, "neutral")
-    mg.place(a, (3.3, 2.3, 0), 140); mg.walk(a, a + d * .6, (3.3, 2.3, 0), M1, run=True); mg.turn(a + d * .6, a + d * .7, 35)
+    c1, t1_, c2 = front(S0, SR, 1.7, 1.38, 1.12); cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=sm.root)
+    base(a); raj.place(a, R0, RR); raj.mood(a, "neutral"); talk(sm, ln["start"], ln["end"])
+    # 2 — Rao: old hoodie, he nods
+    a, b = shot(2); d = b - a
+    c1, t1_, c2 = front(R0, RR, 1.5, 1.32, 1.12); cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=raj.root)
+    base(a); raj.place(a, R0, RR); raj.mood(a, "neutral")
+    raj.look(a + d * .55, 0, 14, .25); raj.look(a + d * .7, 0, -2, .25); raj.look(a + d * .82, 0, 12, .2); raj.look(a + d * .92, 0, 0, .2)
+    # 3 — she points to the waiting room
+    a, b = shot(3); d = b - a; ln = LINES[3]
+    c1, t1_, c2 = front(S0, SR, 1.9, 1.4, 1.1); cam(a, c1, t1_, 34, loc2=c2, t2=b, focus=sm.root)
+    base(a); raj.place(a, R0, RR); talk(sm, ln["start"], ln["end"])
+    kr(sm.arms[1], a + .3, (0, 0, 0)); kr(sm.arms[1], a + .8, (-80, 0, 35)); kr(sm.arms[1], b - .3, (-80, 0, 35)); kr(sm.arms[1], b, (0, 0, 0))
+    raj.look(a + d * .5, 45, 0, .4)
+    # 4 — he sits and waits (wide); people pass
+    a, b = shot(4); d = b - a
+    cam(a, (-1.2, -1.6, 1.25), (-2.3, 3.4, .8), 30, loc2=(-1.3, -.9, 1.15), t2=b, focus=raj.root)
+    base(a); raj.sit(a, SEAT, 0); raj.mood(a, "neutral"); raj.look(a, 0, 10, .01)
+    raj.look(a + d * .4, -30, 5, .5); raj.look(a + d * .8, 0, 10, .5)
+    mg.place(a, (-4.0, 1.6, 0), -90); mg.walk(a + .2, b, (-4.0, 1.6, 0), (1.5, 2.0, 0)); mg.mood(a, "neutral")
+    # 5 — the chief surgeon runs out of SURGERY
+    a, b = shot(5); d = b - a; ln = LINES[5]
+    cam(a, (.6, -1.4, 1.5), None, 28, loc2=(.2, -1.0, 1.45), t2=b, follow=mg)
+    base(a); raj.sit(a, SEAT, 0); raj.mood(a, "neutral")
+    MG1 = (-1.75, 2.75, 0)
+    mg.place(a, MD, 160); mg.walk(a, a + d * .6, MD, MG1, run=True); mg.turn(a + d * .6, a + d * .7, 150)
     mg.mood(a, "happy"); talk(mg, ln["start"], ln["end"]); kr(mg.arms[1], a, (-70, 0, 0))
-    raj.look(a + d * .5, 35, 0, .3)
-    # 4 — close-up: the salesman's cloth stops. Silence.
-    a, b = shot(3); d = b - a
-    c1, t1_, c2 = front(S0, SR, 1.25, 1.22, 1.16, 1.05)
-    cam(a, c1, t1_, 50, loc2=c2, t2=b, focus=sm.root)
-    raj.place(a, R0, RR); mg.place(a, M1, 35); sm.place(a, S0, SR)
-    sm.mood(a, "neutral"); sm.mood(a + d * .35, "worried", .4); sm.blink(a + d * .6); sm.look(a + d * .25, 20, -6, .5)
-    kr(sm.arms[1], a, (-55, 0, 0)); kr(sm.arms[1], a + d * .6, (-20, 0, 0))
-    # 5 — Raj takes the keys: "Only for buyers."
-    a, b = shot(4); d = b - a; ln = LINES[4]
-    cam(a, (-.45, -.85, 1.3), (-.75, 1.05, 1.12), 36, loc2=(-.47, -.7, 1.28), t2=b, focus=raj.root)
-    sm.place(a, S0, SR); mg.place(a, M1, 35); mg.mood(a, "happy")
-    raj.place(a, R0, 25); raj.mood(a, "happy"); talk(raj, ln["start"], ln["end"])
-    kr(raj.arms[1], a + .3, (0, 0, 0)); kr(raj.arms[1], a + .8, (-80, 0, 20)); kr(raj.arms[1], b, (-80, 0, 20))
+    sm.look(a + d * .3, 50, 0, .3)
+    # 6 — silent close-up: the receptionist
+    a, b = shot(6); d = b - a
+    c1, t1_, c2 = front(S0, SR, 1.25, 1.22, 1.16, 1.05); cam(a, c1, t1_, 50, loc2=c2, t2=b, focus=sm.root)
+    base(a); sm.look(a, 50, 0, .01); raj.sit(a, SEAT, 0); mg.place(a, MG1, 150)
+    sm.mood(a + d * .3, "worried", .4); sm.blink(a + d * .6); sm.look(a + d * .2, 25, -8, .6)
+    kr(sm.arms[1], a, (-40, 0, 0)); kr(sm.arms[1], a + d * .5, (0, 0, 0))
+    # 7 — Rao stands: "Just over there."
+    a, b = shot(7); d = b - a; ln = LINES[7]
+    RS = (SEAT[0], SEAT[1] - .25, 0)
+    cam(a, (-2.0, 1.4, 1.3), (-2.3, 3.3, 1.15), 36, loc2=(-2.0, 1.6, 1.28), t2=b, focus=raj.root)
+    base(a); mg.place(a, MG1, 150); mg.mood(a, "happy")
+    raj.place(a, RS, -15); raj.mood(a, "happy"); talk(raj, ln["start"], ln["end"])
+    kr(raj.arms[1], a, (0, 0, 0)); kr(raj.arms[1], a + .4, (-85, 0, 25)); kr(raj.arms[1], b, (-85, 0, 25))
+    # 8 — three hours later: the doors open, he walks out
+    a, b = shot(8); d = b - a
+    cam(a, (1.6, -.6, 1.35), (3.2, 2.4, 1.1), 30, loc2=(1.7, -.3, 1.3), t2=b, focus=raj.root)
+    base(a); sm.mood(a, "worried"); mg.hide(a)
+    cut(bagp, a, loc=OFF)
+    capr = empty((0, 0, .36), raj.head); cyl((0, 0, 0), .2, .08, (.25, .55, .5), parent=capr, verts=20); ks(capr, 0, 0); ks(capr, a - .05, 0); ks(capr, a, 1)
+    raj.place(a, (3.3, 2.5, 0), 200); raj.walk(a + .5, b, (3.3, 2.5, 0), (1.8, .6, 0)); raj.mood(a, "neutral"); raj.mood(a + d * .6, "happy")
+    # 9 — receptionist: thank you, sorry (with a coffee)
+    a, b = shot(9); d = b - a; ln = LINES[9]
+    RE = (.8, .2, 0)
+    c1, t1_, c2 = front(S0, SR, 1.7, 1.38, 1.12); cam(a, c1, t1_, 38, loc2=c2, t2=b, focus=sm.root)
+    sm.place(a, S0, SR); sm.mood(a, "happy"); talk(sm, ln["start"], ln["end"])
+    raj.place(a, R0, RR); raj.mood(a, "happy")
+    cut(cup, a, loc=(0, 0, 0)); cup.parent = sm.hand
+    sm.reach(a + .2, 1.2, side=1, ang=-60, bend=0)
+    # 10 — he smiles: "Visiting hours start at noon."
+    a, b = shot(10); d = b - a; ln = LINES[10]
+    c1, t1_, c2 = front(R0, RR, 1.4, 1.3, 1.14); cam(a, c1, t1_, 40, loc2=c2, t2=b, focus=raj.root)
+    sm.place(a, S0, SR); sm.mood(a, "happy"); raj.place(a, R0, RR); raj.mood(a, "happy"); talk(raj, ln["start"], ln["end"])
+    raj.look(ln["end"] + .2, 20, 0, .3)
     return "They Thought He Was Just a Visitor"
 
 STORIES = {"sandwich": story_sandwich, "trees": story_trees, "umbrella": story_umbrella, "porch": story_porch, "gym": story_gym, "airport": story_airport, "sweeper1": story_sweeper1, "restaurant": story_restaurant, "sweeper2": story_sweeper2, "showroom": story_showroom, "chess": story_chess, "epic": story_epic, "hospital": story_hospital}

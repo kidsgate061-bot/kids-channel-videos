@@ -1,13 +1,19 @@
 {
  "title": "They Thought He Was Just a Visitor 🏥 #shorts",
- "series": "Underestimated U6",
+ "series": "Underestimated U6 (full story)",
  "lines": [
+  {"who": "narrator", "voice": "am_onyx", "text": "Six in the morning. A young man walked into City Hospital."},
   {"who": "receptionist", "voice": "af_sarah", "text": "Sir, visiting hours start at noon."},
+  {"who": "narrator", "voice": "am_onyx", "text": "Old hoodie. Old backpack. No badge. He just nodded."},
   {"who": "receptionist", "voice": "af_sarah", "text": "The waiting room is just over there."},
+  {"who": "narrator", "voice": "am_onyx", "text": "So he sat down. And he waited. Nobody looked at him twice."},
   {"who": "surgeon", "voice": "bm_george", "text": "Doctor Rao! The team is ready for you."},
-  {"pause": 2.0},
-  {"who": "rao", "voice": "am_michael", "text": "Just over there."}
+  {"pause": 2.2},
+  {"who": "rao", "voice": "am_michael", "text": "Just over there."},
+  {"who": "narrator", "voice": "am_onyx", "text": "Three hours later, the little boy in room twelve opened his eyes."},
+  {"who": "receptionist", "voice": "af_sarah", "text": "Doctor... thank you. I'm so sorry."},
+  {"who": "rao", "voice": "am_michael", "text": "Visiting hours start at noon."}
  ],
  "lead": 0.7,
- "gap": 1.15
+ "gap": 1.6
 }
