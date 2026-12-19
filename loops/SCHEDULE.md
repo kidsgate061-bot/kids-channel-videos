@@ -35,6 +35,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | after that | stories/008-restaurant | They Thought He Was the Delivery Guy 🍝 (Underestimated U3) | published https://www.youtube.com/watch?v=TYi3n-CHdFU (2026-12-19 09:22 UTC) |
 | after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | published https://www.youtube.com/watch?v=C3R5Ab6dIwE (2026-12-19 09:23 UTC) |
 | after that | stories/010-showroom | They Thought He Couldn't Afford a Car 🚗 (Underestimated U4) | published https://www.youtube.com/watch?v=30cQi-uvY-o (2026-12-19 09:23 UTC) |
+| after that | stories/011-chess | They Thought the Old Man Couldn't Play Chess ♟️ (Underestimated U5) | published https://www.youtube.com/watch?v=vky3vrCDXsw (2026-12-19 09:42 UTC) |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
