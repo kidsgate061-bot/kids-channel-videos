@@ -1,0 +1,13 @@
+{
+ "title": "They Thought He Couldn't Afford a Car 🚗 #shorts",
+ "series": "Underestimated U4",
+ "lines": [
+  {"who": "salesman", "voice": "am_puck", "text": "Sir, test drives are only for buyers."},
+  {"who": "salesman", "voice": "am_puck", "text": "The brochures are by the door. They're free."},
+  {"who": "manager", "voice": "bm_george", "text": "Mister Raj! Your new branch papers are ready."},
+  {"pause": 2.0},
+  {"who": "raj", "voice": "am_onyx", "text": "Only for buyers."}
+ ],
+ "lead": 0.7,
+ "gap": 1.15
+}

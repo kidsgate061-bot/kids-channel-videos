@@ -14,6 +14,11 @@ What it tells us:
 4. Hindi funny cartoons did OK (347). Worth an occasional Hindi narration of our best stories later.
 5. Comments ask for more stories: always answer and ask "what story next?".
 
+## Update 2026-12-19 08:45 UTC
+Sandwich 1265 (still the winner), Aakhri Laddoo 476, sorter 12, Golu-Mini love 8, tree kid 4, ghost 3, umbrella 0.
+Nothing posted in the 3 h bunch took off. Tomorrow's six are spaced 2 h apart (08:20-18:20) to test spacing properly.
+Next: more kindness-comes-back stories with a hook title "He/She did X every day…". Porch story (same style) went out 08:20; check it next run.
+
 ## Kids gate
 Made for kids, so comments are off. Pip episodes go out 3 a day.
 
