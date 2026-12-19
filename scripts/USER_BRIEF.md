@@ -42,3 +42,6 @@
 
 ## 2026-12-19 (user): length
 - "every video should be 45 seconds we are giving story not small part" -> every Short is a FULL story of ~45 s (setup, conflict, twist, payoff), not a 15 s clip. Mix narrator lines with dialogue to carry the story.
+
+## 2026-12-19 11:28 UTC (user): PAUSE
+- "pause for now i will tell you to start no uploads from now on i will tell you" -> NO uploads on any channel until the user says start. All scheduled tasks disabled; the epic post is a draft.
