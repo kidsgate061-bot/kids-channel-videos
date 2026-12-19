@@ -28,3 +28,6 @@ Made for kids, so comments are off. Pip episodes go out 3 a day.
 
 ## Render tip
 Before finish_narrated, if frames look grainy run `tools/denoise_frames.sh WORK_DIR` (strong per-frame denoise, originals kept in WORK_DIR/orig). The airport Short went from 54 MB of grain to a clean 3 MB.
+
+## 2026-12-19 YouTube upload limit
+- 3D Loop hit YouTube's daily upload limit ("exceeded the number of videos they may upload") after 9 videos on 12-19 (one was the foreign puppy upload). Keep to 4-5 a day; schedule the rest for the next day.

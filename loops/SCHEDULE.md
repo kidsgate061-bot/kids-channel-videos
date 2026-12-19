@@ -36,6 +36,7 @@ About 2 of every 3 uploads on this channel are now narrated stories; loops fill 
 | after that | stories/009-sweeper2 | The Street Sweeper Came Back as a Millionaire… Part 2 🧹 | published https://www.youtube.com/watch?v=C3R5Ab6dIwE (2026-12-19 09:23 UTC) |
 | after that | stories/010-showroom | They Thought He Couldn't Afford a Car 🚗 (Underestimated U4) | published https://www.youtube.com/watch?v=30cQi-uvY-o (2026-12-19 09:23 UTC) |
 | after that | stories/011-chess | They Thought the Old Man Couldn't Play Chess ♟️ (Underestimated U5) | published https://www.youtube.com/watch?v=vky3vrCDXsw (2026-12-19 09:42 UTC) |
+| 2026-12-20 08:30 UTC | stories/012-guardian | The Boy Who Stopped a Titan 🔥🏹 (Epic E1) | scheduled in Uplika (post_8e5c06584e7e97b7); YouTube daily upload limit hit on 12-19 |
 
 Trending patterns to follow (Uplika search, Dec 2026): "He [did one strange thing]" stories (2.7M views on 1.5K subs),
 animal raised by another species, funny invention fixes an everyday problem.
