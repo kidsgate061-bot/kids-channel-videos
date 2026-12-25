@@ -1,5 +1,5 @@
 """Denoise Blender multilayer EXR frames (DN=1 renders) with Intel OIDN, writing sRGB PNGs.
-Usage: python3 tools/oidn_frames.py DIR [--keep]   (f_0001.exr -> f_0001.png; skips done frames)"""
+Usage: python3 tools/oidn_frames.py DIR [--keep]   (f_0001.exr -> f_0001.png, EXR emptied; skips done frames)"""
 import sys, os, glob, numpy as np, OpenEXR, pyoidn
 from PIL import Image
 
@@ -21,14 +21,14 @@ def srgb(a):
 def run(d, keep=False):
     for ex in sorted(glob.glob(os.path.join(d, "f_*.exr"))):
         png = ex[:-4] + ".png"
-        if os.path.exists(png): continue
+        if os.path.exists(png) or os.path.getsize(ex) == 0: continue
         try: c = chans(ex)
         except Exception as e: print("skip", ex, e); continue  # frame still being written
         col = pick(c, "Combined"); alb = pick(c, "Denoising Albedo"); nrm = pick(c, "Denoising Normal")
         out = pyoidn.denoise(np.ascontiguousarray(col), np.ascontiguousarray(np.clip(alb, 0, 1)),
                              np.ascontiguousarray(np.clip(nrm, -1, 1)), hdr=True)
         Image.fromarray((srgb(out) * 255 + .5).astype(np.uint8)).save(png + ".tmp.png"); os.replace(png + ".tmp.png", png)
-        if not keep: os.remove(ex)
+        if not keep: open(ex, "w").close()  # keep an empty placeholder so a resumed Blender render skips this frame
 
 if __name__ == "__main__":
     run(sys.argv[1], "--keep" in sys.argv)
