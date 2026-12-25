@@ -240,7 +240,7 @@ class Bo(Toon):
             sphere((0, -.35, -.15), (.18, .05, .14), self.TAN, L, seg=10)
 
 class Grumble(Bo):
-    FUR = (.2, .12, .07); TAN = (.5, .38, .26); HAS_CAP = False; ANGRY = True
+    FUR = (.2, .12, .07); TAN = (.5, .38, .26); HAS_CAP = False; ANGRY = False
 
 class Snap(Toon):
     ORA = (.95, .42, .06); CRM = (1, .95, .88); DARK = (.15, .08, .05); EYE = (.15, .7, .2)
@@ -272,6 +272,8 @@ class Snap(Toon):
     def swish(self, t0, t1, amp=20):
         k = t0; i = 0
         while k < t1: kr(self.tail, k, (0, 0, amp if i % 2 else -amp)); k += .5; i += 1
+
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "cast_v2.py")).read())
 
 # ------------------------------------------------------------------ sets
 def world(col, strength=1.0):
@@ -337,6 +339,7 @@ def move(t, loc, tgt, lens=None):
     if lens: CAM.data.lens = lens; CAM.data.keyframe_insert("lens", frame=F(t))
 
 def finish(end_s, title):
+    _finish_blinks()
     sc.frame_start, sc.frame_end = 1, F(end_s)
     for a in bpy.data.actions:
         for fc in a.fcurves:
@@ -356,9 +359,12 @@ def finish(end_s, title):
 def ep_cast():
     """Character line-up still (design sheet)."""
     world((.35, .65, 1), .9); lights(); forest(); tiko_house(-4.5, 5)
-    t = Tiko((0, 0, 0), 1.0); b = Bo((2.6, .6, 0), 1.0); f = Snap((-2.2, .4, 0), 1.0)
-    kr(b.root, 0, (0, 0, -15)); kr(f.root, 0, (0, 0, 20)); f.look(0, 0, 0, -8)
-    camera((0, -7.5, 1.6), (0, 0, 1.2), lens=32)
+    t = Tiko((0, 0, 0), 1.0); b = Bo((2.6, .6, 0), 1.0); f = Snap((-2.2, .4, 0), 1.0); g = Grumble((6.8, 5, 0), 1.6)
+    kr(b.root, 0, (0, 0, -15)); kr(f.root, 0, (0, 0, 20)); f.look(0, 0, 0, -8); kr(g.root, 0, (0, 0, -30))
+    FACE = os.environ.get("FACE", "happy")
+    for ch in (t, b, f, g): ch.face(0, FACE)
+    f.face(0, "smirk" if FACE == "happy" else FACE); g.face(0, "angry" if FACE == "happy" else FACE)
+    camera((1.2, -9.5, 2.0), (1.6, 1.5, 1.6), lens=30)
     finish(2, "cast")
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep01.py")).read())
