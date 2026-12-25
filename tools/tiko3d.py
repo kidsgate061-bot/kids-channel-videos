@@ -31,7 +31,7 @@ sc.render.fps = FPS
 sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
 sc.render.resolution_percentage = RES
 sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"
-sc.cycles.samples = 12; sc.cycles.adaptive_threshold = .08; sc.cycles.use_denoising = False
+sc.cycles.samples = int(os.environ.get("SAMPLES", 12)); sc.cycles.adaptive_threshold = .08; sc.cycles.use_denoising = False
 sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1
 sc.render.use_persistent_data = True
 sc.view_settings.view_transform = "Standard"
@@ -349,6 +349,10 @@ def finish(end_s, title):
     CUES["duration"] = end_s; CUES["title"] = title
     json.dump(CUES, open(os.path.join(OUT, "cues.json"), "w"), indent=1)
     sc.render.image_settings.file_format = "PNG"
+    if os.environ.get("DN"):  # low samples + albedo/normal passes, denoised later by tools/oidn_frames.py
+        sc.view_layers[0].cycles.denoising_store_passes = True
+        sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"
+        sc.render.image_settings.color_depth = "16"; sc.render.image_settings.exr_codec = "DWAA"
     if STILL:
         sc.frame_set(STILL); sc.render.filepath = os.path.join(OUT, f"still_{EP}_{STILL:05d}.png")
         bpy.ops.render.render(write_still=True)

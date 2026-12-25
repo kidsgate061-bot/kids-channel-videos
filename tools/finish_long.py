@@ -137,6 +137,9 @@ def fx(kind):
         ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
         g = saw * (.6 + .4 * np.sin(2 * np.pi * 23 * x)) + lp_fast(rng.randn(k), 10) * 1.5
         return g * np.minimum(1, x / .15) * np.minimum(1, (2.2 - x) / .6) * .6
+    if kind == "gulp":
+        k = int(.35 * SR); x = np.arange(k) / SR; f = 420 * np.exp(-x * 7) + 90
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * x / .35) * .8
     return np.zeros(10)
 sfxb = np.zeros(n)
 for t, kind in cues["sfx"]:

@@ -1,46 +1,309 @@
 {
- "title": "Tiko vs the Hungry Giant Bear! 🐻🦔 He Tricked Him! | Small But Brave Ep 2 | 3D Animation",
- "voice": "bm_fable", "speed": 0.95, "lead": 0.8, "gap": 0.7,
+ "title": "The Hungry Giant Bear! 🐻 Tiko Tricks Grumble | Funny 3D Cartoon for Kids",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
  "lines": [
-  {"id": "hook", "text": "A giant, grumpy bear was coming to Whisper Forest. And he was hungry. Very, very hungry."},
-  {"id": "title", "pause": 3.5},
-  {"id": "morning", "text": "It was honey festival day in Whisper Forest. Everyone was busy, and everyone was happy."},
-  {"id": "bo_jars", "who": "bo", "voice": "am_onyx", "text": "Fifty jars of honey! The biggest honey party ever! I only ate three. Okay, five."},
-  {"id": "tiko_laugh", "who": "tiko", "voice": "af_sky", "text": "Bo! Save some for the party!"},
-  {"id": "snap_plan", "text": "But Snap the fox had a plan. A very sneaky plan."},
-  {"id": "snap_sneak", "who": "snap", "voice": "am_puck", "text": "Why share fifty jars, when I can have fifty jars all to myself? Snap-tastic!"},
-  {"id": "snap_steal", "pause": 3.0},
-  {"id": "snap_run", "text": "Snap grabbed the biggest jar and ran deep into the dark side of the forest. Where nobody ever goes."},
-  {"id": "roar", "pause": 2.5},
-  {"id": "grumble_in", "text": "Because that is where Grumble lives. The biggest, grumpiest bear of all. Three times bigger than Bo."},
-  {"id": "grumble_talk", "who": "grumble", "voice": "am_fenrir", "text": "Who smells like honey? Grumble is hungry!"},
-  {"id": "snap_scared", "who": "snap", "voice": "am_puck", "text": "Uh oh. Nice bear. Good bear. Bye bear!"},
-  {"id": "chase", "pause": 3.0},
-  {"id": "chase_line", "text": "Snap ran. And Grumble followed the sweet smell, all the way back to the honey festival."},
-  {"id": "grumble_arrive", "who": "grumble", "voice": "am_fenrir", "text": "More honey! All the honey is mine now!"},
-  {"id": "bo_hide", "who": "bo", "voice": "am_onyx", "text": "He's so big! Even bigger than me! I'm hiding in this bush. It's a very good bush."},
-  {"id": "snap_hide", "who": "snap", "voice": "am_puck", "text": "This is all my fault. He'll eat everything!"},
-  {"id": "tiko_step", "text": "Everyone hid. Everyone except one tiny hedgehog."},
-  {"id": "tiko_brave", "who": "tiko", "voice": "af_sky", "text": "Excuse me, Mister Grumble! You can't take everything. This honey is for everybody!"},
-  {"id": "grumble_laugh", "who": "grumble", "voice": "am_fenrir", "text": "Ha! A tiny prickle ball telling Grumble what to do? Go away, little one."},
-  {"id": "tiko_think", "text": "Tiko was small. Too small to fight. But Tiko was clever. And he had an idea."},
-  {"id": "tiko_idea", "who": "tiko", "voice": "af_sky", "text": "Mister Grumble, I bet I can find the sweetest honey in the whole forest, before you can!"},
-  {"id": "grumble_bet", "who": "grumble", "voice": "am_fenrir", "text": "Sweeter than this? Show me, prickle ball!"},
-  {"id": "trick_plan", "text": "Tiko whispered his plan to Bo and Snap. Bo would hide the honey jars. And Snap, for once, would use his tricks to help."},
-  {"id": "snap_help", "who": "snap", "voice": "am_puck", "text": "A good trick? I've never done a good trick before. Okay. Let's do it!"},
-  {"id": "race", "pause": 3.0},
-  {"id": "race_line", "text": "Tiko led Grumble up the hill, over the rocks, and across the stream, all the way to the old hollow tree."},
-  {"id": "tree", "who": "tiko", "voice": "af_sky", "text": "The sweetest honey is right in here. Take a big sniff!"},
-  {"id": "bees", "pause": 2.5},
-  {"id": "bees_line", "text": "But inside the hollow tree was not honey. It was the busiest bee hive in the whole forest. Bzzzzz!"},
-  {"id": "grumble_run", "who": "grumble", "voice": "am_fenrir", "text": "Bees! So many bees! Grumble does not like bees!"},
-  {"id": "run_away", "pause": 3.0},
-  {"id": "home", "text": "Grumble ran all the way home, and he never bothered Whisper Forest again. Well, not for a while."},
-  {"id": "party", "text": "And the honey festival? It was the best one ever. Snap even gave back the biggest jar."},
-  {"id": "snap_sorry", "who": "snap", "voice": "am_puck", "text": "Here. Sharing is actually... kind of nice."},
-  {"id": "bo_cheer", "who": "bo", "voice": "am_onyx", "text": "Three cheers for Tiko! The smartest hedgehog ever!"},
-  {"id": "moral", "text": "Because when you are small, being clever is your superpower."},
-  {"id": "bee_gag", "who": "bo", "voice": "am_onyx", "text": "Wait. Did one of those bees follow us? Tiko!"},
-  {"id": "tease", "text": "Next time on Small But Brave. Tiko gets lost, in the giant city."}
+  {
+   "id": "hook",
+   "text": "A giant, grumpy bear was coming to Whisper Forest. And he was hungry. Very, very hungry."
+  },
+  {
+   "id": "title",
+   "pause": 3.5
+  },
+  {
+   "id": "morning",
+   "text": "It was honey festival day in Whisper Forest. Everyone was busy, and everyone was happy."
+  },
+  {
+   "id": "bo_jars",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Fifty jars of honey! The biggest honey party ever! I only ate three. Okay, five."
+  },
+  {
+   "id": "tiko_laugh",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Bo! Save some for the party!"
+  },
+  {
+   "id": "games",
+   "pause": 5.5
+  },
+  {
+   "id": "bo_games",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Watch this! The best jar balancer in the whole forest! Whoa. Whoa. Whoaaa!"
+  },
+  {
+   "id": "topple",
+   "pause": 2.5
+  },
+  {
+   "id": "bo_sneak",
+   "pause": 4.5
+  },
+  {
+   "id": "bo_caught",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Honey? What honey? I don't see any honey."
+  },
+  {
+   "id": "bo_stuck",
+   "pause": 4.0
+  },
+  {
+   "id": "snap_plan",
+   "text": "But Snap the fox had a plan. A very sneaky plan."
+  },
+  {
+   "id": "snap_sneak",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Why share fifty jars, when I can have fifty jars all to myself? Snap-tastic!"
+  },
+  {
+   "id": "snap_steal",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_run",
+   "text": "Snap grabbed the biggest jar and ran deep into the dark side of the forest. Where nobody ever goes."
+  },
+  {
+   "id": "snap_mushroom",
+   "pause": 3.5
+  },
+  {
+   "id": "snap_brag",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Ha! Even the bouncy mushrooms can't catch me!"
+  },
+  {
+   "id": "roar",
+   "pause": 2.5
+  },
+  {
+   "id": "grumble_in",
+   "text": "Because that is where Grumble lives. The biggest, grumpiest bear of all. Three times bigger than Bo."
+  },
+  {
+   "id": "grumble_talk",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Who smells like honey? Grumble is hungry!"
+  },
+  {
+   "id": "snap_scared",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Uh oh. Nice bear. Good bear. Bye bear!"
+  },
+  {
+   "id": "chase",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_hide_tree",
+   "pause": 4.5
+  },
+  {
+   "id": "grumble_sniff",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Sniff, sniff. This tree smells like honey. And fox!"
+  },
+  {
+   "id": "snap_flee",
+   "pause": 2.5
+  },
+  {
+   "id": "chase_line",
+   "text": "Snap ran. And Grumble followed the sweet smell, all the way back to the honey festival."
+  },
+  {
+   "id": "grumble_arrive",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "More honey! All the honey is mine now!"
+  },
+  {
+   "id": "grumble_eat",
+   "pause": 5.0
+  },
+  {
+   "id": "bo_hide",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "He's so big! Even bigger than me! I'm hiding in this bush. It's a very good bush."
+  },
+  {
+   "id": "bush_gag",
+   "pause": 3.5
+  },
+  {
+   "id": "snap_hide",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "This is all my fault. He'll eat everything!"
+  },
+  {
+   "id": "tiko_step",
+   "text": "Everyone hid. Everyone except one tiny hedgehog."
+  },
+  {
+   "id": "tiko_brave",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Excuse me, Mister Grumble! You can't take everything. This honey is for everybody!"
+  },
+  {
+   "id": "grumble_laugh",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Ha! A tiny prickle ball telling Grumble what to do? Go away, little one."
+  },
+  {
+   "id": "tiko_roll",
+   "pause": 3.0
+  },
+  {
+   "id": "tiko_think",
+   "text": "Tiko was small. Too small to fight. But Tiko was clever. And he had an idea."
+  },
+  {
+   "id": "tiko_idea",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Mister Grumble, I bet I can find the sweetest honey in the whole forest, before you can!"
+  },
+  {
+   "id": "grumble_bet",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Sweeter than this? Show me, prickle ball!"
+  },
+  {
+   "id": "trick_plan",
+   "text": "Tiko whispered his plan to Bo and Snap. Bo would hide the honey jars. And Snap, for once, would use his tricks to help."
+  },
+  {
+   "id": "snap_help",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "A good trick? I've never done a good trick before. Okay. Let's do it!"
+  },
+  {
+   "id": "bo_hide_jars",
+   "pause": 4.5
+  },
+  {
+   "id": "race",
+   "pause": 3.0
+  },
+  {
+   "id": "race_line",
+   "text": "Tiko led Grumble up the hill, over the rocks, and across the stream, all the way to the old hollow tree."
+  },
+  {
+   "id": "rock_trip",
+   "pause": 4.0
+  },
+  {
+   "id": "grumble_grr",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Grrr! Who put that rock there?"
+  },
+  {
+   "id": "snap_trick",
+   "text": "And Snap used his best trick ever. He waved a honey leaf, so Grumble would keep following the sweet smell."
+  },
+  {
+   "id": "leaf_follow",
+   "pause": 3.0
+  },
+  {
+   "id": "tree",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "The sweetest honey is right in here. Take a big sniff!"
+  },
+  {
+   "id": "bees",
+   "pause": 2.5
+  },
+  {
+   "id": "bees_line",
+   "text": "But inside the hollow tree was not honey. It was the busiest bee hive in the whole forest. Bzzzzz!"
+  },
+  {
+   "id": "grumble_run",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Bees! So many bees! Grumble does not like bees!"
+  },
+  {
+   "id": "run_away",
+   "pause": 3.0
+  },
+  {
+   "id": "pond",
+   "pause": 4.0
+  },
+  {
+   "id": "home",
+   "text": "Grumble ran all the way home, and he never bothered Whisper Forest again. Well, not for a while."
+  },
+  {
+   "id": "party",
+   "text": "And the honey festival? It was the best one ever. Snap even gave back the biggest jar."
+  },
+  {
+   "id": "snap_sorry",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Here. Sharing is actually... kind of nice."
+  },
+  {
+   "id": "bo_jar_gag",
+   "pause": 4.0
+  },
+  {
+   "id": "bo_muffled",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Mmmf! Best. Party. Ever!"
+  },
+  {
+   "id": "bo_cheer",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Three cheers for Tiko! The smartest hedgehog ever!"
+  },
+  {
+   "id": "moral",
+   "text": "Because when you are small, being clever is your superpower."
+  },
+  {
+   "id": "bee_gag",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Wait. Did one of those bees follow us? Tiko!"
+  },
+  {
+   "id": "tease",
+   "text": "Next time on Small But Brave. Tiko gets lost, in the giant city."
+  },
+  {
+   "id": "end",
+   "pause": 5.0
+  }
  ]
 }
