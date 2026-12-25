@@ -209,7 +209,7 @@ class Tiko(Toon):
             sphere((0, -.1, -.1), (.12, .17, .07), self.FACE, L, seg=12)
 
 class Bo(Toon):
-    FUR = (.45, .27, .13); TAN = (.85, .68, .45); CAP = (.12, .35, .85)
+    FUR = (.45, .27, .13); TAN = (.85, .68, .45); CAP = (.12, .35, .85); HAS_CAP = True; ANGRY = False
     def __init__(self, loc=(0, 0, 0), s=1.0):
         super().__init__(loc, s); r = self.rig
         sphere((0, 0, 1.15), (1.0, .85, 1.1), self.FUR, r)
@@ -225,8 +225,12 @@ class Bo(Toon):
         self.eyes(h, .22, -.48, .12, .12)
         self.mouth(h, (0, -.64, -.32), .12)
         self._store_pupils()
-        sphere((0, .05, .42), (.58, .55, .28), self.CAP, h)                         # cap dome
-        cube((0, -.55, .4), (.4, .3, .03), self.CAP, h, rot=(math.radians(-12), 0, 0))  # brim
+        if self.HAS_CAP:
+            sphere((0, .05, .42), (.58, .55, .28), self.CAP, h)                     # cap dome
+            cube((0, -.55, .4), (.4, .3, .03), self.CAP, h, rot=(math.radians(-12), 0, 0))  # brim
+        if self.ANGRY:
+            for sx in (-1, 1):
+                cube((sx * .22, -.58, .3), (.16, .04, .035), (.08, .04, .02), h, bevel=.01, rot=(0, math.radians(sx * 22), 0))
         for sx in (-1, 1):
             a = self.limb(r, (sx * .82, -.15, 1.8), sx)
             sphere((sx * .1, 0, -.42), (.24, .24, .52), self.FUR, a, seg=14)
@@ -234,6 +238,9 @@ class Bo(Toon):
             L = self.limb(r, (sx * .45, -.1, .35), sx, "leg")
             sphere((0, -.1, -.15), (.3, .38, .2), self.FUR, L, seg=14)
             sphere((0, -.35, -.15), (.18, .05, .14), self.TAN, L, seg=10)
+
+class Grumble(Bo):
+    FUR = (.2, .12, .07); TAN = (.5, .38, .26); HAS_CAP = False; ANGRY = True
 
 class Snap(Toon):
     ORA = (.95, .42, .06); CRM = (1, .95, .88); DARK = (.15, .08, .05); EYE = (.15, .7, .2)
@@ -355,7 +362,8 @@ def ep_cast():
     finish(2, "cast")
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep01.py")).read())
-EPISODES = {"cast": ep_cast, "storm": ep_storm}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep02.py")).read())
+EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear}
 if os.environ.get("DBG"):
     _f = finish; finish = lambda *a, **k: None
 EPISODES[EP]()

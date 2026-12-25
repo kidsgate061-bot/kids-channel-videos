@@ -129,6 +129,14 @@ def fx(kind):
     if kind == "buzz":
         k = int(2.5 * SR); x = np.arange(k) / SR; ph = np.cumsum(230 + 20 * np.sin(2 * np.pi * 6 * x)) / SR
         return (2 * (ph % 1) - 1) * .25 * (.6 + .4 * np.sin(2 * np.pi * 30 * x)) * np.minimum(1, (2.5 - x) / .3)
+    if kind == "stomp":
+        k = int(.6 * SR); x = np.arange(k) / SR
+        return (np.sin(2 * np.pi * (45 * x + 40 * (1 - np.exp(-x * 25)) / 25)) * np.exp(-x * 7) + lp_fast(rng.randn(k), 30) * 2 * np.exp(-x * 12)) * .9
+    if kind == "roar":
+        k = int(2.2 * SR); x = np.arange(k) / SR; f = 85 + 25 * np.sin(2 * np.pi * .8 * x) + 8 * rng.randn(k).cumsum() / np.sqrt(k)
+        ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
+        g = saw * (.6 + .4 * np.sin(2 * np.pi * 23 * x)) + lp_fast(rng.randn(k), 10) * 1.5
+        return g * np.minimum(1, x / .15) * np.minimum(1, (2.2 - x) / .6) * .6
     return np.zeros(10)
 sfxb = np.zeros(n)
 for t, kind in cues["sfx"]:
@@ -136,7 +144,10 @@ for t, kind in cues["sfx"]:
 rain = lp_fast(rng.randn(n), 3) * .9 - lp_fast(rng.randn(n), 40) * .3
 rmask = np.zeros(n)
 moodt = dict((m, a) for a, m in cues["moods"])
-for a, b in ((0, moodt["theme"]), (moodt["storm"] if moodt["storm"] > 1 else 56.8, moodt["triumph"] + 2.5)):
+spans = cues.get("rain")
+if spans is None:   # Ep1 (older cues file): storm in the hook and from the storm cue to the triumph
+    spans = [(0, moodt["theme"]), (56.8, moodt["triumph"] + 2.5)]
+for a, b in spans:
     s0, s1 = int(a * SR), int(b * SR); rmask[s0:s1] = 1
 rmask = lp_fast(rmask, int(.5 * SR))
 sfxb += rain * rmask * .05
