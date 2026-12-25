@@ -1,50 +1,291 @@
 {
- "title": "Tiny Hedgehog vs the Giant Storm ⛈️🦔 | Small But Brave Ep 1 | 3D Animation",
- "voice": "bm_fable", "speed": 0.95, "lead": 0.8, "gap": 0.7,
+ "title": "Tiny Hedgehog vs the Giant Storm ⛈️🦔 | Small But Brave Ep 1 | 3D Animation for Kids",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
  "lines": [
-  {"id": "hook", "text": "This is the story of how the smallest hedgehog in Whisper Forest stopped the biggest storm anyone had ever seen."},
-  {"id": "title", "pause": 3.5},
-  {"id": "morning", "text": "It began on a sunny morning. Tiko the hedgehog was small. Very small. But he had a big heart, and a bright red scarf."},
-  {"id": "tiko_hi", "who": "tiko", "voice": "af_sky", "text": "Good morning, Whisper Forest!"},
-  {"id": "bo_in", "text": "His best friend was Bo. Bo was the biggest bear in the forest, and the gentlest."},
-  {"id": "bo_hi", "who": "bo", "voice": "am_onyx", "text": "Morning, little buddy! Want some honey? It's only a little bit sticky."},
-  {"id": "snap_in", "text": "And then there was Snap. Snap the fox thought he was the smartest animal in the whole world."},
-  {"id": "snap_hi", "who": "snap", "voice": "am_puck", "text": "Well, well. If it isn't the tiny pincushion. Out of my way, shorty."},
-  {"id": "tiko_look", "text": "But Tiko wasn't listening. He was looking at the sky."},
-  {"id": "clouds", "pause": 2.5},
-  {"id": "tiko_warn", "who": "tiko", "voice": "af_sky", "text": "Bo, look! Those clouds are huge. A storm is coming!"},
-  {"id": "snap_laugh", "who": "snap", "voice": "am_puck", "text": "A storm? Ha! What's a little hedgehog going to do about a storm? Snap-tastic joke!"},
-  {"id": "storm_hits", "text": "Then the wind roared. The sky went dark. And the rain came down. Hard."},
-  {"id": "thunder", "pause": 2.5},
-  {"id": "bo_scared", "who": "bo", "voice": "am_onyx", "text": "Thunder! I don't like thunder! Not one bit!"},
-  {"id": "stream", "text": "The little stream began to grow. Bigger. And bigger. Until it was rushing straight toward their homes."},
-  {"id": "tiko_house", "who": "tiko", "voice": "af_sky", "text": "The water is coming for the houses! We have to stop it!"},
-  {"id": "bo_try", "who": "bo", "voice": "am_onyx", "text": "Leave it to me! I'm big! I'll just sit right here and block it!"},
-  {"id": "bo_fail", "pause": 3.0},
-  {"id": "bo_fail2", "text": "Bo was big. But the water was bigger. Splash!"},
-  {"id": "snap_try", "who": "snap", "voice": "am_puck", "text": "Amateurs. Watch a genius work. One wall of leaves, coming up!"},
-  {"id": "snap_fail", "pause": 2.5},
-  {"id": "snap_fail2", "text": "The leaf wall lasted exactly two seconds. And Snap's den was the first to flood."},
-  {"id": "snap_stuck", "who": "snap", "voice": "am_puck", "text": "Help! Somebody help! I can't swim very well! I can't swim at all!"},
-  {"id": "dark", "text": "Snap was stuck on a floating log. The water kept rising. And everyone thought there was nothing they could do."},
-  {"id": "tiko_think", "text": "Everyone except Tiko. He looked up the hill, at the old dry river, and at one big round rock sitting in the way."},
-  {"id": "tiko_idea", "who": "tiko", "voice": "af_sky", "text": "That rock is blocking the old river! If we move it, the water will go away from our homes!"},
-  {"id": "bo_doubt", "who": "bo", "voice": "am_onyx", "text": "But Tiko, that rock is huge. And you're so small."},
-  {"id": "tiko_brave", "who": "tiko", "voice": "af_sky", "text": "Small doesn't mean weak, Bo. First, Snap. Hold my scarf!"},
-  {"id": "rescue", "text": "Tiko tied his scarf to Bo's paw, and threw the other end across the water. Snap grabbed it. And Bo pulled with all his might!"},
-  {"id": "rescue_act", "pause": 3.0},
-  {"id": "snap_safe", "who": "snap", "voice": "am_puck", "text": "You saved me. The tiny pincushion saved me."},
-  {"id": "climb", "text": "Then Tiko raced up the hill, all the way to the very top, above the big round rock."},
-  {"id": "roll_line", "who": "tiko", "voice": "af_sky", "text": "Hedgehog power. Roll!"},
-  {"id": "roll", "pause": 3.5},
-  {"id": "rock_moves", "text": "He curled into a spiky ball and rolled down, faster and faster, and hit the rock with a mighty bonk! The rock wobbled. And wobbled. And rolled away!"},
-  {"id": "river", "pause": 3.0},
-  {"id": "saved", "text": "The water rushed into the old river, far away from the houses. Whisper Forest was saved."},
-  {"id": "sun", "pause": 2.5},
-  {"id": "bo_hug", "who": "bo", "voice": "am_onyx", "text": "Tiko, you did it! You're the bravest hedgehog ever!"},
-  {"id": "snap_sorry", "who": "snap", "voice": "am_puck", "text": "Okay, okay. Maybe small is not so bad. Thanks, Tiko."},
-  {"id": "moral", "text": "And that day, everyone learned something. You don't have to be big to be brave."},
-  {"id": "bee", "who": "bo", "voice": "am_onyx", "text": "Ahh! A bee! Tiko, save me!"},
-  {"id": "tease", "text": "Next time on Small But Brave. Snap has a plan. A very sneaky plan."}
+  {
+   "id": "hook",
+   "text": "This is the story of how the smallest hedgehog in Whisper Forest stopped the biggest storm anyone had ever seen."
+  },
+  {
+   "id": "title",
+   "pause": 4.0
+  },
+  {
+   "id": "morning",
+   "text": "It was a sunny morning in Whisper Forest. And Tiko the hedgehog was hungry."
+  },
+  {
+   "id": "wake",
+   "pause": 5.0
+  },
+  {
+   "id": "apple_look",
+   "pause": 3.0
+  },
+  {
+   "id": "apple_jump",
+   "pause": 7.0
+  },
+  {
+   "id": "tiko_try",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Almost... got it... nope!"
+  },
+  {
+   "id": "bo_in",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Need a hand, little buddy? Stand back!"
+  },
+  {
+   "id": "bo_shake",
+   "pause": 6.5
+  },
+  {
+   "id": "bo_ouch",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Ow. Ow. Ow. Worth it!"
+  },
+  {
+   "id": "tiko_spike",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Hey, look! I caught one!"
+  },
+  {
+   "id": "snap_in",
+   "text": "And then there was Snap. Snap the fox wanted everything for himself."
+  },
+  {
+   "id": "snap_grab",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "I'll take that, thank you very much!"
+  },
+  {
+   "id": "snap_poke",
+   "pause": 4.5
+  },
+  {
+   "id": "snap_ouch",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Ouch! Ouch! Why are you so pointy?"
+  },
+  {
+   "id": "tiko_giggle",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "That's what spikes are for!"
+  },
+  {
+   "id": "tiko_look",
+   "text": "But then Tiko noticed something. The sky was getting darker."
+  },
+  {
+   "id": "clouds",
+   "pause": 3.0
+  },
+  {
+   "id": "tiko_warn",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Look at those clouds! A big storm is coming!"
+  },
+  {
+   "id": "snap_laugh",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "A storm? Ha! What's a tiny hedgehog going to do about a storm? Snap-tastic joke!"
+  },
+  {
+   "id": "storm_hits",
+   "text": "Then the wind roared. And the rain came pouring down."
+  },
+  {
+   "id": "wind_cap",
+   "pause": 5.5
+  },
+  {
+   "id": "bo_cap",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "My cap! Come back, cap!"
+  },
+  {
+   "id": "snap_leaf",
+   "pause": 6.0
+  },
+  {
+   "id": "thunder",
+   "pause": 2.0
+  },
+  {
+   "id": "bo_scared",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Thunder! I don't like thunder! Not one bit!"
+  },
+  {
+   "id": "stream",
+   "text": "The little stream grew bigger, and bigger, rushing straight toward their homes."
+  },
+  {
+   "id": "tiko_house",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "The water is coming for our houses! We have to stop it!"
+  },
+  {
+   "id": "bo_try",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Leave it to me! I'm big! I'll just sit right here!"
+  },
+  {
+   "id": "bo_fail",
+   "pause": 3.5
+  },
+  {
+   "id": "bo_fail2",
+   "text": "Bo was big. But the water was bigger."
+  },
+  {
+   "id": "snap_try",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Amateurs. Watch a genius work. One leaf wall, coming up!"
+  },
+  {
+   "id": "snap_fail",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_fail2",
+   "text": "The leaf wall lasted two seconds. And Snap's den was the first to flood."
+  },
+  {
+   "id": "snap_stuck",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Help! I can't swim very well! I can't swim at all!"
+  },
+  {
+   "id": "dark",
+   "text": "Snap was stuck on a floating log. And the water kept rising."
+  },
+  {
+   "id": "tiko_think",
+   "text": "Tiko looked up the hill, at the old dry river, and at one big round rock sitting in the way."
+  },
+  {
+   "id": "tiko_idea",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "That rock is blocking the old river! If we move it, the water will go away!"
+  },
+  {
+   "id": "bo_doubt",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "But Tiko, that rock is huge. And you're so small."
+  },
+  {
+   "id": "tiko_brave",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Small doesn't mean weak, Bo. First, Snap. Hold my scarf!"
+  },
+  {
+   "id": "rescue",
+   "text": "Tiko tied his scarf to Bo's paw, and threw it across the water. Snap grabbed it. And Bo pulled!"
+  },
+  {
+   "id": "rescue_act",
+   "pause": 4.5
+  },
+  {
+   "id": "snap_safe",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "You saved me. The tiny pincushion saved me."
+  },
+  {
+   "id": "climb",
+   "text": "Then Tiko raced up the hill, all the way to the top."
+  },
+  {
+   "id": "roll_line",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Hedgehog power. Roll!"
+  },
+  {
+   "id": "roll",
+   "pause": 5.0
+  },
+  {
+   "id": "rock_moves",
+   "text": "He rolled down, faster and faster, and hit the rock with a mighty bonk! The rock wobbled. And rolled away!"
+  },
+  {
+   "id": "river",
+   "pause": 3.5
+  },
+  {
+   "id": "saved",
+   "text": "The water rushed into the old river, far away from the houses. Whisper Forest was saved!"
+  },
+  {
+   "id": "sun",
+   "pause": 3.0
+  },
+  {
+   "id": "puddles",
+   "pause": 6.0
+  },
+  {
+   "id": "cap_back",
+   "pause": 3.5
+  },
+  {
+   "id": "bo_hug",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "You did it! You're the bravest hedgehog ever!"
+  },
+  {
+   "id": "snap_sorry",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Okay. Maybe small is not so bad. Here, Tiko. Your apple."
+  },
+  {
+   "id": "apple_share",
+   "pause": 3.5
+  },
+  {
+   "id": "moral",
+   "text": "Because you don't have to be big, to be brave."
+  },
+  {
+   "id": "bee",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Ahh! A bee! Tiko, save me!"
+  },
+  {
+   "id": "tease",
+   "text": "Next time on Small But Brave. A giant, hungry bear comes to Whisper Forest."
+  },
+  {
+   "id": "end",
+   "pause": 3.0
+  }
  ]
 }

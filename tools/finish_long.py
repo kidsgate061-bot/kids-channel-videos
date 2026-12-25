@@ -156,7 +156,7 @@ with wave.open(os.path.join(W, "bed.wav"), "w") as f:
     bed = np.clip(mus + sfxb, -1, 1)
     f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((bed * 32767).astype(np.int16).tobytes())
 
-flt = "hqdn3d=6:5:8:7,scale=1920:1080:flags=lanczos,unsharp=5:5:.5,minterpolate=fps=24:mi_mode=blend,format=yuv420p"
+flt = "hqdn3d=6:5:8:7,scale=1920:1080:flags=lanczos,unsharp=5:5:.5," + ("" if SRC_FPS == "24" else "minterpolate=fps=24:mi_mode=blend,") + "format=yuv420p"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", SRC_FPS, "-pattern_type", "glob", "-i", os.path.join(W, "f_*.png"),
                 "-i", os.path.join(W, "narration.wav"), "-i", os.path.join(W, "bed.wav"),
                 "-filter_complex", f"[0:v]{flt}[v];[1:a]aresample=44100,volume=1.7,asplit=2[n][nk];[2:a]volume=1.0[m];"

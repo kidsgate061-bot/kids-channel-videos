@@ -45,7 +45,7 @@ def ep_storm():
         sun.energy = 6; sun.keyframe_insert("energy", frame=F(t)); weather(t + .2, base); sfx(t, "thunder")
     weather(0, STORM); weather(st["title"] - .05, STORM); weather(st["title"], SUNNY)
     weather(st["clouds"] - .5, SUNNY); weather(st["storm_hits"] + .5, STORM)
-    weather(st["saved"] + 1.5, STORM); weather(st["sun"], SUNNY)
+    weather(st["saved"] + 1.5, STORM); weather(st["sun"], SUNNY); weather(st["end"] - .05, SUNNY)
     for t in (1.6, 4.6, st["storm_hits"] + 1.2, st["storm_hits"] + 3.6, st["thunder"] + .3, st["thunder"] + 1.4,
               st["tiko_house"] + .5, st["snap_fail2"] + 2.5, st["dark"] + 3.0, st["climb"] + 2.0, st["roll_line"] + .4):
         flash(t)
@@ -116,7 +116,7 @@ def ep_storm():
         p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
         kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
     # hook: Tiko on the hilltop in the storm
-    tele(T, 0, -1, 15.5, 0); tele(B, 0, 12, 40, 0, z=0); S.at(0, -9, .3, 0, 0)
+    tele(T, 0, -1, 15.5, 0); tele(B, 0, 12, 40, 0, z=0); S.at(0, -30, -10, 0, 0)
     cam(0, (-1, 9.5, 2.2), (-1, 15.5, 4.6), 40, loc2=(-1, 11.5, 3.0), t2=nx["hook"])
     T.look(0, -8); T.look(3, -8, 0, 6); T.arms_up(3.5); T.arms_up(5.5, False)
     kr(T.scarf_tail, 0, (0, 0, 0))
@@ -127,21 +127,96 @@ def ep_storm():
     show(t1, st["title"] + .2, pop=.4); show(t2, st["title"] + .9, pop=.4); sfx(st["title"] + .2, "boing")
     cam(st["title"], (100, -12, 2.8), (100, 0, 2.7), 35, loc2=(100, -10.5, 2.8), t2=nx["title"])
     mood(0, "storm"); mood(st["title"], "theme"); mood(st["morning"], "happy")
-    # morning
-    a = st["morning"]; tele(T, a, -4.5, 5.2, 0, z=0); tele(B, a, 9, 1.2, -90, z=0)
-    cam(a, (0, -10, 2.6), (-1, 2, 1.2), 32, loc2=(-.5, -7.5, 1.9), tgt2=(-1, 1.5, .9), t2=nx["morning"])
-    T.walk(a + .8, -1, .5, 4.0); T.at(a + 5.2, rz=0); T.hop(a + 5.4)
-    a = st["tiko_hi"]; cam(a, (-1, -2.2, .85), None, 40, follow=T, fz=.85); T.wave(a + .2); T.hop(a + .3, .35)
-    a = st["bo_in"]; cam(a, (1.5, -8, 2.0), (2.5, 1, 1.6), 32); B.walk(a + .3, 1.6, 1.0, 4.2); B.at(a + 4.7, rz=0)
-    T.look(a + 1, 0, -40); T.look(nx["bo_in"], 0, 0)
-    a = st["bo_hi"]; cam(a, (-2.4, -2.8, 1.3), (1.4, 1, 2.3), 32); B.wave(a + .2, 1); kr(B.head, a + .1, (0, 8, 0)); kr(B.head, a + 2, (0, -6, 0))
-    pot = empty((0, -.2, -.95), B.arms[0]); cyl((0, 0, 0), .2, .32, (1, .7, .05), parent=pot); cyl((0, 0, .18), .22, .05, (.9, .9, .9), parent=pot)
-    show(pot, a + .3, nx["bo_hi"] - .1); kr(B.arms[0], a + .3, (-55, 0, 0)); kr(B.arms[0], nx["bo_hi"], (0, 0, -10))
-    a = st["snap_in"]; cam(a, (-3, -6.5, 1.5), (-3.2, .2, 1.1), 32, loc2=(-2.8, -5.5, 1.5), t2=nx["snap_in"])
-    S.walk(a + .4, -2.8, .3, 4.2, steps_per_s=3); S.at(a + 4.8, rz=15); S.swish(a, nx["snap_in"])
-    a = st["snap_hi"]; cam(a, (-2.2, -2.7, 1.55), None, 40, follow=S, fz=1.35)
-    S.lean(a, -8, 0); kr(S.head, a + .3, (8, -10, 0)); S.swish(a, nx["snap_hi"]); S.lean(nx["snap_hi"], 0, 0)
-    for A in S.arms: kr(A, a + .2, (-40, 0, A["side"] * 30))
+    # ---------------- props for the gags
+    def apple(loc, parent=None):
+        e = empty(loc, parent); sphere((0, 0, 0), (.16, .16, .15), (.85, .08, .06), e, seg=18, rough=.25)
+        cyl((0, 0, .16), .014, .08, (.35, .2, .08), parent=e, verts=6); sphere((.05, 0, .18), (.06, .02, .03), (.2, .6, .15), e, seg=8)
+        return e
+    def splash_fx(t, x, y, n=10, big=1.0, z=.05):
+        for i in range(n):
+            ang = i / n * 6.283 + random.uniform(-.3, .3); r = random.uniform(.5, 1.0) * big
+            d = sphere((x, y, z), (.07 * big, .07 * big, .09 * big), (.55, .75, .95), seg=8, rough=.05)
+            S0 = tuple(d.scale); ks(d, 0, 0); ks(d, t - .05, 0); ks(d, t, S0)
+            kl(d, t, (x, y, z)); kl(d, t + .25, (x + math.cos(ang) * r * .6, y + math.sin(ang) * r * .6, z + .9 * big * random.uniform(.6, 1.2)))
+            kl(d, t + .55, (x + math.cos(ang) * r, y + math.sin(ang) * r, z)); ks(d, t + .5, tuple(v * .8 for v in S0)); ks(d, t + .6, 0)
+        sfx(t, "splash")
+    AT = (-2.2, 2.4)
+    atree = tree(*AT, 1.25, leaf=(.2, .55, .14))
+    apples = [apple((AT[0] + dx, AT[1] + dy, dz)) for dx, dy, dz in [(-.6, -1.0, 3.3), (.7, -.9, 3.5), (.1, -1.15, 4.2), (-.9, -.6, 2.9), (.9, -.5, 2.95)]]
+    back_apple = apple((0, .42, .78), T.rig); ks(back_apple, 0, 0)
+    # morning: Tiko's house, sun up
+    a = st["morning"]; tele(T, a, -4.5, 4.5, 0, z=0); tele(B, a, 12, 1.2, -90, z=0); T.vis(a, False)
+    cam(a, (-7.5, -2.0, 2.2), (-4.5, 5.6, 1.2), 30, loc2=(-7.0, -.8, 1.9), t2=nx["morning"])
+    T.vis(a + 2.6, True); T.hop(a + 2.6, .35); T.face(a + 2.6, "neutral")
+    # wake: big stretch and yawn, tummy rumbles
+    a = st["wake"]; cam(a, (-4.0, 2.0, .9), (-4.5, 4.5, .75), 36)
+    T.face(a + .3, "laugh"); T.arms_up(a + .4); ks(T.rig, a + .4, (.92, .92, 1.15)); ks(T.rig, a + 1.6, 1)
+    T.arms_up(a + 1.7, False); T.face(a + 1.8, "neutral"); sfx(a + 2.3, "rumble")
+    T.squash(a + 2.3, .9); T.squash(a + 2.5, 1); T.face(a + 2.4, "shock"); T.look(a + 2.5, 25, 0); T.look(a + 3.2, -18, 0)
+    T.face(a + 3.4, "happy"); T.eyes_to(a + 3.4, 0, .02)
+    T.walk(a + 3.8, -2.1, 3.9, 1.6, steps_per_s=6)
+    # apple_look: the apples are SO high
+    a = st["apple_look"]; T.at(a, -2.1, 3.9, 0, 180); cam(a, (-1.9, 5.4, .45), (-2.2, 2.4, 3.3), 26)
+    T.look(a, 30, 0); T.face(a + .3, "happy"); T.eyes_to(a + .3, 0, .03)
+    # apple_jump: three hops, never close; flat on his face
+    a = st["apple_jump"]; cam(a, (2.2, 5.6, 1.6), (-2.2, 2.9, 1.9), 30); T.at(a, rz=112)
+    T.face(a, "determined"); T.hop(a + .4, .5, .45); T.hop(a + 1.6, .7, .5); T.face(a + 2.8, "determined"); T.hop(a + 3.0, 1.0, .6)
+    T.face(a + 3.5, "shock"); T.arms_up(a + 3.5); kr(T.root, a + 4.0, (0, 0, 112)); kr(T.root, a + 4.3, (-80, 0, 112)); sfx(a + 4.3, "bonk")
+    T.arms_up(a + 4.3, False); T.face(a + 4.6, "sad"); kr(T.root, a + 5.7, (-80, 0, 112)); kr(T.root, a + 6.2, (0, 0, 150))
+    # tiko_try: one last stretch on tip-toes
+    a = st["tiko_try"]; cam(a, (-1.2, 5.3, .8), None, 34, follow=T, fz=.9); T.face(a, "determined"); T.arms_up(a + .2)
+    ks(T.rig, a + .2, (.9, .9, 1.25)); ks(T.rig, nx["tiko_try"] - .9, (.9, .9, 1.25)); T.face(nx["tiko_try"] - .9, "shock")
+    ks(T.rig, nx["tiko_try"] - .6, 1); T.arms_up(nx["tiko_try"] - .6, False); T.face(nx["tiko_try"] - .4, "sad")
+    # bo_in: the big friend strolls up
+    a = st["bo_in"]; cam(a, (3.5, 7.5, 2.6), (.2, 2.8, 1.8), 28)
+    B.at(a, 6.5, 4.0, 0, 90); B.face(a, "happy"); B.walk(a + .2, -.6, 3.6, 2.6); B.at(a + 3.0, rz=150); B.arms_up(a + 3.1); B.arms_up(nx["bo_in"] - .2, False)
+    T.look(a + .8, 0, 0, 0); T.face(a + 1.0, "happy"); T.at(a + .9, rz=230)
+    # bo_shake: Bo hugs the tree and shakes; every apple lands on HIS head, one bounces onto Tiko's spikes
+    a = st["bo_shake"]; cam(a, (2.6, 8.2, 2.4), (-1.6, 2.6, 2.4), 24); B.at(a, -.9, 3.3, 0, -55)
+    for A in B.arms: kr(A, a + .3, (-75, 0, A["side"] * 25))
+    B.face(a + .3, "determined")
+    for i in range(14):
+        kr(atree, a + .5 + i * .14, (0, 6 if i % 2 else -6, 0)); B.lean(a + .5 + i * .14, 0, 8 if i % 2 else -8)
+    kr(atree, a + 2.6, (0, 0, 0)); B.lean(a + 2.6, 0, 0)
+    for A in B.arms: kr(A, a + 2.6, (0, 0, A["side"] * 10))
+    headp = (-.9, 3.3, 2.95)
+    for i, ap in enumerate(apples[:3]):
+        tdrop = a + 2.4 + i * .7; p0 = tuple(ap.location); kl(ap, tdrop, p0)
+        kl(ap, tdrop + .35, headp); sfx(tdrop + .35, "bonk"); B.squash(tdrop + .35, .88); B.squash(tdrop + .5, 1); B.face(tdrop + .37, "shock")
+        kl(ap, tdrop + .8, (headp[0] + 1.4 - i * .9, headp[1] - .6 - i * .3, .15)); kr(ap, tdrop + .8, (0, 300, 0))
+    ap = apples[3]; tdrop = a + 4.6; kl(ap, tdrop, tuple(ap.location)); kl(ap, tdrop + .35, headp); sfx(tdrop + .35, "boing")
+    kl(ap, tdrop + .75, (-1.6, 3.9, 1.6)); kl(ap, tdrop + 1.05, (-2.1, 3.9, .75)); ks(ap, tdrop + 1.02, 1); ks(ap, tdrop + 1.07, 0)
+    ks(back_apple, tdrop + 1.02, 0); ks(back_apple, tdrop + 1.07, 1); T.squash(tdrop + 1.05, .85); T.squash(tdrop + 1.2, 1); T.face(tdrop + 1.06, "shock")
+    for A in B.arms: kr(A, a + 4.9, (0, 0, A["side"] * 150))
+    # bo_ouch
+    a = st["bo_ouch"]; cam(a, (-.1, 5.6, 2.6), None, 34, follow=B, fz=2.4); B.at(a, rz=170); B.face(a, "sad")
+    kr(B.arms[1], a + .1, (0, 0, 165)); kr(B.arms[0], a + .1, (0, 0, -10)); B.shake(a + .2, 1.2, 4); B.face(nx["bo_ouch"] - 1.0, "laugh")
+    kr(B.arms[1], nx["bo_ouch"] - .2, (0, 0, 10))
+    # tiko_spike: proud close-up with the apple stuck on his back
+    a = st["tiko_spike"]; T.at(a, rz=150); cam(a, (-1.3, 6.4, 1.2), None, 32, follow=T, fz=.85); T.face(a, "laugh"); T.hop(a + .3, .3, .35)
+    T.look(a + .9, 0, 0, 25)
+    # snap_in: the sly fox sneaks in
+    S.at(st["snap_in"], -9, 3.5, 0, -90)
+    a = st["snap_in"]; cam(a, (-5.5, 8.0, 1.3), (-4.5, 3.6, .9), 30, loc2=(-4.6, 7.6, 1.3), tgt2=(-3.4, 3.8, .9), t2=nx["snap_in"])
+    S.face(a, "smirk"); S.walk(a + .3, -3.0, 3.9, 3.0, steps_per_s=3, bounce=.03); S.swish(a, nx["snap_in"]); S.at(a + 3.5, rz=-100)
+    # snap_grab
+    a = st["snap_grab"]; cam(a, (-2.6, 6.6, 1.5), (-2.4, 3.9, .9), 32); S.lean(a, -10, 0); S.face(a, "smirk")
+    kr(S.arms[1], a + .4, (-70, 0, 20)); S.walk(a + .5, -2.5, 3.95, .6, steps_per_s=3, bounce=.02)
+    # snap_poke: grabs the apple, gets pricked, rockets upward
+    a = st["snap_poke"]; cam(a, (-1.0, 7.2, 1.7), (-2.6, 3.9, 1.2), 30)
+    T.face(a + .2, "neutral"); S.face(a + .5, "shock"); sfx(a + .55, "boing"); S.hop(a + .6, 1.4, .7); S.arms_up(a + .65)
+    S.shake(a + 1.7, 1.2, 10); S.arms_up(a + 2.9, False); kr(S.tail, a + .6, (0, 70, 0)); kr(S.tail, a + 2.6, (0, 0, 0))
+    # snap_ouch
+    a = st["snap_ouch"]; cam(a, (-2.0, 6.2, 1.5), None, 36, follow=S, fz=1.3); S.face(a, "angry")
+    for i in range(8): kr(S.arms[1], a + .2 + i * .2, (0, 0, 60 if i % 2 else 120))
+    kr(S.arms[1], nx["snap_ouch"], (0, 0, 10)); S.hop(a + 1.2, .25, .3)
+    # tiko_giggle
+    a = st["tiko_giggle"]; cam(a, (-2.0, 5.5, .85), None, 36, follow=T, fz=.85); T.face(a, "laugh")
+    for i in range(6): T.lean(a + .2 + i * .18, 0, 8 if i % 2 else -8)
+    T.lean(nx["tiko_giggle"], 0, 0); S.face(nx["tiko_giggle"] - .5, "angry")
+    # back to the open meadow for the weather turn
+    for ch, pos in ((T, (-1, .5)), (B, (1.6, 1.0)), (S, (-2.8, .3))): tele(ch, st["tiko_look"], *pos, 0, z=0)
+    ks(back_apple, st["tiko_look"], 0); T.face(st["tiko_look"], "neutral"); B.face(st["tiko_look"], "neutral"); S.face(st["tiko_look"], "smirk")
     a = st["tiko_look"]; cam(a, (-.7, -2.3, .55), (-1, .5, 1.25), 32); T.look(a, 0, 0); T.look(a + 1.2, 28, 0)
     for p_ in T.pupils: kl(p_, a + 1.2, (p_["x0"], p_.location.y, p_["z0"] + .03))
     a = st["clouds"]; cam(a, (0, -14, .6), (0, 25, 12), 20, loc2=(0, -15, .5), t2=nx["clouds"])
@@ -154,6 +229,41 @@ def ep_storm():
     for ch, d in ((T, 1), (B, 1), (S, 1)): ch.lean(a + 1, 0, -12); ch.lean(nx["storm_hits"], 0, 0)
     S.walk(a + 2.5, 2.8, 2.9, 2.4); T.walk(a + 2.8, -1, 2.8, 2.0); B.walk(a + 2.6, 1.2, 3.1, 2.2)
     T.at(nx["storm_hits"] - .1, rz=0); B.at(nx["storm_hits"] - .1, rz=0); S.at(nx["storm_hits"] - .1, rz=0)
+    T.face(st["tiko_warn"], "scared"); B.face(st["tiko_warn"], "shock"); S.face(st["snap_laugh"], "laugh"); S.face(nx["snap_laugh"] - .3, "smirk")
+    for ch in (T, B): ch.face(st["storm_hits"] + 1, "scared")
+    S.face(st["storm_hits"] + 1, "shock")
+    # wind_cap: a gust steals Bo's cap, he chases it and belly-flops in a puddle
+    a = st["wind_cap"]; cam(a, (6.5, -4.5, 2.4), (-1.0, 3.2, 1.6), 26, tgt2=(-5.0, 3.4, 1.2), t2=nx["wind_cap"])
+    fcap = empty((1.2, 3.1, 2.9)); sphere((0, .05, 0), (.58, .55, .28), Bo.CAP, fcap); cube((0, -.55, -.02), (.4, .3, .03), Bo.CAP, fcap, rot=(math.radians(-12), 0, 0))
+    ks(fcap, 0, 0); ks(fcap, a + .58, 0); ks(fcap, a + .63, 1); ks(B.cap, a + .58, 1); ks(B.cap, a + .63, 0); sfx(a + .5, "whoosh")
+    kl(fcap, a + .6, (1.2, 3.1, 2.95)); kl(fcap, a + 1.4, (.2, 3.4, 3.8)); kl(fcap, a + 2.4, (-2.5, 3.3, 2.6)); kl(fcap, a + 3.4, (-5.5, 3.6, 3.4)); kl(fcap, a + 5.4, (-11, 4, 5.5))
+    for i in range(10): kr(fcap, a + .6 + i * .5, (i * 40, i * 25, i * 70))
+    B.face(a + .7, "shock"); B.arms_up(a + .8); B.walk(a + 1.1, -3.8, 3.3, 2.0, steps_per_s=6, bounce=.12)
+    kr(B.root, a + 3.0, (0, 0, -90)); kr(B.root, a + 3.4, (-85, 0, -90)); kl(B.root, a + 3.4, (-4.6, 3.3, .3)); B.face(a + 3.3, "shock"); sfx(a + 3.4, "splash")
+    splash_fx(a + 3.45, -4.9, 3.3, 14, 1.6); B.arms_up(a + 3.4, False)
+    # bo_cap: face-down in the mud, still reaching for the cap
+    a = st["bo_cap"]; cam(a, (-6.6, 2.0, 1.1), (-4.6, 3.3, .7), 30); B.face(a, "sad")
+    kr(B.arms[0], a + .2, (0, 0, -150)); kr(B.arms[0], nx["bo_cap"] - .2, (0, 0, -100))
+    tele(B, nx["bo_cap"], 1.2, 3.1, 0, z=0)
+    # snap_leaf: Snap's leaf umbrella flips inside out and carries him off
+    a = st["snap_leaf"]; cam(a, (6.2, -2.6, 2.0), (3.0, 3.0, 2.0), 28)
+    lf = empty((2.8, 2.9, 2.35)); sphere((0, 0, 0), (.85, .75, .1), (.2, .62, .16), lf, seg=20); cyl((0, 0, -.55), .03, 1.1, (.35, .22, .1), parent=lf, verts=6)
+    ks(lf, 0, 0); ks(lf, a - .05, 0); ks(lf, a, 1); S.face(a, "smirk"); kr(S.arms[1], a, (0, 0, 165))
+    kl(lf, a, (2.8, 2.9, 2.35)); kr(lf, a + 1.6, (0, 0, 0)); kr(lf, a + 1.9, (160, 0, 0)); sfx(a + 1.7, "whoosh"); S.face(a + 1.9, "shock")
+    kl(lf, a + 1.9, (2.8, 2.9, 2.35)); kl(S.root, a + 1.9, (2.8, 2.9, 0)); kl(lf, a + 2.9, (4.2, 3.4, 3.6)); kl(S.root, a + 2.9, (4.2, 3.4, 1.25))
+    kl(lf, a + 3.5, (4.6, 3.5, 3.9)); kl(S.root, a + 3.5, (4.6, 3.5, 1.55)); S.arms_up(a + 3.6); kr(S.arms[1], a + 3.4, (0, 0, 165))
+    kl(S.root, a + 3.9, (4.7, 3.5, 1.55)); kl(S.root, a + 4.3, (4.8, 3.5, 0)); kl(lf, a + 5.5, (9, 6, 8)); S.face(a + 4.3, "angry")
+    splash_fx(a + 4.3, 4.8, 3.5, 12, 1.1); S.squash(a + 4.3, .7); S.squash(a + 4.6, 1); S.arms_up(a + 4.6, False)
+    tele(S, nx["snap_leaf"], 2.8, 2.9, 0, z=0)
+    B.face(st["thunder"], "scared"); B.face(st["bo_scared"], "scared"); T.face(st["tiko_house"], "determined")
+    B.face(st["bo_try"], "determined"); B.face(st["bo_fail"] + .3, "shock"); B.face(st["bo_fail2"], "sad")
+    S.face(st["snap_try"], "smirk"); S.face(st["snap_fail"] + .4, "shock"); S.face(st["snap_stuck"], "scared"); T.face(st["dark"], "sad"); B.face(st["dark"], "sad")
+    T.face(st["tiko_think"], "neutral"); T.face(st["tiko_idea"], "happy"); B.face(st["bo_doubt"], "sad"); T.face(st["tiko_brave"], "determined")
+    B.face(st["rescue"], "determined"); S.face(st["snap_safe"], "sad"); T.face(st["climb"], "determined"); T.face(st["rock_moves"] + 4, "laugh")
+    for ch in (T, B, S): ch.face(st["saved"], "happy")
+    T.face(st["saved"], "laugh"); B.face(st["bo_hug"], "laugh"); S.face(st["snap_sorry"], "sad")
+    for ch in (T, B, S): ch.face(st["moral"], "happy")
+    B.face(st["bee"], "scared"); S.face(st["tease"], "smirk")
     a = st["thunder"]; cam(a, (1.2, -2.6, 2.0), (1.2, 3.1, 2.2), 28); B.hop(a + .3, 1.0, .6); B.arms_up(a + .35); B.arms_up(nx["thunder"] + 2, False)
     a = st["bo_scared"]; cam(a, (1.6, -1.8, 2.3), None, 34, follow=B, fz=2.3); B.shake(a, 2.8, 5)
     for p_ in B.pupils: ks(p_, a, .6); ks(p_, nx["bo_scared"], 1)
@@ -238,7 +348,7 @@ def ep_storm():
     for i in range(40):
         d = Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1))).normalized()
         c = cone(d * .48, .07, 0, .25, Tiko.SPIKE, parent=ball, verts=6); c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
-    ks(ball, 0, 0); ks(ball, a + .4, 0); ks(ball, a + .5, 1); ks(T.root, a + .4, .9); ks(T.root, a + .5, 0)
+    ks(ball, 0, 0); ks(ball, a + .4, 0); ks(ball, a + .5, 1); T.vis(a + .5, False)
     kl(ball, a + .5, (-3, 12.9, zt + .45)); kr(ball, a + .5, (0, 0, 0))
     hit = a + 3.1; yy = RK[1] + 1.1 + .4
     kl(ball, hit, (-3, yy, hz(-3, yy) + .45)); kr(ball, hit, (-720, 0, 0)); sfx(a + .6, "whoosh")
@@ -246,7 +356,7 @@ def ep_storm():
     a = st["rock_moves"]; sfx(a - .3, "bonk")
     kl(ball, a + .1, (-3, yy, hz(-3, yy) + .45)); kl(ball, a + .7, (-2.6, yy + 1.0, hz(-2.6, yy + 1) + 1.2)); kl(ball, a + 1.2, (-2.4, yy + 1.5, hz(-2.4, yy + 1.5) + .45))
     ks(ball, a + 1.3, 1); ks(ball, a + 1.4, 0)
-    tele(T, a + 1.4, -2.4, yy + 1.5, 0); ks(T.root, a + 1.35, 0); ks(T.root, a + 1.45, .9)
+    tele(T, a + 1.4, -2.4, yy + 1.5, 0); T.vis(a + 1.4, True)
     for i, ang in enumerate([0, 8, -8, 10, -10, 6, 0]): kr(rock, a + .2 + i * .4, (0, ang, 0))
     r0 = a + 3.0; kl(rock, r0, (RK[0], RK[1], rk_z)); kr(rock, r0, (0, 0, 0)); sfx(r0, "rumble")
     for i, x in enumerate(BEDX[::3]): kl(rock, r0 + (i + 1) * .5, (x, 10, hz(x, 10) + .95))
@@ -262,6 +372,23 @@ def ep_storm():
     for p_ in S.pupils: ks(p_, a, 1)
     T.hop(a + 2, .5); T.hop(a + 3, .5)
     a = st["sun"]; cam(a, (0, -8, 1.2), (0, 20, 6), 22)
+    # puddles: Tiko splashes happily... then Bo cannonballs and soaks Snap
+    a = st["puddles"]; cam(a, (.6, -3.6, 1.6), (.6, 3.8, .6), 30)
+    for (px, py, r) in ((-.4, 3.2, .7), (1.6, 3.0, 1.0)):
+        pd = cyl((px, py, .015), r, .02, (.25, .5, .8), verts=28); P0 = tuple(pd.scale); ks(pd, 0, 0); ks(pd, a - .05, 0); ks(pd, a, P0); ks(pd, nx["puddles"] + .1, P0); ks(pd, nx["puddles"] + .2, 0)
+    tele(T, a, -1.3, 3.2, 90, z=0); tele(B, a, 3.4, 3.4, -90, z=0); tele(S, a, 2.6, 2.1, 0, z=0)
+    T.face(a, "laugh"); B.face(a, "happy"); S.face(a, "smirk")
+    T.hop(a + .3, .4, .4, x1=-.4, y1=3.2); splash_fx(a + .78, -.4, 3.2, 8, .7); T.hop(a + 1.2, .4, .4); splash_fx(a + 1.68, -.4, 3.2, 8, .7)
+    B.face(a + 2.2, "laugh"); B.hop(a + 2.4, 1.3, .7, x1=1.6, y1=3.0); B.arms_up(a + 2.4)
+    splash_fx(a + 3.1, 1.6, 3.0, 22, 2.2); S.face(a + 3.15, "shock"); S.squash(a + 3.2, .9); S.squash(a + 3.5, 1); B.arms_up(a + 3.6, False)
+    S.face(a + 4.3, "angry"); S.shake(a + 4.4, .8, 8); S.face(a + 5.3, "laugh")
+    for ch, pos in ((T, (-.5, 4.6, 0)), (B, (1.2, 5.0, 0)), (S, (2.6, 4.4, -15))): tele(ch, nx["puddles"], *pos, z=0)
+    # cap_back: Bo's cap floats down out of the sky, right onto his head
+    a = st["cap_back"]; cam(a, (1.3, 1.6, 2.6), (1.2, 5.0, 3.0), 30); B.face(a, "sad"); B.look(a, 0, 0)
+    kl(fcap, a, (1.6, 4.6, 7.5)); ks(fcap, a, 1); kr(fcap, a, (0, 0, 0)); B.look(a + .5, 30, 0); B.face(a + .7, "shock")
+    for i in range(6): kl(fcap, a + .5 + i * .4, (1.2 + (.4 if i % 2 else -.4), 5.0, 7.0 - i * .72))
+    kl(fcap, a + 2.9, (1.2, 5.05, 3.05)); ks(fcap, a + 2.93, 1); ks(fcap, a + 2.98, 0); ks(B.cap, a + 2.93, 0); ks(B.cap, a + 2.98, 1)
+    B.look(a + 2.9, 0, 0); B.face(a + 3.0, "laugh"); B.hop(a + 3.1, .4, .4); sfx(a + 2.95, "boing")
     a = st["bo_hug"]; cam(a, (.2, 1.4, 2.0), (.6, 5, 1.7), 30)
     T.at(a, -.5, 4.6, 0, 0); T.at(a + .6, .6, 4.6, 1.3, 0)
     for A in B.arms: kr(A, a + .4, (-70, 0, A["side"] * 10))
@@ -271,6 +398,14 @@ def ep_storm():
     a = st["snap_sorry"]; cam(a, (3.8, 2.4, 1.45), None, 38, follow=S, fz=1.3)
     kr(S.arms[0], a + .3, (0, 0, -140)); kr(S.arms[0], nx["snap_sorry"], (0, 0, -10)); kr(S.head, a + .3, (0, 12, -10)); kr(S.head, nx["snap_sorry"], (0, 0, 0))
     S.swish(a, nx["snap_sorry"], 12)
+    # apple_share: Snap hands over the apple; Tiko shares it with everyone
+    a = st["apple_share"]; cam(a, (.9, -1.2, 1.7), (.9, 4.6, 1.2), 28)
+    sap = apple((2.0, 4.4, .95)); ks(sap, 0, 0); ks(sap, st["snap_sorry"] + .25, 0); ks(sap, st["snap_sorry"] + .3, 1)
+    kl(sap, a, (2.0, 4.4, .95)); kl(sap, a + .6, (-.1, 4.3, .8)); T.face(a + .6, "happy"); kl(sap, a + 1.6, (-.1, 4.3, .8))
+    kl(sap, a + 2.2, (.9, 4.4, 1.4)); for_ = [T.arms_up(a + 2.2), B.face(a + 2.3, "laugh"), S.face(a + 2.3, "happy"), T.face(a + 2.3, "laugh")]
+    # end card
+    a = st["end"]; e1 = text("SUBSCRIBE", (200, 0, 3.0), 1.5, (1, .18, .08), emit=.4); e2 = text("Next: The Hungry Giant Bear!", (200, 0, 1.3), .8, (1, 1, 1), emit=.8)
+    show(e1, a + .1, pop=.4); show(e2, a + .7, pop=.4); sfx(a + .1, "boing"); cam(a, (200, -12, 2.4), (200, 0, 2.3), 35)
     a = st["moral"]; cam(a, (.5, -1.8, 1.6), (.8, 4.6, 1.2), 28, loc2=(.5, -5, 2.6), t2=nx["moral"])
     T.at(a, -.3, 4.4, 0, 0); B.at(a, .9, 5.0, 0, -10); S.at(a, 2.3, 4.5, 0, -20)
     for ch in (T, B, S): ch.arms_up(a + 2.5); ch.hop(a + 2.5, .35)
@@ -294,4 +429,6 @@ def ep_storm():
     kr(S.head, a + .8, (10, -8, 0))
     mood(st["clouds"], "tense"); mood(st["storm_hits"], "storm"); mood(st["dark"], "sad"); mood(st["tiko_think"], "hope")
     mood(st["rescue"], "action"); mood(st["saved"], "triumph"); mood(st["bee"], "funny"); mood(st["tease"], "sneaky")
+    mood(st["apple_jump"], "funny"); mood(st["tiko_look"], "happy"); mood(st["wind_cap"], "funny"); mood(st["thunder"], "storm")
+    mood(st["puddles"], "funny"); mood(st["moral"], "hope")
     finish(END, "sbb01-storm")

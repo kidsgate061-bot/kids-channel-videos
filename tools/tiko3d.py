@@ -226,8 +226,9 @@ class Bo(Toon):
         self.mouth(h, (0, -.64, -.32), .12)
         self._store_pupils()
         if self.HAS_CAP:
-            sphere((0, .05, .42), (.58, .55, .28), self.CAP, h)                     # cap dome
-            cube((0, -.55, .4), (.4, .3, .03), self.CAP, h, rot=(math.radians(-12), 0, 0))  # brim
+            self.cap = empty((0, 0, 0), h)
+            sphere((0, .05, .42), (.58, .55, .28), self.CAP, self.cap)                     # cap dome
+            cube((0, -.55, .4), (.4, .3, .03), self.CAP, self.cap, rot=(math.radians(-12), 0, 0))  # brim
         if self.ANGRY:
             for sx in (-1, 1):
                 cube((sx * .22, -.58, .3), (.16, .04, .035), (.08, .04, .02), h, bevel=.01, rot=(0, math.radians(sx * 22), 0))

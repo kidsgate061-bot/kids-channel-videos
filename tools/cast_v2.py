@@ -62,7 +62,13 @@ def _lid(self, t, openness):
         ks(o, t, (r * 1.08, r * .82, r * 1.25 * sz))
 
 def blink(self, t):
-    rest = 1 - getattr(self, "_lidrest_now", self.LIDREST)
+    log = sorted(getattr(self, "_facelog", [(0, self.LIDREST)]))
+    if any(abs(t - ft) < .35 for ft, _ in log): return
+    lr = self.LIDREST
+    for ft, l in log:
+        if ft <= t: lr = l
+    if lr > .6: return
+    rest = 1 - lr
     _lid(self, t - .01, rest); _lid(self, t + .06, 0); _lid(self, t + .16, rest)
 
 def auto_blink(self, t0, t1, seed=0):
@@ -78,7 +84,7 @@ FACES = {  # brow lift (r units), brow tilt (deg, + = inner end up = sad), smile
 def face(self, t, kind="neutral"):
     lift, tilt, smile, lidrest, mo = FACES[kind]
     lr = self.LIDREST if lidrest is None else max(lidrest, 0 if kind in ("shock", "scared") else self.LIDREST * .6)
-    self._lidrest_now = lr
+    self._lidrest_now = lr; self._facelog = getattr(self, "_facelog", []) + [(t, lr)]
     for bp in self.brows:
         r = bp["r"]; base = bp.get("z0")
         if base is None: bp["z0"] = base = bp.location.z
@@ -130,12 +136,21 @@ def _finish_blinks():
     for ch in list(TOONS):
         for t in getattr(ch, "_blinks", []): blink(ch, t)
 
+def vis(self, t, on):
+    """Show/hide a character by keyframing hide_render (never scale a furry character to 0: its hair blows up)."""
+    parts = [o for o in bpy.data.objects if o.type == "MESH" and _is_desc(o, self.root)]
+    if not getattr(self, "_vis_init", False):
+        self._vis_init = True
+        for o in parts: o.hide_render = False; o.keyframe_insert("hide_render", frame=0)
+    for o in parts: o.hide_render = not on; o.keyframe_insert("hide_render", frame=F(t))
+    for o in parts: o.hide_render = False
+
 TOONS = []
 _orig_toon_init = Toon.__init__
 def _toon_init(self, loc, s):
     _orig_toon_init(self, loc, s); TOONS.append(self)
 Toon.__init__ = _toon_init
-for _n, _f in (("eyes", eyes), ("blink", blink), ("auto_blink", auto_blink), ("face", face), ("mouth", mouth), ("talk", talk), ("walk", walk)):
+for _n, _f in (("eyes", eyes), ("blink", blink), ("auto_blink", auto_blink), ("face", face), ("mouth", mouth), ("talk", talk), ("walk", walk), ("vis", vis)):
     setattr(Toon, _n, _f)
 
 # mark which parts grow fur (value = length multiplier), by colour, after each class builds its parts
