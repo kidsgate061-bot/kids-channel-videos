@@ -164,7 +164,7 @@ def ep_storm():
     T.face(a + 3.5, "shock"); T.arms_up(a + 3.5); kr(T.root, a + 4.0, (0, 0, 112)); kr(T.root, a + 4.3, (-80, 0, 112)); sfx(a + 4.3, "bonk")
     T.arms_up(a + 4.3, False); T.face(a + 4.6, "sad"); kr(T.root, a + 5.7, (-80, 0, 112)); kr(T.root, a + 6.2, (0, 0, 150))
     # tiko_try: one last stretch on tip-toes
-    a = st["tiko_try"]; cam(a, (-1.2, 5.3, .8), None, 34, follow=T, fz=.9); T.face(a, "determined"); T.arms_up(a + .2)
+    a = st["tiko_try"]; cam(a, (-.4, 6.7, 1.1), None, 32, follow=T, fz=.9); T.face(a, "determined"); T.arms_up(a + .2)
     ks(T.rig, a + .2, (.9, .9, 1.25)); ks(T.rig, nx["tiko_try"] - .9, (.9, .9, 1.25)); T.face(nx["tiko_try"] - .9, "shock")
     ks(T.rig, nx["tiko_try"] - .6, 1); T.arms_up(nx["tiko_try"] - .6, False); T.face(nx["tiko_try"] - .4, "sad")
     # bo_in: the big friend strolls up
@@ -189,7 +189,7 @@ def ep_storm():
     ks(back_apple, tdrop + 1.02, 0); ks(back_apple, tdrop + 1.07, 1); T.squash(tdrop + 1.05, .85); T.squash(tdrop + 1.2, 1); T.face(tdrop + 1.06, "shock")
     for A in B.arms: kr(A, a + 4.9, (0, 0, A["side"] * 150))
     # bo_ouch
-    a = st["bo_ouch"]; cam(a, (-.1, 5.6, 2.6), None, 34, follow=B, fz=2.4); B.at(a, rz=170); B.face(a, "sad")
+    a = st["bo_ouch"]; cam(a, (.9, 7.6, 2.6), None, 30, follow=B, fz=2.2); B.at(a, rz=170); B.face(a, "sad")
     kr(B.arms[1], a + .1, (0, 0, 165)); kr(B.arms[0], a + .1, (0, 0, -10)); B.shake(a + .2, 1.2, 4); B.face(nx["bo_ouch"] - 1.0, "laugh")
     kr(B.arms[1], nx["bo_ouch"] - .2, (0, 0, 10))
     # tiko_spike: proud close-up with the apple stuck on his back

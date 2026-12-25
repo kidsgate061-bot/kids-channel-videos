@@ -58,7 +58,7 @@ MOOD = {   # (bpm, chord roots/qualities as midi triads, style)
     "sneaky":  (92, [[57, 60, 64], [58, 61, 65], [57, 60, 64], [56, 59, 63]], "pizz"),
 }
 mus = np.zeros(n)
-moods = cues["moods"] + [[T + .5, "end"]]
+moods = sorted(cues["moods"]) + [[T + .5, "end"]]
 for (a, m), (b, _) in zip(moods, moods[1:]):
     bpm, chords, style = MOOD[m]; beat = 60 / bpm; seg = np.zeros(n); t = a; i = 0
     while t < b:
