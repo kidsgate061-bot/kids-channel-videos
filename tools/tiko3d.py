@@ -117,11 +117,14 @@ class Toon:
         p = self.root.location
         kl(self.root, t, (p.x if x is None else x, p.y if y is None else y, p.z if z is None else z))
         if rz is not None: kr(self.root, t, (0, 0, rz))
-    def walk(self, t, x1, y1, dur, rz=None, bounce=.08, steps_per_s=4):
-        p = Vector(self.root.location); n = max(1, int(dur * steps_per_s))
+    def walk(self, t, x1, y1, dur, rz=None, bounce=.08, steps_per_s=4, z1=None):
+        p = Vector(self.root.location); n = max(1, int(dur * steps_per_s)); z1 = p.z if z1 is None else z1
+        if rz is None and (abs(x1 - p.x) + abs(y1 - p.y)) > .05:
+            rz = math.degrees(math.atan2(x1 - p.x, -(y1 - p.y)))
+            kr(self.root, t - .2, tuple(math.degrees(v) for v in self.root.rotation_euler))
         for i in range(n + 1):
             a = i / n; ts = t + dur * a
-            self.at(ts, p.x + (x1 - p.x) * a, p.y + (y1 - p.y) * a, p.z + (bounce if i % 2 else 0), rz)
+            self.at(ts, p.x + (x1 - p.x) * a, p.y + (y1 - p.y) * a, p.z + (z1 - p.z) * a + (bounce if i % 2 else 0), rz)
             for j, L in enumerate(self.legs):
                 kr(L, ts, (25 if (i + j) % 2 else -25, 0, 0))
             for j, A in enumerate(self.arms):
@@ -154,6 +157,14 @@ class Toon:
     def limb(self, parent, loc, side, kind="arm"):
         piv = empty(loc, parent); piv["side"] = side
         (self.arms if kind == "arm" else self.legs).append(piv); return piv
+    def mouth(self, h, loc, w):
+        self.mo = sphere(loc, (w, w * .4, w * .3), (.25, .04, .04), h, seg=12, rough=.4)
+        self.mo_s = (w, w * .4, w * .3)
+    def talk(self, t0, t1):
+        w, d, z = self.mo_s; k = t0; i = 0
+        while k < t1 - .1:
+            ks(self.mo, k, (w, d, z * (3.2 if i % 2 else 1))); k += .13 + .04 * (i % 3); i += 1
+        ks(self.mo, t1, (w, d, z))
     def _store_pupils(self):
         for p in self.pupils: p["x0"] = p.location.x; p["z0"] = p.location.z
 
@@ -184,6 +195,7 @@ class Tiko(Toon):
             sphere((sx * .3, -.05, .26), (.1, .05, .1), self.FACE, h, seg=12)    # ears
             sphere((sx * .24, -.36, -.15), (.07, .03, .045), (1, .5, .55), h, seg=10)
         self.eyes(h, .14, -.34, .06, .105)
+        self.mouth(h, (0, -.42, -.2), .07)
         self._store_pupils()
         sc_ = empty((0, -.02, .84), r)                                          # signature red scarf
         bpy.ops.mesh.primitive_torus_add(major_radius=.33, minor_radius=.08, location=(0, 0, 0))
@@ -211,6 +223,7 @@ class Bo(Toon):
             sphere((sx * .5, -.03, .5), (.12, .05, .12), self.TAN, h, seg=12)
             sphere((sx * .38, -.48, -.2), (.1, .04, .06), (1, .5, .5), h, seg=10)
         self.eyes(h, .22, -.48, .12, .12)
+        self.mouth(h, (0, -.64, -.32), .12)
         self._store_pupils()
         sphere((0, .05, .42), (.58, .55, .28), self.CAP, h)                         # cap dome
         cube((0, -.55, .4), (.4, .3, .03), self.CAP, h, rot=(math.radians(-12), 0, 0))  # brim
@@ -237,6 +250,7 @@ class Snap(Toon):
             e = cone((sx * .22, .02, .42), .15, 0, .42, self.ORA, rot=(0, math.radians(sx * 14), 0), parent=h)
             cone((sx * .22, -.03, .42), .08, 0, .3, self.DARK, rot=(0, math.radians(sx * 14), 0), parent=h)
         self.eyes(h, .15, -.25, .08, .09, iris=self.EYE, lid=self.ORA)          # half-lidded sly eyes
+        self.mouth(h, (0, -.5, -.21), .08)
         self._store_pupils()
         tail = empty((0, .3, .45), r); self.tail = tail
         t1 = sphere((0, .35, .15), (.22, .5, .22), self.ORA, tail); t1.rotation_euler = (math.radians(35), 0, 0)
@@ -270,11 +284,12 @@ def tree(x, y, s=1.0, leaf=(.16, .5, .14)):
     for dx, dz, r in [(0, 3.0, 1.3), (-.7, 2.5, .9), (.75, 2.6, 1.0), (0, 3.8, .9)]:
         sphere((dx * s, 0, dz * s), (r * s, r * s, r * s * .9), leaf, e, seg=14, rough=.85)
     return e
-def forest():
+def forest(avoid=lambda x, y: False):
     bpy.ops.mesh.primitive_plane_add(size=120); g = bpy.context.object; assign(g, mat((.2, .55, .14), .85))
     random.seed(11)
     for i in range(40):
         x, y = random.uniform(-26, 26), random.uniform(4, 30)
+        if avoid(x, y): continue
         tree(x, y, random.uniform(.8, 1.5), (.1 + random.random() * .1, .42 + random.random() * .15, .12))
     for i in range(30):
         x, y = random.uniform(-12, 12), random.uniform(-3, 10)
@@ -319,7 +334,7 @@ def finish(end_s, title):
     for a in bpy.data.actions:
         for fc in a.fcurves:
             for kp in fc.keyframe_points:
-                if kp.interpolation != "LINEAR": kp.interpolation = "BEZIER"; kp.easing = "AUTO"
+                if kp.interpolation not in ("LINEAR", "CONSTANT"): kp.interpolation = "BEZIER"; kp.easing = "AUTO"
     CUES["duration"] = end_s; CUES["title"] = title
     json.dump(CUES, open(os.path.join(OUT, "cues.json"), "w"), indent=1)
     sc.render.image_settings.file_format = "PNG"
@@ -339,5 +354,9 @@ def ep_cast():
     camera((0, -7.5, 1.6), (0, 0, 1.2), lens=32)
     finish(2, "cast")
 
-EPISODES = {"cast": ep_cast}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep01.py")).read())
+EPISODES = {"cast": ep_cast, "storm": ep_storm}
+if os.environ.get("DBG"):
+    _f = finish; finish = lambda *a, **k: None
 EPISODES[EP]()
+if os.environ.get("DBG"): exec(open(os.environ["DBG"]).read())

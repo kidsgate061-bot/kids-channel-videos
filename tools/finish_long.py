@@ -1,0 +1,155 @@
+"""Finish a long-form 16:9 Small But Brave episode: original synthesized score by mood, sound effects, rain ambience, voices.
+
+Usage: python3 tools/finish_long.py WORK_DIR OUT_MP4 [SRC_FPS=12]
+WORK_DIR holds f_*.png (every 2nd frame of a 24 fps scene), narration.wav, timing.json and cues.json.
+Everything audible except the voices is synthesized here: fully original.
+"""
+import json, os, subprocess, sys, wave
+import numpy as np
+
+W, OUT = sys.argv[1], sys.argv[2]
+SRC_FPS = sys.argv[3] if len(sys.argv) > 3 else "12"
+cues = json.load(open(os.path.join(W, "cues.json"))); T = cues["duration"]; SR = 44100
+n = int((T + 1) * SR); tt = np.arange(n) / SR
+rng = np.random.RandomState(7)
+hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+
+def put(buf, sig, t, v=1.0):
+    s = int(t * SR); e = min(len(buf), s + len(sig))
+    if 0 <= s < len(buf): buf[s:e] += sig[: e - s] * v
+
+def env_ad(k, a=.005, d=1.0):
+    x = np.arange(k) / SR
+    return np.minimum(1, x / a) * np.exp(-x / d)
+
+def pluck(f, dur=.6, bright=1.0):
+    k = int(dur * SR); x = np.arange(k) / SR
+    w = sum(a * np.sin(2 * np.pi * f * h * x) * np.exp(-x * (3 + h * 2.5 / bright)) for h, a in ((1, 1), (2, .5), (3, .25), (4, .12)))
+    return w * np.minimum(1, x * 400)
+
+def pad(f, dur, att=.4, rel=.6):
+    k = int(dur * SR); x = np.arange(k) / SR
+    w = sum(np.sin(2 * np.pi * f * m * x + .3 * np.sin(2 * np.pi * .3 * x)) / (i + 1) for i, m in enumerate((1, 2, 1.5, 3)))
+    e = np.minimum(1, x / att) * np.minimum(1, (dur - x) / rel)
+    return w * np.clip(e, 0, 1)
+
+def kick(f0=60):
+    k = int(.35 * SR); x = np.arange(k) / SR
+    return np.sin(2 * np.pi * (f0 * x + 90 * (1 - np.exp(-x * 30)) / 30)) * np.exp(-x * 9)
+
+def snare():
+    k = int(.2 * SR); x = np.arange(k) / SR
+    return (rng.randn(k) * .6 + np.sin(2 * np.pi * 190 * x) * .5) * np.exp(-x * 18)
+
+def hat():
+    k = int(.05 * SR); return rng.randn(k) * np.exp(-np.arange(k) / SR * 80) * .4
+
+# ------------------------------------------------------------------ score by mood
+MOOD = {   # (bpm, chord roots/qualities as midi triads, style)
+    "storm":   (80, [[50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]], "drone"),
+    "theme":   (112, [[60, 64, 67], [67, 71, 74], [57, 60, 64], [65, 69, 72]], "fanfare"),
+    "happy":   (112, [[60, 64, 67], [67, 71, 74], [57, 60, 64], [65, 69, 72]], "bounce"),
+    "tense":   (96, [[57, 60, 64], [57, 60, 65], [56, 59, 64], [57, 60, 64]], "pulse"),
+    "sad":     (66, [[57, 60, 64], [53, 57, 60], [48, 52, 55], [52, 55, 59]], "piano"),
+    "hope":    (84, [[53, 57, 60], [55, 59, 62], [57, 60, 64], [60, 64, 67]], "rise"),
+    "action":  (132, [[50, 53, 57], [46, 50, 53], [48, 52, 55], [50, 53, 57]], "drive"),
+    "triumph": (104, [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], "fanfare"),
+    "funny":   (140, [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72]], "bounce"),
+    "sneaky":  (92, [[57, 60, 64], [58, 61, 65], [57, 60, 64], [56, 59, 63]], "pizz"),
+}
+mus = np.zeros(n)
+moods = cues["moods"] + [[T + .5, "end"]]
+for (a, m), (b, _) in zip(moods, moods[1:]):
+    bpm, chords, style = MOOD[m]; beat = 60 / bpm; seg = np.zeros(n); t = a; i = 0
+    while t < b:
+        ch = chords[(i // 8) % 4]; root = ch[0]
+        if style in ("drone", "pulse") and i % 8 == 0:
+            put(seg, pad(hz(root - 24), beat * 8 + .5), t, .5); put(seg, pad(hz(ch[2] - 12), beat * 8 + .5), t, .18)
+        if style == "pulse": put(seg, pluck(hz(root - 12), .25), t, .35 if i % 2 == 0 else .2); put(seg, kick(50), t, .25 if i % 4 == 0 else 0)
+        if style == "drone" and i % 4 == 0: put(seg, kick(45), t, .35)
+        if style in ("bounce", "fanfare"):
+            put(seg, pluck(hz(root - 12), .4), t, .35 if i % 2 == 0 else 0)
+            put(seg, pluck(hz(ch[[0, 1, 2, 1][i % 4]]), .35, 1.6), t + (beat / 2 if style == "bounce" else 0), .22)
+            if i % 4 == 0: put(seg, kick(70), t, .3)
+            if i % 4 == 2: put(seg, snare(), t, .15)
+            put(seg, hat(), t + beat / 2, .5)
+            if style == "fanfare" and i % 8 == 0:
+                for nt in ch: put(seg, pad(hz(nt + 12), beat * 7.5, .05, .8), t, .08)
+        if style in ("piano", "rise"):
+            if i % 8 == 0: put(seg, pluck(hz(root - 12), 3.5, .7), t, .35)
+            put(seg, pluck(hz(ch[[0, 1, 2, 1, 2, 0, 1, 2][i % 8]] + (12 if style == "rise" and i // 8 % 4 >= 2 else 0)), 1.6, .7), t, .18)
+            if style == "rise" and i % 8 == 0: put(seg, pad(hz(ch[2]), beat * 8, 1.0, 1.0), t, .06)
+        if style == "drive":
+            put(seg, pluck(hz(root - 12), .18), t, .35); put(seg, pluck(hz(root - 12), .18), t + beat / 2, .25)
+            if i % 2 == 0: put(seg, kick(55), t, .45)
+            if i % 4 == 2: put(seg, snare(), t, .3)
+            put(seg, hat(), t + beat / 2, .7)
+            if i % 8 == 0: put(seg, pad(hz(ch[1]), beat * 8, .3, .5), t, .12)
+        if style == "pizz":
+            line = [0, None, 3, None, 4, 3, None, 0]
+            if line[i % 8] is not None: put(seg, pluck(hz(root - 12 + line[i % 8]), .2, .6), t, .4)
+            if i % 4 == 0: put(seg, pluck(hz(root - 24), .3, .5), t, .3)
+        t += beat; i += 1
+    s0, s1 = int(a * SR), min(n, int(b * SR) + int(.4 * SR))
+    fade = np.ones(s1 - s0); f = min(len(fade) // 2, int(.4 * SR)); fade[:f] = np.linspace(0, 1, f); fade[-f:] = np.linspace(1, 0, f)
+    mus[s0:s1] += seg[s0:s1] * fade
+mus = mus / (np.abs(mus).max() + 1e-9) * .2
+
+# ------------------------------------------------------------------ sound effects + rain bed
+def lowpass(x, a):
+    y = np.zeros_like(x); acc = 0.0
+    for i in range(0, len(x)):
+        acc += a * (x[i] - acc); y[i] = acc
+    return y
+def lp_fast(x, k):   # moving average low-pass (vectorized)
+    c = np.cumsum(np.insert(x, 0, 0)); y = (c[k:] - c[:-k]) / k
+    return np.concatenate([y, np.zeros(k - 1)])
+def fx(kind):
+    if kind == "thunder":
+        k = int(3.5 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 60) * 6
+        return nz * (np.minimum(1, x / .02) * np.exp(-x / 1.1)) + np.sin(2 * np.pi * 38 * x) * np.exp(-x / 1.5) * .5
+    if kind == "splash":
+        k = int(1.0 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 8)
+        return nz * np.minimum(1, x / .01) * np.exp(-x / .25) * .8
+    if kind == "whoosh":
+        k = int(.8 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 6) * 2
+        return nz * np.sin(np.pi * x / .8) ** 2
+    if kind == "boing":
+        k = int(.7 * SR); x = np.arange(k) / SR; f = 180 + 260 * np.exp(-x * 6) + 25 * np.sin(2 * np.pi * 14 * x)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 4) * .7
+    if kind == "bonk":
+        k = int(.5 * SR); x = np.arange(k) / SR
+        return (np.sin(2 * np.pi * 120 * x) + .5 * np.sin(2 * np.pi * 310 * x)) * np.exp(-x * 14) + rng.randn(k) * np.exp(-x * 90) * .4
+    if kind == "rumble":
+        k = int(5.5 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 120) * 9
+        return nz * np.minimum(1, x / .3) * np.minimum(1, (5.5 - x) / 1.0) * (.7 + .3 * np.sin(2 * np.pi * 2.2 * x))
+    if kind == "water":
+        k = int(4.0 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 20)
+        return nz * .35 * (.6 + .4 * np.sin(2 * np.pi * 3 * x + rng.rand())) * np.minimum(1, x / .5) * np.minimum(1, (4 - x) / 1)
+    if kind == "buzz":
+        k = int(2.5 * SR); x = np.arange(k) / SR; ph = np.cumsum(230 + 20 * np.sin(2 * np.pi * 6 * x)) / SR
+        return (2 * (ph % 1) - 1) * .25 * (.6 + .4 * np.sin(2 * np.pi * 30 * x)) * np.minimum(1, (2.5 - x) / .3)
+    return np.zeros(10)
+sfxb = np.zeros(n)
+for t, kind in cues["sfx"]:
+    put(sfxb, fx(kind), t, {"thunder": .55, "rumble": .5, "water": .6}.get(kind, .5))
+rain = lp_fast(rng.randn(n), 3) * .9 - lp_fast(rng.randn(n), 40) * .3
+rmask = np.zeros(n)
+moodt = dict((m, a) for a, m in cues["moods"])
+for a, b in ((0, moodt["theme"]), (moodt["storm"] if moodt["storm"] > 1 else 56.8, moodt["triumph"] + 2.5)):
+    s0, s1 = int(a * SR), int(b * SR); rmask[s0:s1] = 1
+rmask = lp_fast(rmask, int(.5 * SR))
+sfxb += rain * rmask * .05
+
+with wave.open(os.path.join(W, "bed.wav"), "w") as f:
+    bed = np.clip(mus + sfxb, -1, 1)
+    f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((bed * 32767).astype(np.int16).tobytes())
+
+flt = "hqdn3d=6:5:8:7,scale=1920:1080:flags=lanczos,unsharp=5:5:.5,minterpolate=fps=24:mi_mode=blend,format=yuv420p"
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", SRC_FPS, "-pattern_type", "glob", "-i", os.path.join(W, "f_*.png"),
+                "-i", os.path.join(W, "narration.wav"), "-i", os.path.join(W, "bed.wav"),
+                "-filter_complex", f"[0:v]{flt}[v];[1:a]aresample=44100,volume=1.7,asplit=2[n][nk];[2:a]volume=1.0[m];"
+                                   "[m][nk]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[md];[n][md]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
+                "-map", "[v]", "-map", "[a]", "-t", f"{T:.2f}", "-c:v", "libx264", "-crf", "21", "-preset", "medium",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], check=True)
+print("wrote", OUT)
