@@ -1,0 +1,295 @@
+{
+ "title": "Tiko Gets Lost in the Giant City! 🏙️ Funny 3D Cartoon for Kids",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "This is the story of the day the smallest hedgehog in Whisper Forest got lost, in the biggest city in the world."
+  },
+  {
+   "id": "title",
+   "pause": 3.5
+  },
+  {
+   "id": "morning",
+   "text": "One sunny morning, a big red truck stopped at the edge of Whisper Forest. And it smelled... delicious."
+  },
+  {
+   "id": "bo_sniff",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Cookies! I smell cookies! Hundreds and hundreds of cookies!"
+  },
+  {
+   "id": "sniff_gag",
+   "pause": 3.5
+  },
+  {
+   "id": "tiko_laugh",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Bo! Your nose is pulling you like a magnet!"
+  },
+  {
+   "id": "tiko_peek",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Wait, Bo! Let me look first. I'm small. I can fit inside."
+  },
+  {
+   "id": "tiko_climb",
+   "pause": 3.0
+  },
+  {
+   "id": "prank_line",
+   "text": "But Snap the fox saw his chance for a prank."
+  },
+  {
+   "id": "snap_prank",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "One little push, and... Snap-tastic! Locked in!"
+  },
+  {
+   "id": "door_slam",
+   "pause": 2.5
+  },
+  {
+   "id": "truck_go",
+   "text": "But then the engine went vroom. And the truck drove away. With Tiko inside!"
+  },
+  {
+   "id": "bo_shock",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Tiko! Come back! Stop that truck!"
+  },
+  {
+   "id": "snap_oops",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Uh oh. That was not part of the prank."
+  },
+  {
+   "id": "chase",
+   "pause": 3.5
+  },
+  {
+   "id": "city_arrive",
+   "text": "The truck drove all the way to the giant city. And when the door opened, out rolled one very surprised hedgehog."
+  },
+  {
+   "id": "tiko_roll_out",
+   "pause": 3.0
+  },
+  {
+   "id": "tiko_wow",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Whoa! Everything is so big! The houses go all the way up to the sky!"
+  },
+  {
+   "id": "look_up",
+   "pause": 4.0
+  },
+  {
+   "id": "car_gag",
+   "pause": 5.0
+  },
+  {
+   "id": "tiko_spin",
+   "pause": 3.0
+  },
+  {
+   "id": "tiko_beep",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Beep beep to you too! Where is Whisper Forest?"
+  },
+  {
+   "id": "pigeon_line",
+   "text": "Tiko asked the pigeons for help. But the pigeons only wanted crumbs."
+  },
+  {
+   "id": "pigeon_gag",
+   "pause": 5.0
+  },
+  {
+   "id": "tiko_pigeon",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Excuse me, Mister Pigeon. Do you know the way to the forest? No? Okay."
+  },
+  {
+   "id": "pigeon_head",
+   "pause": 3.5
+  },
+  {
+   "id": "steam_gag",
+   "pause": 3.5
+  },
+  {
+   "id": "tiko_fly",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Wheee! I can fly! ... Nope. I can't fly."
+  },
+  {
+   "id": "fountain_gag",
+   "pause": 3.5
+  },
+  {
+   "id": "tiko_sad",
+   "text": "Tiko was tired, and hungry, and very, very lost."
+  },
+  {
+   "id": "tiko_alone",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Bo and Snap must be so worried. I wish I could see them."
+  },
+  {
+   "id": "tummy",
+   "pause": 3.0
+  },
+  {
+   "id": "tiko_crumb",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Even the pigeons have lunch. I just have a rumbly tummy."
+  },
+  {
+   "id": "meanwhile",
+   "text": "Meanwhile, Bo and Snap jumped on the city bus, to look for their friend."
+  },
+  {
+   "id": "bus_gag",
+   "pause": 4.0
+  },
+  {
+   "id": "bo_stuck",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "I'm not stuck. I'm just... very huggable."
+  },
+  {
+   "id": "bus_ride",
+   "pause": 4.0
+  },
+  {
+   "id": "snap_window",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Bo! Your nose is squishing the whole window!"
+  },
+  {
+   "id": "bo_shout",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Tiko! Tikooo! Where are you?"
+  },
+  {
+   "id": "echo_gag",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_idea",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "I know! Let's follow the pigeons. Pigeons see everything!"
+  },
+  {
+   "id": "pigeon_follow",
+   "pause": 3.5
+  },
+  {
+   "id": "snap_sorry",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "This is all my fault. My silly prank got Tiko lost."
+  },
+  {
+   "id": "tiko_think",
+   "text": "Back at the fountain, Tiko remembered what Bo always said. When you are lost, stay in one place, and help your friends find you."
+  },
+  {
+   "id": "tiko_idea",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "My red scarf! Everybody knows my red scarf!"
+  },
+  {
+   "id": "climb",
+   "pause": 5.5
+  },
+  {
+   "id": "flag_line",
+   "text": "Tiko climbed the tallest lamp post, and waved his red scarf like a flag."
+  },
+  {
+   "id": "snap_spot",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Look! Up there! A tiny red flag! That's Tiko's scarf!"
+  },
+  {
+   "id": "run",
+   "pause": 3.0
+  },
+  {
+   "id": "reunion",
+   "pause": 4.5
+  },
+  {
+   "id": "bo_hug",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "We found you! Don't ever get lost again, little buddy!"
+  },
+  {
+   "id": "group_hug",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_apology",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "I'm sorry, Tiko. No more pranks. Well... no more bad pranks."
+  },
+  {
+   "id": "home",
+   "text": "So the three friends rode the bus all the way home. And Bo fell asleep before the very first stop."
+  },
+  {
+   "id": "snore_gag",
+   "pause": 4.0
+  },
+  {
+   "id": "snap_squish",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Bo... you're squishing me. Bo? Okay. I live here now."
+  },
+  {
+   "id": "moral",
+   "text": "Because when you are lost, stay calm, stay put, and let your friends find you."
+  },
+  {
+   "id": "pigeon_end",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Um, Tiko? Why is there a pigeon on my head?"
+  },
+  {
+   "id": "tease",
+   "text": "Next time on Small But Brave. Snow falls on Whisper Forest, and something giant is hiding in it."
+  },
+  {
+   "id": "end",
+   "pause": 5.0
+  }
+ ]
+}

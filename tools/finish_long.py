@@ -140,6 +140,23 @@ def fx(kind):
     if kind == "gulp":
         k = int(.35 * SR); x = np.arange(k) / SR; f = 420 * np.exp(-x * 7) + 90
         return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * x / .35) * .8
+    if kind == "honk":
+        k = int(.45 * SR); x = np.arange(k) / SR
+        sq = np.sign(np.sin(2 * np.pi * 392 * x)) + np.sign(np.sin(2 * np.pi * 494 * x))
+        return lp_fast(sq, 6) * .25 * np.minimum(1, x / .01) * np.minimum(1, (.45 - x) / .05)
+    if kind == "flap":
+        k = int(.7 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 12) * 3
+        return nz * (np.sin(2 * np.pi * 11 * x) > .3) * np.minimum(1, (.7 - x) / .2) * .6
+    if kind == "steam":
+        k = int(1.2 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 4)
+        return nz * .5 * np.minimum(1, x / .03) * np.exp(-x / .6)
+    if kind == "vroom":
+        k = int(1.6 * SR); x = np.arange(k) / SR; f = 55 + 70 * x / 1.6 + 6 * np.sin(2 * np.pi * 9 * x)
+        ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
+        return lp_fast(saw, 20) * .7 * np.minimum(1, x / .1) * np.minimum(1, (1.6 - x) / .4)
+    if kind == "snore":
+        k = int(1.1 * SR); x = np.arange(k) / SR; ph = np.cumsum(70 + 30 * x) / SR
+        return (lp_fast(rng.randn(k), 30) * 3 + (2 * (ph % 1) - 1) * .3) * np.sin(np.pi * x / 1.1) ** 2 * .5
     return np.zeros(10)
 sfxb = np.zeros(n)
 for t, kind in cues["sfx"]:

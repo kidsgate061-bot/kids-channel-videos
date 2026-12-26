@@ -1,7 +1,7 @@
 """Small But Brave: Tiko the hedgehog. Original long-form 3D episodes (16:9), Blender Cycles CPU.
 
 Run:  blender -b -P tools/tiko3d.py -- EPISODE OUT_DIR [RES_PCT=40] [FRAME=0] [STEP=2]
-  EPISODE: cast | storm
+  EPISODE: cast | storm | bear | city
 Recurring cast (same in every episode):
   TIKO  tiny brave hedgehog, red scarf
   BO    big gentle bear, blue cap, Tiko's best friend
@@ -374,7 +374,8 @@ def ep_cast():
 
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep01.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep02.py")).read())
-EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep03.py")).read())
+EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear, "city": ep_city}
 if os.environ.get("DBG"):
     _f = finish; finish = lambda *a, **k: None
 EPISODES[EP]()
