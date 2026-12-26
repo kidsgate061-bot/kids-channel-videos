@@ -1,6 +1,28 @@
-{"source": "ep01_giant_storm.mp4", "tool": "tools/make_teaser.py",
+{
+ "source": "ep01_giant_storm.mp4",
+ "tool": "tools/make_teaser.py",
  "shorts": [
-  {"start": 33.0, "end": 68.6, "title": "Bo vs. the Apple Tree! Funny Bear Fail | Tiko & Friends #shorts", "uplika_post": "post_48f23b460c265de4", "scheduled": "2026-12-26T09:07:00Z"},
-  {"start": 110.8, "end": 148.1, "title": "Can They Stop the Flood?! Tiko & Friends #shorts", "uplika_post": "post_b94dfca5d8688dde", "scheduled": "2026-12-26T16:07:00Z"},
-  {"start": 165.3, "end": 217.6, "title": "The Tiny Hedgehog Saves Everyone! Tiko & Friends #shorts", "uplika_post": "post_4273b93698b2a7f5", "scheduled": "2026-12-27T16:07:00Z"}
- ]}
+  {
+   "start": 33.0,
+   "end": 68.6,
+   "title": "Bo vs. the Apple Tree! Funny Bear Fail | Tiko & Friends #shorts",
+   "uplika_post": "post_48f23b460c265de4",
+   "scheduled": "2026-12-26T09:07:00Z",
+   "youtube_id": "EjlInIPnkVg"
+  },
+  {
+   "start": 110.8,
+   "end": 148.1,
+   "title": "Can They Stop the Flood?! Tiko & Friends #shorts",
+   "uplika_post": "post_b94dfca5d8688dde",
+   "scheduled": "2026-12-26T16:07:00Z"
+  },
+  {
+   "start": 165.3,
+   "end": 217.6,
+   "title": "The Tiny Hedgehog Saves Everyone! Tiko & Friends #shorts",
+   "uplika_post": "post_4273b93698b2a7f5",
+   "scheduled": "2026-12-27T16:07:00Z"
+  }
+ ]
+}
