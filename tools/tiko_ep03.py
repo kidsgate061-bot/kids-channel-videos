@@ -340,7 +340,7 @@ def ep_city():
     for i in range(5): S.lean(a + .5 + i * .35, 25 if i % 2 else 5, 0); B.squash(a + .5 + i * .35, .8 if i % 2 else .9)
     for A in S.arms: kr(A, a + .5, (-90, 0, A["side"] * 10))
     S.face(a + .5, "determined")
-    a = st["bo_stuck"]; cam(a, (93.0, .2, 2.6), None, 36, follow=B, fz=2.4); B.at(a, rz=70); B.face(a, "smirk"); B.squash(a, .88)
+    a = st["bo_stuck"]; cam(a, (94.8, .8, 2.5), None, 30, follow=B, fz=2.2); B.at(a, rz=70); B.face(a, "smirk"); B.squash(a, .88)
     B.squash(nx["bo_stuck"] - .3, .88); B.squash(nx["bo_stuck"] - .15, 1.1); B.at(nx["bo_stuck"] - .15, y=-1.2); sfx(nx["bo_stuck"] - .15, "boing")
     for A in S.arms: kr(A, nx["bo_stuck"], (0, 0, A["side"] * 10))
     a = st["bus_ride"]; bx0, bx1 = 84.0, 118.0
@@ -388,7 +388,7 @@ def ep_city():
     ks(flag, nx["reunion"] - .2, 1); ks(flag, nx["reunion"] - .1, 0); ks(scarf, nx["reunion"] - .1, 0); ks(scarf, nx["reunion"], 1)
     a = st["flag_line"]; tele(T, a, LP[0], LP[1] - .45, 0, z=4.6); cam(a, (LP[0] - 2.0, -1.8, .8), (LP[0], LP[1], 4.8), 24)
     T.wave(a + .5, 1, 5); T.face(a, "happy")
-    a = st["snap_spot"]; tele(B, a, 104.5, .3, 95, z=.12); tele(S, a, 104.0, -.6, 75, z=.12); cam(a, (106.2, -2.4, 1.5), None, 34, follow=S, fz=1.4)
+    a = st["snap_spot"]; tele(B, a, 104.5, .3, 95, z=.12); tele(S, a, 104.0, -.6, 75, z=.12); cam(a, (105.0, -3.0, 1.5), None, 32, follow=S, fz=1.3)
     S.face(a, "shock"); S.face(a + 1.0, "happy"); kr(S.arms[0], a + .4, (0, 0, -150)); B.face(a + 1.5, "happy")
     a = st["run"]; cam(a, (108, -4.5, 2.2), (106, .3, 1.5), 26, tgt2=(113.5, .8, 1.5), t2=nx["run"]); kr(S.arms[0], a, (0, 0, -10))
     B.walk(a + .1, 114.6, .6, 2.8, steps_per_s=5, bounce=.2); S.walk(a + .1, 113.6, -.2, 2.8, steps_per_s=6, bounce=.1)
