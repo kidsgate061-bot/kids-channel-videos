@@ -244,7 +244,7 @@ def ep_bear():
         ks(j, t0 + .5, 1); ks(j, t0 + .58, 0); sfx(t0 + .58, "gulp"); kr(G.head, t0 + .3, (-25, 0, 0)); kr(G.head, t0 + .7, (0, 0, 0))
         ks(G.rig, t0 + .6, (1 + .07 * (k + 1), 1 + .07 * (k + 1), 1)); G.squash(t0 + .62, 1.0) if False else None
     G.face(a + 4.6, "laugh")
-    a = st["bo_hide"]; tele(B, a, 3.6, 6.9, 0, z=-.9); cam(a, (3.0, 1.5, 2.2), (3.6, 6.4, 1.8), 30)
+    a = st["bo_hide"]; tele(B, a, 3.6, 6.9, 0, z=-.9); cam(a, (4.4, 10.6, 3.0), (3.2, 5.0, 1.6), 26)
     kr(B.head, a + .3, (0, 0, -15)); kr(B.head, a + 2, (0, 0, 15)); kr(B.head, nx["bo_hide"], (0, 0, 0)); B.face(a, "scared")
     a = st["bush_gag"]; cam(a, (14.0, 0.0, 4.0), (3.4, 5.2, 2.4), 22); B.face(a, "scared")
     B.at(a + .6, z=-.9); B.at(a + .9, z=.5); B.face(a + 1.0, "happy"); B.at(a + 1.7, z=.5); B.face(a + 1.75, "shock"); B.at(a + 1.95, z=-.9)
@@ -274,7 +274,7 @@ def ep_bear():
     a = st["grumble_bet"]; cam(a, (-.6, -1.0, 5.0), None, 30, follow=G, fz=2.3); kr(G.head, a + .3, (10, 12, 0)); G.lean(a, 12, 0); G.lean(nx["grumble_bet"], 0, 0); G.face(a, "smirk")
     # the secret plan (behind Tiko's house)
     a = st["trick_plan"]; tele(T, a, -4.0, 8.6, 180); tele(B, a, -3.0, 9.3, 150); tele(S, a, -5.0, 9.4, -150)
-    cam(a, (-4, 12.5, 1.6), (-4, 8.9, .9), 32, loc2=(-4, 12, 1.4), t2=nx["trick_plan"])
+    cam(a, (-4, 10.9, 3.4), (-4, 9.0, .9), 24, loc2=(-4, 10.6, 3.0), t2=nx["trick_plan"])
     for ch in (B, S): ch.lean(a, 14, 0)
     T.face(a, "smirk"); B.face(a, "happy"); S.face(a, "neutral")
     kr(T.arms[0], a + 1, (0, 0, -90)); kr(T.arms[0], a + 2.5, (0, 0, -10))
