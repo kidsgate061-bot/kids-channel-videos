@@ -1,6 +1,33 @@
-{"source": "ep03_giant_city.mp4", "tool": "tools/make_teaser.py",
+{
+ "source": "ep03_giant_city.mp4",
+ "tool": "tools/make_teaser.py",
  "shorts": [
-  {"start": 18.7, "end": 59.8, "file": "ep3_short1_prank.mp4", "top": "SNAP'S PRANK GOES WRONG!", "title": "Snap's Prank Goes WRONG! Tiko Drives Away | Tiko & Friends #shorts"},
-  {"start": 94.9, "end": 125.0, "file": "ep3_short2_pigeons.mp4", "top": "TIKO VS. CITY PIGEONS!", "title": "Tiko vs. the City Pigeons! Funny Hedgehog | Tiko & Friends #shorts"},
-  {"start": 146.9, "end": 171.3, "file": "ep3_short3_bus.mp4", "top": "BO IS STUCK IN THE BUS!", "title": "Bo Is STUCK in the Bus Door! Funny Bear | Tiko & Friends #shorts"}
- ]}
+  {
+   "start": 18.7,
+   "end": 59.8,
+   "file": "ep3_short1_prank.mp4",
+   "top": "SNAP'S PRANK GOES WRONG!",
+   "title": "Snap's Prank Goes WRONG! Tiko Drives Away | Tiko & Friends #shorts",
+   "uplika_post": "post_da314cf1439d6e6f",
+   "scheduled": "2026-12-28T16:07:00Z"
+  },
+  {
+   "start": 94.9,
+   "end": 125.0,
+   "file": "ep3_short2_pigeons.mp4",
+   "top": "TIKO VS. CITY PIGEONS!",
+   "title": "Tiko vs. the City Pigeons! Funny Hedgehog | Tiko & Friends #shorts",
+   "uplika_post": "post_4520547fbc68a9c5",
+   "scheduled": "2026-12-29T09:07:00Z"
+  },
+  {
+   "start": 146.9,
+   "end": 171.3,
+   "file": "ep3_short3_bus.mp4",
+   "top": "BO IS STUCK IN THE BUS!",
+   "title": "Bo Is STUCK in the Bus Door! Funny Bear | Tiko & Friends #shorts",
+   "uplika_post": "post_839eccc41bfcf8e8",
+   "scheduled": "2026-12-29T13:07:00Z"
+  }
+ ]
+}
