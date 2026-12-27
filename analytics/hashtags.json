@@ -1,0 +1,8 @@
+{
+ "checked": "2026-12-27",
+ "source": "Top-viewed kids cartoon videos and Shorts on YouTube, last 7 days, all countries",
+ "trending_seen": {"#cartoon": "many videos with 2-9M views", "#kids": "8M+ views", "#shorts": "most top Shorts", "#forkids": "2.8M views", "#funny": "2.5M views", "#viral": "2.6M views", "#cute": "8M+ views (baby content, skipped as off-topic)"},
+ "long_videos": ["#storiesforkids", "#bedtimestory", "#cartoon", "#kids", "#forkids", "#3danimation", "#tikoandfriends"],
+ "shorts": ["#shorts", "#cartoon", "#kids", "#funny", "#forkids", "#viral", "#tikoandfriends"],
+ "rules": "7 or fewer hashtags; first 3 show above the title; only tags that match the video; re-check every morning"
+}
