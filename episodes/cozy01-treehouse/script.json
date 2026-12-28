@@ -1,0 +1,138 @@
+{
+ "title": "The Tiny Treehouse That Saved Our Orchard 🍓",
+ "audience": "general (not made for kids)",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Every autumn, the storm took everything Tiko and Bo had grown. This year, they had a plan."
+  },
+  {
+   "id": "title",
+   "pause": 3.0
+  },
+  {
+   "id": "orchard",
+   "text": "At the edge of Whisper Forest, two friends looked after a little berry orchard. Every bush, every branch, every berry."
+  },
+  {
+   "id": "orchard_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "crows",
+   "text": "But every autumn, the crows came. And after the crows, the storm."
+  },
+  {
+   "id": "bo_sad",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Last year we didn't save a single basket, Tiko."
+  },
+  {
+   "id": "sad_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "tiko_idea",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Then this year, we watch from up high. We build a lookout. Right there, in the old oak tree."
+  },
+  {
+   "id": "plan_beat",
+   "pause": 2.0
+  },
+  {
+   "id": "build1",
+   "text": "So they built. Bo carried the heavy beams. Tiko measured, and sawed, and hammered."
+  },
+  {
+   "id": "build_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "build2",
+   "text": "Board by board. Day after day. Until, on the very last evening of autumn..."
+  },
+  {
+   "id": "tiko_door",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "A round red door. Now it's a home."
+  },
+  {
+   "id": "door_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "storm_come",
+   "text": "That night, the sky turned grey. The wind began to whistle. And from the treehouse window, Tiko saw them first."
+  },
+  {
+   "id": "tiko_bell",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Crows! Bo, the blankets! Now!"
+  },
+  {
+   "id": "bell_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "cover",
+   "text": "Bo ran from bush to bush, covering every one. Tiko rang the little bell, and the crows flew away into the dark."
+  },
+  {
+   "id": "cover_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "storm",
+   "text": "Then the storm arrived. The old oak swayed. The treehouse creaked. But it held."
+  },
+  {
+   "id": "storm_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "morning",
+   "text": "In the morning, the forest was quiet. Bo lifted the first blanket... and gasped."
+  },
+  {
+   "id": "bo_happy",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Tiko! They're all safe! Every single berry!"
+  },
+  {
+   "id": "joy_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "share",
+   "text": "There were so many berries that they filled basket after basket, and shared them with every neighbour in the forest."
+  },
+  {
+   "id": "share_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "ending",
+   "text": "And when the first snow began to fall, two friends sat in their little treehouse, with warm tea, and a whole winter of berries."
+  },
+  {
+   "id": "bo_end",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Best idea you ever had, little friend."
+  },
+  {
+   "id": "end",
+   "pause": 3.5
+  }
+ ]
+}

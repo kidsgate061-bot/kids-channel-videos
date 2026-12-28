@@ -15,7 +15,20 @@ def pick(c, *names):
                 b = keys[0][:-2]; return np.dstack([c[b + "." + a], c[b + "." + b2], c[b + "." + c3]])
     raise KeyError(names)
 
+from PIL import ImageFilter
+def cozy(a):
+    """Warm film grade for the cozy stories (GRADE=cozy): soft highlight shoulder, bloom, warm tint, vignette."""
+    a = np.maximum(a, 0); a = a * 1.08 / (1 + a * .18)                        # soft shoulder, no clipped skies
+    hi = np.clip(a - .75, 0, None); h, w = a.shape[:2]
+    b = np.asarray(Image.fromarray((np.clip(hi, 0, 4) * 60).astype(np.uint8)).filter(ImageFilter.GaussianBlur(w / 90)), np.float32) / 60
+    a = a + b * .35
+    lum = a @ np.float32([.2126, .7152, .0722]); a = lum[..., None] + (a - lum[..., None]) * 1.12   # a little richer colour
+    a = a * np.float32([1.04, 1.0, .93]) + np.float32([.006, .004, 0])                              # golden warmth, lifted shadows
+    y, x = np.mgrid[0:h, 0:w]; r = ((x / w - .5) ** 2 + (y / h - .5) ** 2 * .6) * 2.2
+    return a * np.clip(1 - r * .35, .6, 1)[..., None]
+GRADE = os.environ.get("GRADE")
 def srgb(a):
+    if GRADE == "cozy": a = cozy(a)
     a = np.clip(a, 0, 1); return np.where(a <= .0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - .055)
 
 def run(d, keep=False):

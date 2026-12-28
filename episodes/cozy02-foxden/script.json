@@ -1,0 +1,144 @@
+{
+ "title": "He Dug Through the Snow All Night So She Could Stay Warm ❄️🦊",
+ "audience": "general (not made for kids)",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "He never told her how cold that winter really was. He just made sure she never felt it."
+  },
+  {
+   "id": "title",
+   "pause": 3.0
+  },
+  {
+   "id": "autumn",
+   "text": "In a cozy den under the roots of a great pine tree, lived two foxes. Rusty, and Fern. And this spring, their first little cubs would be born."
+  },
+  {
+   "id": "fern_smile",
+   "who": "fern",
+   "voice": "af_bella",
+   "text": "Do you think they'll have your ears, Rusty?"
+  },
+  {
+   "id": "rusty_smile",
+   "who": "rusty",
+   "voice": "am_michael",
+   "text": "I hope they have your smile."
+  },
+  {
+   "id": "love_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "winter",
+   "text": "Then winter came early. Fern grew tired, and needed to rest. So Rusty took care of everything."
+  },
+  {
+   "id": "care_beat",
+   "pause": 2.0
+  },
+  {
+   "id": "moss",
+   "text": "He gathered the softest moss for her bed."
+  },
+  {
+   "id": "moss_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "wood",
+   "text": "He carried firewood through the snow, even when his paws were frozen."
+  },
+  {
+   "id": "wood_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "soup",
+   "text": "And every evening, he cooked a warm berry soup, and tucked a blanket around her."
+  },
+  {
+   "id": "fern_thanks",
+   "who": "fern",
+   "voice": "af_bella",
+   "text": "You're tired too, Rusty. You should rest."
+  },
+  {
+   "id": "rusty_fine",
+   "who": "rusty",
+   "voice": "am_michael",
+   "text": "I'm fine. You just keep those little ones warm."
+  },
+  {
+   "id": "soup_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "blizzard",
+   "text": "Then, one night, the biggest blizzard of the winter came. Snow piled up against the den. Higher. And higher. Until the door was nearly closed."
+  },
+  {
+   "id": "snow_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "dig",
+   "text": "Rusty went out into the storm. All night long he dug, and dug, so the warm air would stay inside, and Fern would never know."
+  },
+  {
+   "id": "dig_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "dawn",
+   "text": "When the sun rose, Rusty was covered in snow, and shivering. But the doorway was clear."
+  },
+  {
+   "id": "dawn_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "spring",
+   "text": "Weeks later, spring arrived. The snow melted. Flowers opened. And inside the den, two tiny cubs opened their eyes for the very first time."
+  },
+  {
+   "id": "cubs_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "fern_know",
+   "who": "fern",
+   "voice": "af_bella",
+   "text": "I heard you, you know. That night. Digging in the snow."
+  },
+  {
+   "id": "rusty_shy",
+   "who": "rusty",
+   "voice": "am_michael",
+   "text": "You weren't supposed to know."
+  },
+  {
+   "id": "fern_love",
+   "who": "fern",
+   "voice": "af_bella",
+   "text": "That's why I love you."
+  },
+  {
+   "id": "family_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "ending",
+   "text": "Some love is loud. But the strongest love, is the kind that works quietly, all night long, in the snow."
+  },
+  {
+   "id": "end",
+   "pause": 3.5
+  }
+ ]
+}

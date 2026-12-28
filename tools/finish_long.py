@@ -56,6 +56,8 @@ MOOD = {   # (bpm, chord roots/qualities as midi triads, style)
     "triumph": (104, [[60, 64, 67], [65, 69, 72], [67, 71, 74], [60, 64, 67]], "fanfare"),
     "funny":   (140, [[60, 64, 67], [62, 65, 69], [64, 67, 71], [65, 69, 72]], "bounce"),
     "sneaky":  (92, [[57, 60, 64], [58, 61, 65], [57, 60, 64], [56, 59, 63]], "pizz"),
+    "cozy":    (76, [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], "rise"),
+    "tender":  (70, [[53, 57, 60], [60, 64, 67], [57, 60, 64], [55, 59, 62]], "piano"),
 }
 mus = np.zeros(n)
 moods = sorted(cues["moods"]) + [[T + .5, "end"]]
@@ -157,6 +159,39 @@ def fx(kind):
     if kind == "snore":
         k = int(1.1 * SR); x = np.arange(k) / SR; ph = np.cumsum(70 + 30 * x) / SR
         return (lp_fast(rng.randn(k), 30) * 3 + (2 * (ph % 1) - 1) * .3) * np.sin(np.pi * x / 1.1) ** 2 * .5
+    if kind == "chime":
+        k = int(2.5 * SR); x = np.arange(k) / SR
+        return sum(np.sin(2 * np.pi * f * x) * np.exp(-x * (2 + j)) * a for j, (f, a) in enumerate(((1046, .5), (1318, .35), (1568, .3), (2093, .15)))) * .6
+    if kind == "bell":
+        k = int(1.6 * SR); x = np.arange(k) / SR
+        return (np.sin(2 * np.pi * 880 * x) + .6 * np.sin(2 * np.pi * 2210 * x) + .3 * np.sin(2 * np.pi * 3520 * x)) * np.exp(-x * 3) * .45
+    if kind == "hammer":
+        k = int(.35 * SR); x = np.arange(k) / SR
+        return (np.sin(2 * np.pi * 420 * x) * np.exp(-x * 30) + rng.randn(k) * np.exp(-x * 60) * .5) * .8
+    if kind == "pop":
+        k = int(.2 * SR); x = np.arange(k) / SR; f = 600 * np.exp(-x * 20) + 200
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 25) * .7
+    if kind == "caw":
+        k = int(.45 * SR); x = np.arange(k) / SR; f = 520 + 120 * np.sin(np.pi * x / .45)
+        ph = np.cumsum(f) / SR; saw = 2 * (ph % 1) - 1
+        return lp_fast(saw + rng.randn(k) * .6, 5) * np.sin(np.pi * x / .45) ** .5 * .45
+    if kind == "creak":
+        k = int(1.2 * SR); x = np.arange(k) / SR; f = 90 + 40 * np.sin(2 * np.pi * .7 * x)
+        ph = np.cumsum(f) / SR
+        return (2 * (ph % 1) - 1) * (np.sin(2 * np.pi * 28 * x) > 0) * np.sin(np.pi * x / 1.2) * .25
+    if kind == "wind":
+        k = int(4.0 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 25) * 5
+        return nz * (.5 + .5 * np.sin(2 * np.pi * .35 * x)) * np.minimum(1, x / .8) * np.minimum(1, (4 - x) / 1.0) * .6
+    if kind == "crunch":
+        k = int(.3 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 6)
+        return nz * (rng.rand(k) > .7) * np.exp(-x * 12) * .6
+    if kind == "birds":
+        k = int(2.0 * SR); out = np.zeros(k)
+        for j in range(4):
+            s0 = int(rng.rand() * 1.4 * SR); m = int(.12 * SR); x = np.arange(m) / SR
+            f = 2600 + 900 * np.sin(2 * np.pi * (14 + 6 * rng.rand()) * x)
+            out[s0:s0 + m] += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * x / .12) * .25
+        return out
     return np.zeros(10)
 sfxb = np.zeros(n)
 for t, kind in cues["sfx"]:

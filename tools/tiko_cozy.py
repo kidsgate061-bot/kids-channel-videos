@@ -1,0 +1,523 @@
+# Cozy stories (2-3 min, family audience): "The Tiny Treehouse That Saved Our Orchard" and
+# "He Dug Through the Snow All Night So She Could Stay Warm". exec'd by tiko3d.py after tiko_ep01-03
+# (shares cam, Pigeon, text, show, ...). Shot timing follows WORK/timing.json from tools/narrate.py.
+
+def _timing(folder):
+    here = os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])))
+    sj = json.load(open(os.path.join(here, "episodes", folder, "script.json")))
+    tm = json.load(open(os.path.join(OUT, "timing.json"))); L = tm["lines"]; END = tm["duration"] + 1.0
+    ids = [l["id"] for l in sj["lines"]]; who = {l["id"]: l.get("who") for l in sj["lines"]}
+    st = {k: L[i]["start"] for i, k in enumerate(ids)}; en = {k: L[i]["end"] for i, k in enumerate(ids)}
+    nx = {k: (L[i + 1]["start"] if i + 1 < len(L) else END) for i, k in enumerate(ids)}; st[ids[0]] = 0
+    return st, en, nx, who, END
+
+def sk(o, t, f):
+    if "s0" not in o: o["s0"] = list(o.scale)
+    ks(o, t, tuple(v * f for v in o["s0"]))
+
+def ccam(t, loc, tgt, lens=35, fstop=2.8, **k):
+    """cam() with cinematic depth of field focused on the target."""
+    o = cam(t, loc, tgt, lens, **k)
+    o.data.dof.use_dof = True; o.data.dof.focus_object = o.constraints[0].target; o.data.dof.aperture_fstop = fstop
+    o.data.dof.aperture_blades = 6
+    return o
+
+def golden_lights(sun_e=3.0, col=(1, .82, .6), fill=220, fill_col=(.6, .75, 1)):
+    s = bpy.data.lights.new("sun", "SUN"); s.energy = sun_e; s.angle = math.radians(6); s.color = col
+    so = bpy.data.objects.new("sun", s); sc.collection.objects.link(so)
+    so.rotation_euler = (math.radians(68), math.radians(8), math.radians(-55))
+    f = bpy.data.lights.new("fill", "AREA"); f.energy = fill; f.size = 14; f.color = fill_col
+    fo = bpy.data.objects.new("fill", f); sc.collection.objects.link(fo); fo.visible_camera = False
+    fo.location = (6, -14, 8); fo.rotation_euler = (math.radians(55), 0, math.radians(20))
+    return s, f
+
+def sky(col, strength=1.0):
+    """Painted gradient sky: warm glow at the horizon, deeper colour overhead, tinted by the weather colour."""
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; nt = w.node_tree
+    bg = nt.nodes["Background"]; bg.inputs["Strength"].default_value = strength
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    ramp = nt.nodes.new("ShaderNodeValToRGB"); nt.links.new(sep.outputs["Z"], ramp.inputs[0]); e = ramp.color_ramp.elements
+    e[0].position = 0.0; e[0].color = (1.35, 1.1, .85, 1); e[1].position = .45; e[1].color = (.55, .75, 1.15, 1)
+    tint = nt.nodes.new("ShaderNodeMixRGB"); tint.blend_type = "MULTIPLY"; tint.inputs[0].default_value = 1
+    nt.links.new(ramp.outputs[0], tint.inputs[1]); tint.inputs[2].default_value = (*col, 1)
+    nt.links.new(tint.outputs[0], bg.inputs["Color"])
+    return bg, tint
+
+def grass_patch(center, size, count=40000, col=(.3, .55, .14), length=.18):
+    """Hair-particle grass on a patch around the action, so close shots have real blades."""
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(center[0], center[1], .005)); p = bpy.context.object
+    p.scale = (size[0], size[1], 1); bpy.ops.object.transform_apply(scale=True)
+    m = mat(col, .8); p.data.materials.append(m); p.data.materials.append(mat((col[0] * 1.15, col[1] * 1.1, col[2]), .7))
+    ps = p.modifiers.new("g", "PARTICLE_SYSTEM").particle_system; s = ps.settings
+    s.type = "HAIR"; s.count = count; s.hair_length = length; s.emit_from = "FACE"; s.use_even_distribution = True
+    s.child_type = "INTERPOLATED"; s.rendered_child_count = 4; s.child_percent = 1
+    s.roughness_2 = .25; s.roughness_endpoint = .1; s.length_random = .6
+    s.root_radius = 1; s.tip_radius = 0; s.radius_scale = .012; s.material = 2; s.render_step = 2
+    return p
+
+def ground(size, col, loc=(0, 0, 0)):
+    """Ground with soft colour variation (patchy grass / drifted snow) instead of a flat colour."""
+    bpy.ops.mesh.primitive_plane_add(size=size, location=loc); g = bpy.context.object
+    m = bpy.data.materials.new("ground"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = .9
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = .18; nz.inputs["Detail"].default_value = 6
+    r = nt.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements
+    e[0].position = .35; e[0].color = (col[0] * .75, col[1] * .8, col[2] * .7, 1); e[1].position = .7; e[1].color = (min(1, col[0] * 1.2), min(1, col[1] * 1.12), col[2], 1)
+    nt.links.new(nz.outputs["Fac"], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"])
+    g.data.materials.append(m)
+    return g
+
+def furify(ch, cols, length):
+    _mark_fur(ch, cols)
+    for o in bpy.data.objects:
+        if o.get("fur_ok") and _is_desc(o, ch.root) and not o.modifiers.get("fur"):
+            fur(o, length * o["fur_ok"] * (.45 if _is_desc(o, ch.head) else 1), count=900 if max(o.dimensions) < .5 else 1600)
+
+def snowfall(t0, t1, center, size=30, rate=900, flake=.035, name="snow"):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=flake, location=(0, 0, -300)); fl = bpy.context.object
+    assign(fl, mat((1, 1, 1), .4, emit=.25)); fl.name = name + "_flake"
+    bpy.ops.mesh.primitive_plane_add(size=size, location=(center[0], center[1], center[2] + 9)); em = bpy.context.object
+    em.name = name; em.visible_camera = False; em.visible_shadow = False
+    m = em.modifiers.new("p", "PARTICLE_SYSTEM"); s = m.particle_system.settings
+    s.count = int(rate * (t1 - t0 + 6)); s.frame_start = F(t0 - 6); s.frame_end = F(t1); s.lifetime = F(7)
+    s.emit_from = "FACE"; s.normal_factor = 0; s.object_align_factor[2] = -1.4
+    s.effector_weights.gravity = 0; s.brownian_factor = .15; s.render_type = "OBJECT"; s.instance_object = fl
+    s.particle_size = 1; s.size_random = .5; s.use_rotations = False
+    em.show_instancer_for_render = False
+    return em
+
+def berry_bush(loc, s=1.0, berries=10, seed=0, parent=None):
+    e = empty(loc, parent); r = random.Random(seed)
+    for dx, dy, dz, rr in [(0, 0, .55, .62), (-.45, .1, .4, .45), (.45, -.05, .42, .48), (0, .2, .85, .4)]:
+        sphere((dx * s, dy * s, dz * s), (rr * s, rr * s, rr * s * .85), (.12 + r.random() * .05, .42, .12), e, seg=14, rough=.85)
+    for i in range(berries):
+        a = r.uniform(0, 6.28); z = r.uniform(.3, .95)
+        sphere((math.cos(a) * .6 * s, -abs(math.sin(a)) * .55 * s - .05, z * s), (.07 * s,) * 3, (.85, .08, .18), e, seg=8, rough=.25)
+    return e
+
+def basket(loc, parent=None, full=True):
+    e = empty(loc, parent)
+    cyl((0, 0, .14), .22, .28, (.62, .42, .2), parent=e, verts=16)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.2, minor_radius=.02, location=(0, 0, .38), rotation=(math.radians(90), 0, 0))
+    h = bpy.context.object; assign(h, mat((.5, .32, .14), .6)); h.parent = e
+    if full:
+        for i in range(9):
+            a = i * .7; rr = .1 if i < 6 else 0
+            sphere((math.cos(a) * rr, math.sin(a) * rr, .3 + (.04 if i >= 6 else 0)), (.07,) * 3, (.85, .08, .18), e, seg=8, rough=.25)
+    return e
+
+class Crow(Pigeon):
+    def __init__(self, loc, parent=None, rz=0):
+        super().__init__(loc, parent, rz)
+        for o in bpy.data.objects:
+            if _is_desc(o, self.root) and o.type == "MESH" and o.data.materials:
+                c = o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
+                if c[0] > .25 and c[2] > .25 and c[0] < .8: assign(o, mat((.06, .06, .08), .35))
+
+# ============================================================== 1. THE TINY TREEHOUSE
+def ep_treehouse():
+    st, en, nx, who, END = _timing("cozy01-treehouse")
+    bg, TINT = sky((.55, .72, .95), 1.0); sun, fill = golden_lights(3.2)
+    GOLD, GREY, NIGHT, MORN, SNOWEVE = ((.95, .7, .45), 1.0, 3.0, (1, .78, .55)), ((.35, .4, .48), .6, .9, (.8, .85, 1)), \
+        ((.08, .1, .18), .35, .25, (.6, .7, 1)), ((.75, .85, 1), 1.1, 3.4, (1, .92, .8)), ((.45, .42, .6), .7, 1.0, (1, .7, .5))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["storm_come"], GOLD); weather(st["storm_come"] + 3, GREY); span(st["cover"], st["storm"], GREY)
+    span(st["storm"], st["morning"], NIGHT); span(st["morning"], st["ending"], MORN); span(st["ending"], END + 1, SNOWEVE)
+    span(0, st["title"], GREY); span(st["title"], st["orchard"], GOLD)  # hook opens on last year's storm
+    weather(st["orchard"], GOLD)
+
+    # --- set: meadow, orchard rows, the old oak, forest behind
+    OAK = (8.5, 5.0)
+    ground(160, (.32, .52, .16)); grass_patch((0, -2), (26, 16)); grass_patch((OAK[0], OAK[1] - 2), (10, 8), 12000)
+    random.seed(5)
+    for i in range(46):
+        x, y = random.uniform(-40, 40), random.uniform(14, 45)
+        tree(x, y, random.uniform(1.0, 1.9), (.25 + random.random() * .25, .38 + random.random() * .12, .08))   # autumn colours
+    BUSH = [(-6 + c * 2.6, -3 + r * 2.4) for r in range(3) for c in range(6)]
+    bushes = [berry_bush((x, y, 0), .9, seed=i) for i, (x, y) in enumerate(BUSH)]
+    for i in range(60):
+        x, y = random.uniform(-14, 14), random.uniform(-8, 12)
+        sphere((x, y, .03), (.12, .07, .02), random.choice([(.9, .45, .1), (.8, .25, .08), (.95, .7, .15)]), seg=6)   # fallen leaves
+    oak = empty((*OAK, 0)); cyl((0, 0, 4.5), .95, 9.0, (.33, .22, .13), parent=oak, verts=18)
+    for rx, ry, h, ln in ((40, 0, 7.2, 3.2), (-35, 20, 7.8, 2.8), (10, -45, 8.2, 2.4)):
+        b = cyl((0, 0, h), .32, ln, (.33, .22, .13), rot=(math.radians(rx), math.radians(ry), 0), parent=oak, verts=10); b.location.x += math.sin(math.radians(ry)) * ln * .4
+    for dx, dy, dz, r in [(0, 0, 8.4, 3.6), (-2.8, .5, 7.2, 2.6), (2.9, -.4, 7.4, 2.7), (0, 2, 9.6, 2.4), (-1.5, -1.6, 9.0, 2.2), (1.8, 1.8, 6.8, 2.2)]:
+        sphere((dx, dy + .8, dz + 3.4), (r, r, r * .8), (.85, .45, .12) if dz > 8 else (.75, .55, .15), oak, seg=24, rough=.85)
+    # treehouse, built piece by piece (each piece pops in during the build montage)
+    TH = (OAK[0] - .4, OAK[1] - 1.2, 4.3)
+    th = empty(TH); pieces = []
+    pieces.append(cube((0, 0, 0), (1.8, 1.5, .08), (.62, .42, .22), th, bevel=.02))                       # floor
+    for sx in (-1, 1): pieces.append(cyl((sx * 1.6, -1.3, -2.15), .09, 4.3, (.55, .36, .18), parent=th, verts=8))   # stilts
+    for k in range(6): pieces.append(cube((-1.5 + k * .6, -1.48, .55), (.27, .05, .5), (.7, .48, .26) if k % 2 else (.64, .43, .23), th, bevel=.015))
+    for sx in (-1, 1): pieces.append(cube((sx * 1.75, 0, .55), (.05, 1.45, .5), (.66, .45, .24), th, bevel=.015))
+    pieces.append(cube((0, 1.45, .55), (1.75, .05, .5), (.66, .45, .24), th, bevel=.015))
+    pieces.append(cube((0, -.05, 1.55), (1.75, 1.45, .5), (.68, .47, .25), th, bevel=.02))                # upper walls
+    roof = cone((0, -.05, 2.55), 2.6, 0, 1.4, (.75, .22, .12), parent=th, verts=4); roof.rotation_euler.z = math.radians(45); pieces.append(roof)
+    win = cube((-.9, -1.53, 1.6), (.35, .03, .3), (1, .8, .45), th, bevel=0); win.data.materials[0] = mat((1, .8, .45), .5, emit=0)
+    winlit = cube((-.9, -1.54, 1.6), (.34, .03, .29), (1, .75, .35), th, bevel=0); assign(winlit, mat((1, .72, .32), .5, emit=2.2)); sk(winlit, 0, 1)
+    pieces.append(win); sk(winlit, 0, 0)
+    door = cyl((.6, -1.53, 1.45), .42, .06, (.85, .1, .1), rot=(math.radians(90), 0, 0), parent=th, verts=24); ks(door, 0, 0)
+    knob = sphere((.85, -1.58, 1.45), (.05,) * 3, (1, .8, .2), th, seg=8); sk(knob, 0, 0)
+    bell = empty((1.55, -1.55, 2.1), th); cone((0, 0, -.12), .12, .05, .22, (1, .78, .2), parent=bell, verts=12); ks(bell, 0, 0)
+    lamp = bpy.data.lights.new("lamp", "POINT"); lamp.energy = 0; lamp.color = (1, .7, .35); lamp.shadow_soft_size = .4
+    lo = bpy.data.objects.new("lamp", lamp); sc.collection.objects.link(lo); lo.parent = th; lo.location = (0, 0, 1.4)
+    def lampk(t, e): lamp.energy = e; lamp.keyframe_insert("energy", frame=F(t))
+    pieces.append(cube((0, -2.05, 0), (1.8, .58, .08), (.58, .4, .2), th, bevel=.02))                     # porch
+    for k in range(5): pieces.append(cyl((-1.7 + k * .85, -2.6, .35), .05, .7, (.55, .36, .18), parent=th, verts=8))   # railing posts
+    PS = [tuple(p.scale) for p in pieces]
+    for p in pieces: ks(p, 0, 0)
+    # tea cups and a small table inside the window, for the ending
+    cups = [cyl((x, -2.45, .15), .08, .14, (.95, .95, .9), parent=th, verts=12) for x in (-.35, .05)]
+    for c in cups: ks(c, 0, 0)
+    blankets = []
+    for i, (x, y) in enumerate(BUSH):
+        b = sphere((x, y, .55), (1.05, 1.0, .85), random.choice([(.85, .3, .3), (.3, .5, .85), (.95, .75, .3), (.5, .75, .4)]), seg=16, rough=.9)
+        ks(b, 0, 0); blankets.append(b)
+    baskets = [basket((-3 + i * .7, -6.2, 0)) for i in range(6)]
+    for b in baskets: ks(b, 0, 0)
+    crows = [Crow((-8 + k * 3.2, -1 + (k % 2) * 2.5, 30), rz=random.uniform(-40, 40)) for k in range(6)]
+    snowfall(st["ending"], END + 1, (OAK[0] - 4, 0, 0), size=40, rate=600)
+
+    T = Tiko((-2, -6, 0), .9); B = Bo((0, -6, 0), 1.0)
+    C = {"tiko": T, "bo": B}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in (T, B): ch.face(0, "neutral")
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def build(t, idx, dur=.35):
+        for k, i in enumerate(idx):
+            ks(pieces[i], t + k * dur - .01, 0); ks(pieces[i], t + k * dur + dur * .6, tuple(v * 1.08 for v in PS[i])); ks(pieces[i], t + k * dur + dur, PS[i])
+            sfx(t + k * dur, "bonk")
+    def wind_tree(t0, t1, amp=3):
+        k, i = t0, 0
+        while k < t1: kr(oak, k, (amp if i % 2 else -amp * .6, amp * .5 if i % 3 else 0, 0)); k += .7; i += 1
+        kr(oak, t1, (0, 0, 0))
+
+    # ---- hook: last year's storm flattens the orchard; Tiko and Bo watch from the doorway of the hollow
+    a = 0; tele(T, a, -1.0, -7.2, 160); tele(B, a, .6, -7.0, 190); T.face(a, "sad"); B.face(a, "sad")
+    wind_tree(0, nx["hook"], 4)
+    for i, bsh in enumerate(bushes): kr(bsh, .5 + i * .05, (0, 0, 0)); kr(bsh, 1.2 + i * .05, (18, 0, 0)); kr(bsh, st["orchard"] - .05, (18, 0, 0)); kr(bsh, st["orchard"], (0, 0, 0))
+    ccam(a, (-.3, -12.5, 1.4), (-.2, -2, 1.6), 30, loc2=(-.3, -11.2, 1.5), t2=nx["hook"]); sfx(.2, "rumble"); sfx(2.0, "whoosh")
+    # title
+    t1 = text("The Tiny Treehouse", (-200, 0, 3.4), 1.25, (1, .82, .45), emit=.6)
+    t2 = text("that saved our orchard", (-200, 0, 1.7), 1.0, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-200, -12, 2.8), (-200, 0, 2.6), 35, fstop=8, loc2=(-200, -10.8, 2.8), t2=nx["title"])
+
+    # ---- the orchard in golden light
+    a = st["orchard"]; tele(T, a, -3.3, -.6, 20); tele(B, a, -.6, .1, -20); T.face(a, "happy"); B.face(a, "happy")
+    ccam(a, (-12, -16, 5.5), (-1, 0, 1.0), 30, fstop=5.6, loc2=(-8, -14, 4.2), tgt2=(0, 0, 1.0), t2=nx["orchard"])
+    a = st["orchard_beat"]; ccam(a, (-1.6, -4.6, 1.2), None, 45, follow=T, fz=.75, fstop=2.0)
+    T.walk(a, -2.6, -1.4, 1.2, bounce=.05); T.look(a + 1.3, 15, -20); T.face(a + 1.4, "happy")
+    kr(T.arms[1], a + 1.5, (-70, 0, 20)); kr(T.arms[1], nx["orchard_beat"], (0, 0, 10))
+    # ---- crows, last year
+    a = st["crows"]; ccam(a, (-1, -14, 2.5), (-1, 0, 4), 26, fstop=5.6, tgt2=(-1, 0, 1.2), t2=nx["crows"])
+    for k, cr in enumerate(crows):
+        x, y = BUSH[k * 3][0], BUSH[k * 3][1]
+        kl(cr.root, a - 1 / FPS, (x - 6, y + 10, 12)); kl(cr.root, a + .3 + k * .2, (x - 6, y + 10, 12)); kl(cr.root, a + 1.8 + k * .2, (x, y - .2, 1.25))
+        cr.flap(a + .3 + k * .2, a + 1.9 + k * .2); cr.peck(a + 2.3 + k * .1); cr.peck(a + 3.0 + k * .1)
+        kl(cr.root, st["bo_sad"] - .02, (x, y - .2, 1.25)); kl(cr.root, st["bo_sad"], (0, 0, 40))
+    sfx(a + .6, "caw"); sfx(a + 1.4, "caw")
+    a = st["bo_sad"]; tele(B, a, -.6, -4.4, -10); tele(T, a, -1.9, -4.6, 25); B.face(a, "sad"); T.face(a, "sad")
+    ccam(a, (-.1, -7.6, 2.0), None, 45, follow=B, fz=2.0, fstop=2.0); B.look(a + .2, 15, 0)
+    kr(B.rig, a + .3, (8, 0, 0))
+    a = st["sad_beat"]; ccam(a, (-3.6, -7.2, 1.1), None, 50, follow=T, fz=.7, fstop=1.8)
+    T.look(a, 18, 10); kr(B.rig, a, (8, 0, 0))
+    a = st["tiko_idea"]; T.face(a, "determined"); T.look(a, -20, -45); T.at(a, rz=-40)
+    ccam(a, (-3.0, -7.5, .8), None, 42, follow=T, fz=.8, fstop=2.2); kr(B.rig, a + .5, (0, 0, 0)); B.face(a + 1.5, "neutral")
+    T.wave(a + 2.0, 1, 2)
+    a = st["plan_beat"]; ccam(a, (2, -9, 2.0), (OAK[0], OAK[1], 4.5), 28, fstop=4, tgt2=(OAK[0], OAK[1], 6.0), t2=nx["plan_beat"])
+    B.face(a, "happy"); B.look(a, -25, -30); sfx(a + .3, "chime")
+    # ---- build montage
+    a = st["build1"]; tele(T, a, OAK[0] - 2.6, OAK[1] - 3.2, 10); tele(B, a, OAK[0] + 1.4, OAK[1] - 3.4, -20)
+    ccam(a, (OAK[0] - 4, OAK[1] - 11, 4.0), (TH[0], TH[1], 3.0), 30, fstop=5.6, loc2=(OAK[0] - 2.5, OAK[1] - 10, 4.5), t2=nx["build1"])
+    beam = cube((0, 0, 2.2), (.12, 1.4, .12), (.6, .4, .2), B.rig, bevel=.01); sk(beam, 0, 0); sk(beam, a - .05, 0); sk(beam, a, 1); sk(beam, a + 2.6, 1); sk(beam, a + 2.7, 0)
+    B.arms_up(a); B.walk(a + .1, OAK[0] + .3, OAK[1] - 2.2, 2.4, bounce=.12); B.arms_up(a + 2.7, False); B.face(a, "determined")
+    build(a + .3, [0, 1, 2, 14], .5)
+    for i in range(6): T.lean(a + 2.6 + i * .2, 14 if i % 2 else -4, 0)
+    T.face(a + 2.6, "determined"); sfx(a + 2.8, "hammer"); sfx(a + 3.4, "hammer")
+    a = st["build_beat"]; ccam(a, (TH[0] - 1.5, TH[1] - 6.5, 4.6), (TH[0], TH[1], 4.8), 32, fstop=4)
+    tele(T, a, TH[0] - .5, TH[1] - .2, 0, z=TH[2] + .05); tele(B, a, TH[0] + .6, TH[1] - 2.4, -10)
+    build(a + .1, [3, 4, 5, 6, 7, 8], .45)
+    for i in range(8): T.lean(a + i * .3, 16 if i % 2 else -6, 0); sfx(a + i * .3, "hammer") if i % 2 else None
+    a = st["build2"]; ccam(a, (TH[0] + 3.5, TH[1] - 8.5, 3.6), (TH[0], TH[1], 5), 30, fstop=4, loc2=(TH[0] + 1.5, TH[1] - 9, 4.2), t2=nx["build2"])
+    build(a + .2, [9, 10, 11, 12, 13, 15, 16, 17, 18, 19], .3)
+    weather(a + 2.5, GOLD); weather(nx["build2"], SNOWEVE)  # the days pass to the last evening of autumn
+    a = st["tiko_door"]; tele(T, a, TH[0] + .6, TH[1] - 1.95, 180, z=TH[2] + .05); T.face(a, "happy")
+    ks(door, a + .3, 0); ks(door, a + .7, 1.15); ks(door, a + .9, 1); sk(knob, a + .6, 0); sk(knob, a + .9, 1); sfx(a + .7, "pop")
+    ccam(a, (TH[0] + 3.0, TH[1] - 5.2, TH[2] + 1.0), None, 40, follow=T, fz=.8, fstop=2.8); weather(a, SNOWEVE); T.at(a + 1.3, rz=180); T.at(a + 1.7, rz=20)
+    a = st["door_beat"]; lampk(a - .02, 0); lampk(a + .6, 30); sk(winlit, a, 0); sk(winlit, a + .5, 1); ks(bell, a + .2, 0); ks(bell, a + .5, 1)
+    ccam(a, (TH[0] - 6, TH[1] - 10, 3.5), (TH[0], TH[1], 5.3), 32, fstop=4, loc2=(TH[0] - 5, TH[1] - 9, 3.8), t2=nx["door_beat"])
+    tele(B, a, TH[0] - .4, TH[1] - 3.3, 0); B.face(a, "happy"); B.arms_up(a + .4); B.arms_up(nx["door_beat"] - .3, False); T.wave(a + .4, 1, 2)
+    # ---- the storm comes, crows return
+    a = st["storm_come"]; tele(T, a, TH[0] - .9, TH[1] - 2.1, 0, z=TH[2] + .05); tele(B, a, OAK[0] - 4, -6.5, 30)
+    ccam(a, (TH[0] - 1.6, TH[1] - 5.4, TH[2] + 1.4), (TH[0] - .9, TH[1] - 2.1, TH[2] + .9), 40, fstop=2.2)
+    T.face(a + 2.5, "shock"); T.look(a + 2.6, 0, -25); wind_tree(a, nx["cover"], 2); sfx(a + .5, "wind")
+    for k, cr in enumerate(crows):
+        kl(cr.root, a + 3 - 1 / FPS, (-14 + k, 12, 14)); kl(cr.root, a + 3, (-14 + k, 12, 14)); cr.flap(a + 3, nx["storm_come"])
+        kl(cr.root, nx["storm_come"], (-9 + k * 1.5, 5 - k * .3, 5))
+    a = st["tiko_bell"]; ccam(a, (TH[0] + .6, TH[1] - 4.6, TH[2] + 2.0), None, 42, follow=T, fz=.8, fstop=2.0)
+    T.face(a, "determined"); T.arms_up(a + .2)
+    for i in range(8): kr(bell, a + .3 + i * .12, (0, 25 if i % 2 else -25, 0))
+    kr(bell, a + 1.4, (0, 0, 0)); sfx(a + .3, "bell"); sfx(a + .8, "bell")
+    a = st["bell_beat"]; ccam(a, (-3, -16, 6), (-2, 0, 3), 26, fstop=8)
+    for k, cr in enumerate(crows):
+        kl(cr.root, a, (-9 + k * 1.5, 5 - k * .3, 5)); cr.flap(a, nx["bell_beat"] + .5); kl(cr.root, nx["bell_beat"], (-30 + k * 2, 30, 18))
+    sfx(a + .2, "caw"); sfx(a + .6, "caw")
+    # blankets over every bush
+    a = st["cover"]; tele(B, a, BUSH[0][0], BUSH[0][1] - 1.4, 0); B.face(a, "determined")
+    ccam(a, (-1, -14, 4.5), (-1, 0, .8), 28, fstop=5.6, loc2=(1.5, -13, 4.0), t2=nx["cover"])
+    dur = (nx["cover"] - a - .5) / len(blankets)
+    for i, bl in enumerate(blankets):
+        t = a + .3 + i * dur; S0 = (1.05, 1.0, .85)
+        ks(bl, t - .01, 0); ks(bl, t + dur * .7, (1.15, 1.1, .9)); ks(bl, t + dur, S0)
+        if i % 3 == 0: B.at(t, BUSH[i][0], BUSH[i][1] - 1.4)
+    sfx(a + .5, "whoosh")
+    for i in range(5): kr(bell, a + 1 + i * .15, (0, 25 if i % 2 else -25, 0))
+    a = st["cover_beat"]; ccam(a, (TH[0] - 1.6, TH[1] - 5.4, TH[2] + 1.4), (TH[0] - .9, TH[1] - 2.1, TH[2] + .9), 40, fstop=2.2)
+    T.face(a, "happy"); T.arms_up(a, False); tele(B, a, OAK[0] - 1.5, OAK[1] - 2.6, 0)
+    # ---- the storm hits; the treehouse holds
+    a = st["storm"]; tele(T, a, TH[0] - .2, TH[1] - .6, 180, z=TH[2] + .05); tele(B, a, TH[0] + .6, TH[1] - .3, 170, z=TH[2] + .05)
+    for ch in (T, B): ch.face(a, "scared")
+    wind_tree(a, nx["storm_beat"], 6); sfx(a, "thunder"); sfx(a + 2.5, "creak"); sfx(a + 5, "thunder")
+    for k in (a + .2, a + 4.8, st["storm_beat"] + 1.2):
+        weather(k - .1, NIGHT); weather(k, ((.7, .75, 1), 2.5, 6, (.8, .85, 1))); weather(k + .2, NIGHT)
+    ccam(a, (TH[0] - 9, TH[1] - 13, 2.0), (TH[0], TH[1], 5.5), 24, fstop=8, loc2=(TH[0] - 8, TH[1] - 12, 2.5), t2=nx["storm"])
+    lampk(a, 130)
+    a = st["storm_beat"]; ccam(a, (TH[0] - 1.3, TH[1] - 1.1, TH[2] + 1.4), (TH[0] + .1, TH[1] - .4, TH[2] + .9), 30, fstop=2.0)
+    tele(T, a, TH[0] - .3, TH[1] - .5, 200, z=TH[2] + .05); tele(B, a, TH[0] + .5, TH[1] - .3, 150, z=TH[2] + .05)
+    T.face(a + 1.5, "neutral"); B.face(a + 1.6, "happy"); kr(B.arms[0], a + 1.8, (0, 0, -80))
+    # ---- morning: all safe
+    a = st["morning"]; lampk(a - .05, 130); lampk(a, 0); tele(T, a, BUSH[7][0] - 1.3, BUSH[7][1] - 1.6, 30); tele(B, a, BUSH[7][0] + .2, BUSH[7][1] - 1.3, 0)
+    ccam(a, (BUSH[7][0] - .5, BUSH[7][1] - 6, 1.6), (BUSH[7][0], BUSH[7][1], .8), 38, fstop=2.8)
+    B.face(a, "neutral"); bl = blankets[7]
+    kl(bl, a + 2.5, tuple(bl.location)); kl(bl, a + 3.2, (bl.location.x + .5, bl.location.y - 1.8, 1.8)); ks(bl, a + 3.2, (1.05, 1.0, .85)); ks(bl, a + 3.5, 0)
+    B.arms_up(a + 2.6); B.arms_up(a + 3.3, False); B.face(a + 3.5, "shock"); sfx(a + 3.0, "whoosh")
+    for i, b2 in enumerate(blankets):
+        if i != 7: ks(b2, a + 3.6, (1.05, 1.0, .85)); ks(b2, a + 3.9 + i * .03, 0)
+    a = st["bo_happy"]; ccam(a, (BUSH[7][0] + .4, BUSH[7][1] - 4.4, 2.2), None, 45, follow=B, fz=2.0, fstop=2.0)
+    B.face(a, "laugh"); B.hop(a + .3, .5); B.arms_up(a + .2)
+    a = st["joy_beat"]; ccam(a, (BUSH[7][0] - 3, BUSH[7][1] - 7, 2.6), (BUSH[7][0] - .6, BUSH[7][1] - 1.4, .8), 32, fstop=3.5)
+    T.face(a, "laugh"); T.hop(a + .2, .7); T.hop(a + 1.2, .7); B.arms_up(a + .6, False)
+    # ---- sharing
+    a = st["share"]; tele(T, a, -2.6, -7.0, 0); tele(B, a, .6, -6.9, 0)
+    for i, b2 in enumerate(baskets): ks(b2, a + .2 + i * .35, 0); ks(b2, a + .45 + i * .35, 1.15); ks(b2, a + .6 + i * .35, 1); sfx(a + .2 + i * .35, "pop")
+    ccam(a, (-1, -13.5, 2.6), (-1, -6.5, .7), 32, fstop=4, loc2=(-1, -12.0, 2.2), t2=nx["share"]); T.face(a, "happy"); B.face(a, "happy")
+    # forest friends: Snap and two hedgehog cousins come by for a basket
+    S = Snap((-9, -9, 0), .9); S.face(0, "happy"); tele(S, 0, 0, 0, 0, z=-60)
+    a = st["share_beat"]; tele(S, a, -7, -8.5, -60); S.walk(a + .1, -3.6, -7.4, 1.6, bounce=.06)
+    kl(baskets[0], a + 1.9, tuple(baskets[0].location)); baskets[0].parent = None
+    ccam(a, (-6, -12.5, 1.6), (-3.8, -7.2, .9), 36, fstop=2.8); T.wave(a + 1.0, 1, 2); S.face(a + 1.9, "laugh")
+    # ---- ending: first snow, tea in the treehouse
+    a = st["ending"]; tele(T, a, TH[0] - .8, TH[1] - 2.1, 10, z=TH[2] + .05); tele(B, a, TH[0] + .5, TH[1] - 2.0, -10, z=TH[2] + .05); tele(S, a, 0, 0, 0, z=-60)
+    for c in cups: ks(c, a - .02, 0); ks(c, a, 1)
+    lampk(a, 35); T.face(a, "happy"); B.face(a, "happy")
+    ccam(a, (TH[0] - 9.5, TH[1] - 15, 3.5), (TH[0] - .5, TH[1], 5.0), 30, fstop=4, loc2=(TH[0] - 4.5, TH[1] - 9.5, 4.8), t2=nx["ending"])
+    a = st["bo_end"]; ccam(a, (TH[0] - .6, TH[1] - 8.0, TH[2] + 1.9), (TH[0] - .1, TH[1] - 2.0, TH[2] + 1.1), 32, fstop=2.0)
+    B.look(a + .2, 0, -30); T.look(a + 1.0, -10, 30); T.face(a + 1.2, "laugh")
+    a = st["end"]; ccam(a, (TH[0] - 12, TH[1] - 18, 2.0), (TH[0], TH[1], 5.2), 30, fstop=5.6, loc2=(TH[0] - 14, TH[1] - 21, 2.4), t2=END)
+    show(text("Tiko & Bo", (TH[0] - 4, TH[1] - 3, 8.6), .9, (1, .85, .5), emit=1.0), a + 1.0, pop=.5)
+    for t in range(int(st["morning"]), int(END), 6): sfx(t, "birds")
+    for k, m in (("hook", "sad"), ("title", "cozy"), ("crows", "tense"), ("bo_sad", "sad"), ("tiko_idea", "hope"), ("build1", "happy"),
+                 ("storm_come", "tense"), ("storm", "storm"), ("morning", "hope"), ("bo_happy", "triumph"), ("share", "cozy"), ("ending", "tender")):
+        mood(0 if k == "hook" else st[k], m)
+    CUES["rain"] = [[0, st["title"]], [st["storm"], st["morning"]]]
+    finish(END, "treehouse")
+
+# ============================================================== 2. THE FOX DEN
+class Fox(Snap):
+    """Snap's build with new colours; a family fox, not the trickster."""
+    ORA = (.78, .28, .07); CRM = (1, .93, .85); DARK = (.12, .06, .04); EYE = (.45, .25, .08)
+    IRIS = (.45, .25, .08); LIDC = (.78, .28, .07); BROWC = (.35, .12, .03); LIDREST = .1
+class FoxFern(Fox):
+    ORA = (.95, .55, .22); CRM = (1, .96, .9); EYE = (.2, .45, .75)
+    IRIS = (.2, .45, .75); LIDC = (.95, .55, .22); BROWC = (.5, .25, .1); LIDREST = .05
+
+def make_fox(cls, loc, s, extra=None):
+    ch = cls(loc, s); furify(ch, [(cls.ORA, 1.0), (cls.CRM, .7)], .03)
+    return ch
+
+def ep_foxden():
+    st, en, nx, who, END = _timing("cozy02-foxden")
+    bg, TINT = sky((.75, .8, .9), 1.0); sun, fill = golden_lights(2.6, (1, .85, .7))
+    AUT, WIN, NIGHTB, DAWN, SPR = ((.95, .7, .5), 1.0, 2.8, (1, .78, .55)), ((.7, .78, .9), .9, 2.2, (.95, .95, 1)), \
+        ((.06, .08, .16), .3, .2, (.6, .7, 1)), ((1, .7, .6), .9, 2.4, (1, .7, .5)), ((.6, .8, 1), 1.1, 3.4, (1, .95, .85))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["autumn"], NIGHTB); span(st["autumn"], st["winter"], AUT)
+    span(st["winter"], st["blizzard"], WIN); span(st["blizzard"], st["dawn"], NIGHTB); span(st["dawn"], st["spring"], DAWN); span(st["spring"], END + 1, SPR)
+
+    # ---- outdoor set at x=0: pine with a root den; snow ground. Spring copy at x=200 (green).
+    def pine(x, y, s, col=(.08, .3, .16), snow=False, parent=None):
+        e = empty((x, y, 0), parent); cyl((0, 0, 1.0 * s), .25 * s, 2.0 * s, (.3, .18, .1), parent=e, verts=10)
+        for k in range(4):
+            cone((0, 0, (1.6 + k * 1.1) * s), (1.9 - k * .38) * s, .05, 1.6 * s, col, parent=e, verts=14)
+            if snow: cone((0, 0, (1.75 + k * 1.1) * s), (1.6 - k * .33) * s, .05, 1.0 * s, (.95, .96, 1), parent=e, verts=14)
+        return e
+    def den_set(X, season):
+        snow = season != "spring"; gcol = (.92, .94, 1) if snow else (.3, .55, .18); gr = .6 if snow else .9
+        ground(120, gcol, (X, 0, 0))
+        if not snow: grass_patch((X, -2), (20, 12), 30000, (.3, .58, .16))
+        r = random.Random(3 if snow else 4)
+        for i in range(40):
+            x, y = r.uniform(-30, 30), r.uniform(8, 40)
+            pine(X + x, y, r.uniform(1.2, 2.2), snow=snow)
+        big = pine(X + 0, 6, 3.2, snow=snow)
+        sphere((X, 3.6, 0), (3.2, 2.4, 1.6), (.38, .26, .16) if not snow else (.9, .92, .98), seg=28, rough=.8)       # root mound
+        for k in range(5):
+            a = -1.1 + k * .55; cyl((X + math.sin(a) * 2.4, 3.6 - math.cos(a) * 1.9, .6), .18, 2.2, (.33, .2, .12), rot=(math.radians(70), 0, a), verts=8)
+        doorway = sphere((X, 1.35, .55), (.85, .3, .75), (.05, .03, .02), seg=20)
+        glow = sphere((X, 1.42, .5), (.6, .2, .5), (1, .6, .25), seg=16, emit=3 if True else 0)
+        if not snow:
+            for i in range(120):
+                x, y = r.uniform(-10, 10), r.uniform(-6, 4)
+                sphere((X + x, y, .06), (.07, .07, .05), r.choice([(1, .5, .7), (1, .9, .3), (.8, .6, 1), (1, 1, 1)]), seg=6)
+        return doorway, glow
+    den_set(0, "winter"); den_set(200, "spring")
+    drift = sphere((0, 1.0, 0), (1.4, .8, .2), (.96, .97, 1), seg=20, rough=.7)            # snow drift that piles at the door
+    def driftk(t, h, y=1.0): kl(drift, t, (0, y, 0)); ks(drift, t, (1.4, .8, h))
+    driftk(0, .2)
+    # interior set at x=-200: warm burrow with fire and moss bed
+    IX = -200
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, location=(IX, 0, 0)); dome = bpy.context.object
+    dome.scale = (11, 10, 5.0); assign(dome, mat((.36, .22, .13), .9))
+    for p in dome.data.polygons: p.use_smooth = True
+    bpy.ops.mesh.primitive_plane_add(size=24, location=(IX, 0, .01)); assign(bpy.context.object, mat((.32, .22, .14), .95))
+    bed = sphere((IX - 1.4, 1.2, .18), (1.7, 1.2, .28), (.3, .5, .2), seg=24, rough=.95)
+    for i in range(40):
+        a = i * .157; sphere((IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.0, .32), (.18, .18, .1), (.25 + (i % 3) * .04, .45, .18), seg=8, rough=.95)
+    fire = empty((IX + 2.2, .4, 0))
+    for k in range(6): cyl((math.cos(k) * .25, math.sin(k) * .25, .1), .07, .7, (.3, .18, .1), rot=(math.radians(80), 0, k), parent=fire, verts=8)
+    flame = sphere((0, 0, .45), (.28, .28, .5), (1, .55, .15), fire, seg=12, emit=12)
+    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 600; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
+    flo = bpy.data.objects.new("fire", fl); sc.collection.objects.link(flo); flo.location = (IX + 2.2, .4, 1.0)
+    k = 0.0; i = 0
+    while k < END + 1:
+        fl.energy = 560 + 140 * ((i * 37) % 5) / 4; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.28, .28, .45 + .1 * ((i * 13) % 3) / 2)); k += .25; i += 1
+    rl = bpy.data.lights.new("room", "AREA"); rl.energy = 450; rl.size = 6; rl.color = (1, .75, .5)
+    rlo = bpy.data.objects.new("room", rl); sc.collection.objects.link(rlo); rlo.location = (IX - 1, -5, 3.5); rlo.rotation_euler = (math.radians(60), 0, 0); rlo.visible_camera = False
+    blanket = sphere((IX - 1.9, 1.1, .5), (.8, .7, .22), (.75, .25, .3), seg=20, rough=.9); ks(blanket, 0, 0)
+    bowl = empty((IX - .2, .2, 0)); cyl((0, 0, .1), .25, .2, (.6, .4, .22), parent=bowl, verts=16)
+    cyl((0, 0, .19), .22, .02, (.75, .12, .25), parent=bowl, verts=16); ks(bowl, 0, 0)
+    pot = cyl((IX + 2.2, .4, .75), .32, .45, (.2, .2, .22), verts=16); ks(pot, 0, 0)
+    mossball = sphere((0, 0, 0), (.3, .3, .2), (.3, .55, .22), seg=10, rough=.95); sk(mossball, 0, 0)
+    logs = empty((0, 0, 0)); [cyl((0, -.15 + j * .15, .1 * j), .08, .9, (.4, .25, .12), rot=(0, math.radians(90), 0), parent=logs, verts=8) for j in range(3)]; ks(logs, 0, 0)
+    snowfall(st["winter"], st["dawn"], (0, 0, 0), size=36, rate=700, name="snowA")
+    snowfall(st["blizzard"], st["dawn"], (0, -2, 0), size=24, rate=2600, flake=.03, name="snowB")
+    snowfall(st["moss"], st["soup"], (IX, 0, 30), size=2, rate=1, name="dummy")   # keeps particle sets independent
+
+    R = make_fox(Fox, (0, 0, 0), 1.0); FN = make_fox(FoxFern, (0, 0, 0), .92)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8); belly = bpy.context.object  # Fern's round belly
+    belly.parent = FN.rig; belly.location = (0, -.12, .68); belly.scale = (.44, .38, .5); assign(belly, mat(FoxFern.CRM, .6))
+    bow = empty((-.2, .05, .45), FN.head)
+    for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
+    sphere((0, 0, 0), (.04, .04, .04), (1, .85, .3), bow, seg=8)
+    sc_ = empty((0, -.05, 1.22), R.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.07, location=(0, 0, 0)); scarf = bpy.context.object
+    scarf.parent = sc_; scarf.scale = (1, .9, .7); assign(scarf, mat((.2, .45, .35), .7))
+    CUBS = [make_fox(FoxFern if k else Fox, (0, 0, -60), .38) for k in range(2)]
+    C = {"rusty": R, "fern": FN}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in (R, FN): ch.face(0, "neutral")
+    for cb in CUBS: cb.face(0, "neutral")
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def carry(o, ch, t0, t1, loc=(0, -.45, 1.0)):
+        o.parent = ch.rig; o.location = loc; sk(o, t0 - .05, 0); sk(o, t0, 1); sk(o, t1, 1); sk(o, t1 + .05, 0)
+    def lie(ch, t, on=True): kr(ch.rig, t, (0, 75 if on else 0, 0)); kl(ch.rig, t, (0, 0, .35 if on else 0))
+    OFFZ = -60
+
+    # ---- hook: night, snow, Rusty digging at the door (we don't know why yet)
+    tele(R, 0, .2, .2, 180); tele(FN, 0, 0, 0, 0, z=OFFZ); R.face(0, "determined")
+    for i in range(16): kr(R.arms[i % 2], .2 + i * .3, (-100 if i % 4 < 2 else -40, 0, R.arms[i % 2]["side"] * 10))
+    driftk(0, .9); driftk(nx["hook"], .6)
+    snowfall(0, nx["hook"], (0, 0, 0), size=20, rate=1800, name="snowH")
+    ccam(0, (-4.5, -6.5, 1.8), (0, 1.2, .9), 30, fstop=2.8, loc2=(-3.5, -5.5, 1.6), t2=nx["hook"]); sfx(0, "wind")
+    t1 = text("He Dug Through the Snow", (-400, 0, 3.4), 1.0, (1, .85, .6), emit=.6)
+    t2 = text("all night, so she could stay warm", (-400, 0, 1.8), .9, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-400, -12, 2.7), (-400, 0, 2.6), 35, fstop=8, loc2=(-400, -10.8, 2.7), t2=nx["title"])
+    # ---- autumn intro, inside the den
+    a = st["autumn"]; driftk(a, .05); tele(R, a, IX - .3, -.6, 20); tele(FN, a, IX - 1.4, 1.0, 10); lie(FN, a - .02, False)
+    ccam(a, (IX - 5.5, -5.5, 2.2), (IX - .8, .5, .9), 28, fstop=3.5, loc2=(IX - 4.0, -4.6, 1.8), t2=nx["autumn"]); R.face(a, "happy"); FN.face(a, "happy")
+    kr(FN.arms[0], a + 2, (-40, 0, -20))
+    a = st["fern_smile"]; ccam(a, (IX - 1.6, -2.2, 1.4), None, 50, follow=FN, fz=1.5, fstop=1.8); FN.look(a, -5, -30)
+    a = st["rusty_smile"]; ccam(a, (IX - 1.2, -3.6, 1.5), None, 50, follow=R, fz=1.5, fstop=1.8); R.look(a, 0, 25); R.face(a + .4, "happy")
+    a = st["love_beat"]; ccam(a, (IX - .8, -5.0, 1.3), (IX - .85, .2, 1.1), 40, fstop=2.2); R.walk(a + .2, IX - .9, .3, 1.0, bounce=.04)
+    R.at(a + 1.4, rz=0); kr(R.head, a + 1.6, (0, 0, 30)); kr(FN.head, a + 1.6, (0, 0, -30)); FN.face(a + 1.7, "laugh")
+    # ---- winter: Fern rests, Rusty takes care of everything
+    a = st["winter"]; tele(R, a, 1.5, -3.5, 150); tele(FN, a, 0, 0, 0, z=OFFZ)
+    ccam(a, (6, -12, 4.5), (0, 3, 2.5), 28, fstop=5.6, loc2=(5, -10.5, 3.6), t2=nx["winter"]); R.face(a, "neutral")
+    R.walk(a + 1, -.3, 1.0, 2.5, bounce=.04)
+    a = st["care_beat"]; tele(FN, a, IX - 1.4, 1.1, 0); lie(FN, a); FN.face(a, "neutral"); tele(R, a, IX + 1.0, -.2, -120)
+    ccam(a, (IX + .6, -3.2, 1.3), (IX - 1.2, 1.0, .7), 40, fstop=2.0); R.look(a + .2, 15, 0); R.face(a + .4, "sad")
+    a = st["moss"]; tele(R, a, -6, -4, 60); tele(FN, a, 0, 0, 0, z=OFFZ); carry(mossball, R, a + .1, nx["moss_beat"])
+    ccam(a, (-9.5, -7.5, 1.4), None, 34, follow=R, fz=1.0, fstop=2.0); R.walk(a + .3, -2, -1.8, 3.0, bounce=.05); R.face(a, "happy")
+    a = st["moss_beat"]; tele(R, a, IX - 3, 1.0, 90); tele(FN, a, IX - 1.4, 1.1, 0); lie(FN, a)
+    carry(mossball, R, a, a + 1.6); ccam(a, (IX - 2.6, -3.0, 1.6), (IX - 1.8, 1.0, .6), 40, fstop=2.2)
+    R.walk(a + .2, IX - 2.2, .6, 1.0); kr(R.arms[0], a + 1.3, (-70, 0, 0)); kr(R.arms[1], a + 1.3, (-70, 0, 0)); FN.face(a + 1.6, "happy")
+    a = st["wood"]; tele(R, a, 5, -5, -60); tele(FN, a, 0, 0, 0, z=OFFZ); carry(logs, R, a, nx["wood_beat"], (0, -.5, .9))
+    ccam(a, (8, -8, 1.2), None, 30, follow=R, fz=1.0, fstop=2.0); R.face(a, "determined")
+    R.walk(a + .1, 1.2, -1.0, 3.6, bounce=.07, steps_per_s=3); R.shake(a + 3.0, .6, 3)
+    a = st["wood_beat"]; ccam(a, (-.2, -4.2, .35), (.2, -1.0, .2), 50, fstop=1.6); tele(R, a, .3, -2.6, 175)
+    R.walk(a + .1, .3, -.9, 2.0, bounce=.04, steps_per_s=3); sfx(a, "crunch")
+    a = st["soup"]; tele(R, a, IX + 1.6, -.2, 60); tele(FN, a, IX - 1.4, 1.1, 0); lie(FN, a); ks(pot, a - .05, 0); ks(pot, a, 1)
+    ccam(a, (IX + 3.6, -3.6, 1.8), (IX + 1.9, .2, .9), 36, fstop=2.2); R.face(a, "happy")
+    ks(bowl, a + 3.0, 0); ks(bowl, a + 3.2, 1); bowl.parent = None; kl(bowl, a + 3.2, (IX - .2, .2, 0))
+    R.walk(a + 3.5, IX - .4, .5, 1.2, bounce=.03); ks(blanket, a + 4.8, 0); ks(blanket, a + 5.3, (.8, .7, .22)); sfx(a + 5, "whoosh")
+    a = st["fern_thanks"]; ccam(a, (IX + .5, -1.6, 1.4), (IX - .3, 1.1, .5), 45, fstop=2.0); FN.face(a, "sad"); FN.look(a, -10, -30)
+    a = st["rusty_fine"]; ccam(a, (IX + .2, -2.9, 1.6), None, 50, follow=R, fz=1.5, fstop=1.8); R.face(a, "happy"); R.look(a, 10, 30)
+    a = st["soup_beat"]; ccam(a, (IX - 4.5, -4.5, 1.2), (IX - .8, .6, .8), 34, fstop=2.8, loc2=(IX - 4.0, -4.0, 1.4), t2=nx["soup_beat"])
+    FN.face(a, "happy"); R.face(a + .5, "neutral"); R.look(a + 1.2, 0, 60)
+    # ---- the blizzard; Rusty digs all night
+    a = st["blizzard"]; tele(R, a, 0, 0, 0, z=OFFZ); tele(FN, a, 0, 0, 0, z=OFFZ)
+    driftk(a, .2); driftk(a + 5, .7); driftk(nx["blizzard"], 1.0); sfx(a, "wind"); sfx(a + 4, "wind")
+    ccam(a, (-5.5, -9, 1.5), (0, 1.5, 1.0), 30, fstop=4, loc2=(-3, -6.5, 1.0), t2=nx["blizzard"])
+    a = st["snow_beat"]; tele(R, a, IX - .2, -.2, 180); tele(FN, a, IX - 1.4, 1.1, 0); lie(FN, a); FN.face(a, "neutral")
+    _lid(FN, a + .1, 0)
+    ccam(a, (IX - .2, -4.5, 1.0), (IX - .2, -.2, 1.2), 45, fstop=2.0); R.look(a + .3, 10, 0); R.face(a + .5, "determined"); R.look(a + 1.5, 0, 160)
+    a = st["dig"]; tele(R, a, .2, .2, 180); tele(FN, a, 0, 0, 0, z=OFFZ); R.face(a, "determined")
+    n = int((nx["dig_beat"] - a) / .3)
+    for i in range(n): kr(R.arms[i % 2], a + .1 + i * .3, (-110 if i % 4 < 2 else -30, 0, R.arms[i % 2]["side"] * 10))
+    driftk(a, 1.0); driftk(nx["dig_beat"], .25)
+    ccam(a, (2.8, -4.2, 1.2), (.2, .6, .9), 34, fstop=2.0, loc2=(2.0, -3.6, 1.0), t2=nx["dig"])
+    for t in range(int(a), int(nx["dig_beat"]), 1): sfx(t, "crunch")
+    a = st["dig_beat"]; ccam(a, (0, -14, 4), (0, 2, 2.5), 24, fstop=8, loc2=(0, -16, 5), t2=nx["dig_beat"])
+    # ---- dawn
+    a = st["dawn"]; driftk(a, .1); tele(R, a, .4, -.6, 150); R.face(a, "neutral"); R.shake(a + .5, 2.0, 4)
+    frost = sphere((0, 0, 0), (.42, .38, .12), (.97, .98, 1), R.head, seg=12); frost.location = (0, .05, .3); sk(frost, 0, 0); sk(frost, a - .05, 0); sk(frost, a, 1); sk(frost, nx["dawn_beat"], 1); sk(frost, nx["dawn_beat"] + .05, 0)
+    ccam(a, (-1.8, -4.6, 1.4), None, 45, follow=R, fz=1.2, fstop=1.8); sfx(a + .5, "birds")
+    a = st["dawn_beat"]; ccam(a, (-6, -10, 2.0), (0, 1, 1.5), 30, fstop=4, loc2=(-5, -9, 2.6), t2=nx["dawn_beat"]); R.face(a + .8, "happy"); R.look(a + .5, -15, 0)
+    # ---- spring: the cubs
+    a = st["spring"]; tele(R, a, 200 + 1.6, -1.6, -20); tele(FN, a, 200 - 1.4, -1.4, 20); kr(FN.rig, a - .02, (0, 75, 0)); lie(FN, a, False); belly.scale = (.44, .38, .5)
+    ks(belly, a - .02, (.44, .38, .5)); ks(belly, a, (.3, .25, .3))
+    for i, cb in enumerate(CUBS): tele(cb, a, 200 - .5 + i * .9, -1.9, 10 - i * 20); _lid(cb, a, 0); _lid(cb, a + 6.5 + i * .4, 1); cb.face(a + 6.6 + i * .4, "happy")
+    ccam(a, (200, -14, 5.5), (200, 2, 2.5), 26, fstop=5.6, tgt2=(200, -1.6, .6), loc2=(200, -5.8, 1.2), t2=nx["spring"]); sfx(a + 1, "birds")
+    R.face(a, "happy"); FN.face(a, "happy")
+    a = st["cubs_beat"]; ccam(a, (200 + .3, -4.0, .5), (200 + .1, -1.9, .35), 55, fstop=1.6)
+    for i, cb in enumerate(CUBS): cb.hop(a + .6 + i * .5, .25, .35); cb.face(a + .5, "laugh")
+    a = st["fern_know"]; ccam(a, (200 - 1.8, -4.6, 1.4), None, 50, follow=FN, fz=1.4, fstop=1.8); FN.look(a, 0, -40); FN.face(a, "happy")
+    a = st["rusty_shy"]; ccam(a, (200 + 1.0, -4.8, 1.5), None, 50, follow=R, fz=1.4, fstop=1.8); R.look(a, 15, 40); R.face(a, "smirk")
+    a = st["fern_love"]; ccam(a, (200, -5.0, 1.2), (200, -1.5, 1.2), 42, fstop=2.0)
+    R.walk(a, 200 + .4, -1.5, .8, bounce=.03); FN.walk(a, 200 - .4, -1.4, .8, bounce=.03); R.at(a + 1.0, rz=60); FN.at(a + 1.0, rz=-60)
+    kr(R.head, a + 1.2, (10, 0, 15)); kr(FN.head, a + 1.2, (10, 0, -15)); _lid(R, a + 1.3, .2); _lid(FN, a + 1.3, .2)
+    a = st["family_beat"]; ccam(a, (200 - 3, -8, 1.6), (200, -1.6, .8), 32, fstop=2.8, loc2=(200 - 2, -7, 1.4), t2=nx["family_beat"])
+    for i, cb in enumerate(CUBS): cb.walk(a + .2, 200 - .2 + i * .4, -1.8, 1.0, bounce=.1)
+    a = st["ending"]; ccam(a, (200 + 6, -16, 3.0), (200, 1, 1.6), 30, fstop=4, loc2=(200 + 2, -18, 4.0), t2=END)
+    show(text("Rusty & Fern", (200, 4, 7.5), .9, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
+    for k, m in (("hook", "sad"), ("title", "cozy"), ("winter", "tender"), ("blizzard", "storm"), ("dig", "tense"), ("dawn", "hope"),
+                 ("spring", "cozy"), ("fern_know", "tender")):
+        mood(0 if k == "hook" else st[k], m)
+    CUES["rain"] = []
+    finish(END, "foxden")

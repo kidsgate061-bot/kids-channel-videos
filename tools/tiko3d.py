@@ -353,6 +353,11 @@ def finish(end_s, title):
         sc.view_layers[0].cycles.denoising_store_passes = True
         sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"
         sc.render.image_settings.color_depth = "16"; sc.render.image_settings.exr_codec = "DWAA"
+    if os.environ.get("NORENDER"): return
+    if os.environ.get("STILLS"):   # contact sheet: several frames in one run, e.g. STILLS=100,400,900
+        for fr in map(int, os.environ["STILLS"].split(",")):
+            sc.frame_set(fr); sc.render.filepath = os.path.join(OUT, f"still_{EP}_{fr:05d}.png"); bpy.ops.render.render(write_still=True)
+        return
     if STILL:
         sc.frame_set(STILL); sc.render.filepath = os.path.join(OUT, f"still_{EP}_{STILL:05d}.png")
         bpy.ops.render.render(write_still=True)
@@ -375,7 +380,8 @@ def ep_cast():
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep01.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep02.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep03.py")).read())
-EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear, "city": ep_city}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_cozy.py")).read())
+EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear, "city": ep_city, "treehouse": ep_treehouse, "foxden": ep_foxden}
 if os.environ.get("DBG"):
     _f = finish; finish = lambda *a, **k: None
 EPISODES[EP]()
