@@ -1,4 +1,5 @@
-{"2026-12-27": {
+{
+ "2026-12-27": {
   "The Hungry Giant Bear (Ep2)": 11,
   "The Lonely Little Chick Found a Best Friend (Short)": 5,
   "The Giant Storm (Ep1)": 1,
@@ -9,4 +10,23 @@
   "Bo's Honey Disaster (Short, uploaded today)": 0,
   "13 other Shorts": 0,
   "subscribers": 0
-}}
+ },
+ "2026-12-28": {
+  "date": "2026-12-28",
+  "checked_utc": "08:01",
+  "views": {
+   "VbzbkUL7pn8 Ep2 Hungry Giant Bear": 11,
+   "NhS7UvwHrSU Lonely Little Chick": 5,
+   "KhVzVzX1xtE Ep3 Lost in City": 2,
+   "nhy1A_VC_wA Ep1 Giant Storm": 1,
+   "r55eTxXh29E Chick Kicked Ball": 1,
+   "9XCcLieQ-Zs Find Pip": 1,
+   "ONU6wC0u9V8 Bo's Honey Disaster (Short, day 1)": 0,
+   "EjlInIPnkVg Bo vs Apple Tree (Short, day 2)": 0,
+   "all other videos": 0
+  },
+  "total": 21,
+  "likes": 0,
+  "notes": "Only change since Dec 27: Ep3 0->2 on day 1. Ep1/Ep2 flat. Bo's Honey Disaster Short got 0 in first 24h. Fix: compilation (long, bedtime search) goes out 08:04; trending hashtags applied to all queued posts."
+ }
+}
