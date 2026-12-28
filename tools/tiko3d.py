@@ -362,6 +362,7 @@ def finish(end_s, title):
         sc.frame_set(STILL); sc.render.filepath = os.path.join(OUT, f"still_{EP}_{STILL:05d}.png")
         bpy.ops.render.render(write_still=True)
     else:
+        if os.environ.get("FSTART"): sc.frame_start = int(os.environ["FSTART"])
         sc.frame_step = STEP; sc.render.use_overwrite = False; sc.render.filepath = os.path.join(OUT, "f_")
         bpy.ops.render.render(animation=True)
 
