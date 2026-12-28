@@ -1,0 +1,43 @@
+# Kids Gate channel: standing rules (read before any work)
+
+Claude runs this YouTube channel as manager. The owner's standing instructions are below and apply to every video.
+
+## Quality bar (never lower it)
+- **"Best of best":** top graphics and cinematic scenes, aiming at the look of the top cozy-story channels
+  (Cozy Village Tales "The Little Tree Hut That Protected Their Farm" 203.9M; Ghiblivillagestorytime "Hubby's Luv During Pregnancy Part 2" 164.2M).
+- **Retention target: at least 60% average view percentage** on every video. Check it every morning (Windsor field `average_view_percentage`).
+- Original stories and characters only: never copy another channel's story, characters or footage.
+
+## The 7-step script chart: every video and Short goes through it before writing
+Inputs for this channel:
+1. Niche: cozy, heart-warming animated animal stories (3D)
+2. Audience: families; kids 5-15 watching with parents; adults 18-35 who watch cozy animation to unwind
+3. Topic: one simple emotional story per video
+4. Goal: subscribers (each Short feeds the full video and the next part)
+5. Tone: simple, warm English narration (Hindi/Spanish only as dubs on separate channels)
+
+Steps:
+1. **Audience insight:** problems, frustrations, desires, questions, mistakes, objections, emotions, their exact words (10 each). Pick the ONE strongest feeling for this story.
+2. **Content angle:** main problem; current belief; belief after watching; main insight; why they stop scrolling; emotional angle. Write 3 angles and pick the strongest.
+3. **Hooks:** 5 text hooks and 5 verbal hooks, with no clickbait. Pick the best of each. The text hook is the first on-screen line; the verbal hook is the first narration line (within 3 s).
+4. **Script:** HOOK, VALUE (story tension), SOLUTION (payoff), CTA. Spoken, short sentences, no filler, no intro, small open loops.
+5. **Retention pass:** where viewers drop off (cut it), the strongest curiosity line (put it early), an open loop paid off at the end, what to shorten, and one earned pattern interrupt (e.g. switching from narrator to dialogue).
+6. **CTA:** 5 options matching the goal. Pick one.
+7. **Output** (save as `episodes/<ep>/short_script.md` or `script_plan.md`): audience insight, angle, text hook, verbal hook, final script, retention fixes, 5 CTAs, final CTA, on-screen text and keywords.
+
+Worked example: `episodes/cozy02-foxden/short_script.md`.
+
+## Format rules learned from data
+- Long videos: 2-2.5 min cozy stories; open on the most emotional moment, title card after.
+- A new shot every 2-4 s; no dead pauses; one open question answered in the last 20 s.
+- Every long video gets a 30-45 s vertical Short cut using the chart, with an end card for the next part.
+- Make series (Part 2, Part 3): continuations of hits do best.
+- Titles for everyone (feeling + reveal), no "for kids" wording. New cozy videos are **not made for kids**; the older Tiko kids episodes stay made for kids.
+- Description: first line = hook or open loop, then the story tease, then the CTA ("Part 2 is next, subscribe"), then 5-7 trending hashtags (see `analytics/hashtags.json`).
+
+## Production notes
+- Pipeline: `tools/narrate.py`, then `tools/tiko3d.py` (scenes in `tools/tiko_cozy.py`), then `tools/oidn_frames.py` (GRADE=cozy), then `tools/finish_long.py`.
+- The cloud container restarts when idle and kills background renders: stay in the turn while rendering, or schedule check-ins that relaunch `render_cozy.sh`.
+- Upload limits: the shared Uplika YouTube cap and Windsor's 1 upload a day both reset at 08:00 UTC.
+- Never handle the owner's Google password. Spending credits (vidIQ, Keyframe, Meshy) needs the owner's yes.
+- Commit straight to main.
