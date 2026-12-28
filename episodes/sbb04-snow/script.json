@@ -1,0 +1,254 @@
+{
+ "title": "The Giant Nobody Wanted ❄️🐻 | A Winter Story",
+ "audience": "general (not made for kids)",
+ "voice": "bm_fable",
+ "speed": 0.92,
+ "lead": 0.8,
+ "gap": 1.0,
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Every winter, someone left berries at every door in Whisper Forest. Nobody knew who. And nobody ever guessed it was the one they were all afraid of."
+  },
+  {
+   "id": "title",
+   "pause": 3.5
+  },
+  {
+   "id": "snowfall",
+   "text": "The first snow fell in the night. By morning, the whole forest was white, and very, very quiet."
+  },
+  {
+   "id": "tiko_wake",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Bo! Bo, wake up! Look! There are berries outside my door again!"
+  },
+  {
+   "id": "bo_yawn",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Mmm... berries? Every winter... same as always. Who keeps doing that?"
+  },
+  {
+   "id": "berry_look",
+   "pause": 2.5
+  },
+  {
+   "id": "snap_arrive",
+   "text": "Snap the fox came running through the snow, with a very worried face."
+  },
+  {
+   "id": "snap_rumor",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "My berry basket is empty! All my berries are gone! I saw giant footprints by my den. It was Grumble! Grumble stole them!"
+  },
+  {
+   "id": "bo_scared",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Grumble? The giant bear on the mountain? Nobody goes near Grumble."
+  },
+  {
+   "id": "footprints",
+   "pause": 3.0
+  },
+  {
+   "id": "forest_talk",
+   "text": "By lunchtime, the whole forest was whispering. Grumble the thief. Grumble the monster. Keep your doors shut."
+  },
+  {
+   "id": "tiko_doubt",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "But... has anyone ever actually talked to Grumble?"
+  },
+  {
+   "id": "snap_scoff",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Talk to him? He's as big as a house! You don't talk to a house that growls!"
+  },
+  {
+   "id": "doubt_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "tiko_decide",
+   "text": "That evening, Tiko made a decision. Small hedgehogs can be very brave, when something doesn't feel right."
+  },
+  {
+   "id": "tiko_go",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "I'm going up the mountain. I'll ask him myself."
+  },
+  {
+   "id": "climb",
+   "pause": 3.5
+  },
+  {
+   "id": "storm_start",
+   "text": "But halfway up the mountain, the wind began to howl. The snow came sideways. And Tiko could not see the path any more."
+  },
+  {
+   "id": "tiko_lost",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "Bo? Snap? Anybody? I... I can't see the way home."
+  },
+  {
+   "id": "storm_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "tiko_cold",
+   "text": "Tiko curled into a tiny ball in the snow. His paws were cold. His nose was cold. Everything was so cold."
+  },
+  {
+   "id": "cold_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "shadow",
+   "text": "Then a huge shadow fell over him. Two enormous paws lifted him gently from the snow."
+  },
+  {
+   "id": "lift_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "grumble_soft",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Shh. It's alright, little one. You're safe now."
+  },
+  {
+   "id": "cave_walk",
+   "pause": 3.0
+  },
+  {
+   "id": "cave",
+   "text": "Grumble carried Tiko into a warm cave. And inside... Tiko could not believe his eyes. Baskets. Dozens of baskets. All full of berries."
+  },
+  {
+   "id": "tiko_gasp",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "It was you! You leave the berries at our doors! Every winter!"
+  },
+  {
+   "id": "grumble_story",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "When I was a cub, I lost my mother in a winter just like this. I was so hungry. Someone left berries outside my cave, every night, until spring. I never found out who."
+  },
+  {
+   "id": "grumble_story2",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "So now, every winter... I do the same. So nobody in this forest is ever hungry like I was."
+  },
+  {
+   "id": "tear_beat",
+   "pause": 3.5
+  },
+  {
+   "id": "tiko_why",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "But why do you hide? Everyone thinks you're a monster!"
+  },
+  {
+   "id": "grumble_sad",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Because when they see me, they run. It is easier to help from the dark."
+  },
+  {
+   "id": "sad_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "search",
+   "text": "Down in the forest, Bo and Snap were searching through the storm with a lantern."
+  },
+  {
+   "id": "bo_call",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Tiko! Tiko, where are you?"
+  },
+  {
+   "id": "snap_guilt",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "This is my fault. I told everyone Grumble was a thief. And I never even saw him. Only footprints."
+  },
+  {
+   "id": "search_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "reveal",
+   "text": "Then, out of the snow, came Grumble. Walking slowly. With Tiko, safe and warm, in his arms."
+  },
+  {
+   "id": "bo_shock",
+   "who": "bo",
+   "voice": "am_onyx",
+   "text": "Grumble! He... he saved him!"
+  },
+  {
+   "id": "tiko_tell",
+   "who": "tiko",
+   "voice": "af_sky",
+   "text": "He's the one who leaves the berries! Every winter! He's been looking after all of us!"
+  },
+  {
+   "id": "reveal_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "snap_sorry",
+   "who": "snap",
+   "voice": "am_puck",
+   "text": "Grumble... I'm sorry. I said terrible things about you. And they weren't true. My berries... I think the wind just blew my basket away."
+  },
+  {
+   "id": "grumble_forgive",
+   "who": "grumble",
+   "voice": "am_fenrir",
+   "text": "Everyone makes mistakes, little fox. What matters is what you do next."
+  },
+  {
+   "id": "forgive_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "ending",
+   "text": "That night, for the first time in many, many winters, Grumble did not eat alone. The whole forest came to his cave, and shared his berries, and sang until the storm was gone."
+  },
+  {
+   "id": "party",
+   "pause": 4.0
+  },
+  {
+   "id": "moral",
+   "text": "Because sometimes, the biggest heart in the forest belongs to the one everybody was afraid of."
+  },
+  {
+   "id": "moral_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "tease",
+   "text": "But Grumble never found out who left berries for him, all those years ago. Or did he? That's a story for another winter."
+  },
+  {
+   "id": "end",
+   "pause": 3.0
+  }
+ ]
+}
