@@ -1,0 +1,16 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/treehouse.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/cozy01/bed.wav","voice":"bm_fable","speed":0.95,
+"segments":[
+{"src":69.2,"say":"One tiny bell saved the whole orchard.","text":"One tiny bell."},
+{"src":21.0,"say":"Every autumn, the crows took the berries. Then the storm took the rest."},
+{"src":26.0,"dur":3.7,"orig":true,"caption":"\"Last year we didn't save a single basket, Tiko.\""},
+{"src":41.0,"say":"So Tiko built a lookout, high in the old oak.","text":"plank by plank"},
+{"src":57.0,"say":"With a little red door... and a little bell."},
+{"src":62.3,"say":"Then the sky went grey. And the crows came back."},
+{"src":69.0,"dur":2.8,"orig":true,"caption":"\"Crows! Bo, the blankets! Now!\""},
+{"src":75.0,"say":"Ring, ring! Bo covered every bush before the storm hit."},
+{"src":86.0,"say":"All night the oak swayed and the treehouse creaked.","text":"Will it hold?"},
+{"src":95.0,"say":"In the morning, Bo lifted the first blanket..."},
+{"src":100.8,"dur":3.5,"orig":true,"caption":"\"Tiko! They're all safe! Every single berry!\""},
+{"src":117.2,"say":"Winter is coming to the orchard next. Subscribe so you don't miss it."}
+],
+"endcard":["Part 2: Winter in the Orchard","Subscribe"]}
