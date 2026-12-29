@@ -41,3 +41,11 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 - Upload limits: the shared Uplika YouTube cap and Windsor's 1 upload a day both reset at 08:00 UTC.
 - Never handle the owner's Google password. Spending credits (vidIQ, Keyframe, Meshy) needs the owner's yes.
 - Commit straight to main.
+
+## Daily content review (every morning, and on every new post)
+For every video posted in the last 7 days, write a row in `analytics/content_review.md`:
+1. **Did the fix happen?** Check it against the chart: hook in the first 3 s, title is feeling plus reveal, thumbnail matches the hook, description hook and CTA, made-for-kids setting, length, a Short cut exists, the Part 2 promise.
+2. **Is it working?** Views at 24 h, 48 h and 7 d; average view % against the 60% target; likes, comments and subs gained; traffic source (Shorts feed, browse, search, suggested).
+3. **Where are we lacking?** Name the weakest metric and the likely cause (packaging = low views, hook = early drop, story = mid drop, ending = no subs).
+4. **Next change:** one concrete fix, applied that day (title, thumbnail or description through Windsor), or carried into the next script.
+If a fixed thing still doesn't work after 3 posts, change approach: a new format test, not the same again.

@@ -1,0 +1,90 @@
+{
+ "long": "/tmp/claude-0/s/805711451866/scratchpad/foxden.mp4",
+ "bed": "/tmp/claude-0/s/805711451866/scratchpad/cozy02/bed.wav",
+ "voice": "bm_fable",
+ "speed": 0.95,
+ "segments": [
+  {
+   "src": 78.5,
+   "say": "While she slept... he was outside in the storm.",
+   "text": "He never told her about this night."
+  },
+  {
+   "src": 75.2,
+   "say": "The snow was burying their only door."
+  },
+  {
+   "src": 11.0,
+   "say": "Fern was expecting their first babies. So all winter, Rusty did everything."
+  },
+  {
+   "src": 37.0,
+   "say": "Soft moss for her bed.",
+   "text": "moss • wood • soup • every day"
+  },
+  {
+   "src": 43.5,
+   "say": "Wood for the fire."
+  },
+  {
+   "src": 51.0,
+   "say": "Warm soup. Every single day."
+  },
+  {
+   "src": 56.7,
+   "dur": 2.4,
+   "orig": true,
+   "caption": "\"You are tired too, Rusty. You should rest.\""
+  },
+  {
+   "src": 59.9,
+   "dur": 3.0,
+   "orig": true,
+   "caption": "\"I am fine. You just keep those little ones warm.\""
+  },
+  {
+   "src": 67.0,
+   "say": "Then the biggest storm came. If the door froze shut, the den would go cold."
+  },
+  {
+   "src": 81.5,
+   "say": "So he dug."
+  },
+  {
+   "src": 90.0,
+   "say": "He dug until the sun came up. And he never said a word.",
+   "text": "until sunrise"
+  },
+  {
+   "src": 98.5,
+   "say": "In spring, two tiny cubs opened their eyes."
+  },
+  {
+   "src": 110.8,
+   "dur": 4.0,
+   "orig": true,
+   "caption": "\"I heard you, you know. That night. Digging in the snow.\""
+  },
+  {
+   "src": 114.9,
+   "dur": 2.2,
+   "orig": true,
+   "caption": "\"You weren't supposed to know.\""
+  },
+  {
+   "src": 117.3,
+   "dur": 2.2,
+   "orig": true,
+   "caption": "\"That's why I love you.\"",
+   "text": "She knew. 🦊❤️"
+  },
+  {
+   "src": 122.6,
+   "say": "The cubs' first snow is next... subscribe so you don't miss it."
+  }
+ ],
+ "endcard": [
+  "Part 2: The Cubs' First Snow",
+  "Subscribe ❄️"
+ ]
+}
