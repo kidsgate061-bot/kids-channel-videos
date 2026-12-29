@@ -28,5 +28,28 @@
   "total": 21,
   "likes": 0,
   "notes": "Only change since Dec 27: Ep3 0->2 on day 1. Ep1/Ep2 flat. Bo's Honey Disaster Short got 0 in first 24h. Fix: compilation (long, bedtime search) goes out 08:04; trending hashtags applied to all queued posts."
+ },
+ "2026-12-29": {
+  "date": "2026-12-29",
+  "checked_utc": "14:12",
+  "views": {
+   "VbzbkUL7pn8 Ep2 Hungry Giant Bear": 11,
+   "KhVzVzX1xtE Ep3 Lost in City": 7,
+   "NhS7UvwHrSU Lonely Chick Short": 5,
+   "AlC4JOzGe1A Compilation": 4,
+   "k1aqGHrymog Tiny Treehouse (cozy, day 1)": 1,
+   "nhy1A_VC_wA Ep1 Giant Storm": 1,
+   "r55eTxXh29E Chick Kicked Ball": 1,
+   "9XCcLieQ-Zs Find Pip": 1,
+   "zn493CPQ9jg Fox Den (uploaded 14:10)": 0,
+   "gag Shorts (Bees, Bus, Prank, Pigeons, Honey, Apple, Honey Disaster)": 0
+  },
+  "retention_pct": {
+   "Lonely Chick Short": 101.9,
+   "Find Pip": 64.3,
+   "Ep2 Hungry Giant Bear": 6.3,
+   "Ep1 Giant Storm": 3.6
+  },
+  "notes": "+3 views since yesterday (Ep3 +1, compilation +1, treehouse +1). Gag Shorts still 0. Long kids episodes hold only 4-6%. Fox Den uploaded via Windsor; Uplika cap used by 3 scheduled kids Shorts at 08:04-08:17."
  }
 }
