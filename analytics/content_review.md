@@ -33,3 +33,7 @@
 ## 2026-12-30 17:25 UTC: Part 2 posted
 - "This Time, the Cubs Dug Through the Snow for Their Dad" (l9Tm2axMO1I), upgraded render, public, not made for kids, thumbnail set. Uploaded through Windsor because Uplika's shared cap ran out at 16:00 (the treehouse Short failed with youtube_daily_cap).
 - Shorts move to Dec 31: fox Short 08:02 (post_8c8022731c08226a), treehouse Short 08:06 (post_01e91433e8c2ec48).
+
+## 2026-12-30 20:25 UTC: Part 2 vertical Short scheduled
+- "Their Dad Dug Through a Blizzard Once... Tonight It Was Their Turn" (post_34dfe05acf9a2758, med_0e14ab23a879de44), 39 s, native 9:16, hook text, end card. Scheduled 2026-12-31 08:10 UTC, right after the cap reset (new posting-slot rule).
+- Dec 31 queue: fox Short 08:02, treehouse Short 08:06, Part 2 Short 08:10. Next: fox Part 3 ("The Most Scared Little Cub...").
