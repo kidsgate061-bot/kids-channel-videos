@@ -8,7 +8,7 @@ Claude runs this YouTube channel as manager. The owner's standing instructions a
 - **Retention target: at least 60% average view percentage** on every video. Check it every morning (Windsor field `average_view_percentage`).
 - Original stories and characters only: never copy another channel's story, characters or footage.
 
-## Quality gate: 9.5/10 minimum (owner's rule, 2026-12-30)
+## Quality gate: 9/10 minimum for every video (owner's rule, updated 2026-12-30)
 Score every video and Short before it ships, against the reference channels (each 9-10):
 | Area | What 9.5 means |
 |---|---|
@@ -18,7 +18,7 @@ Score every video and Short before it ships, against the reference channels (eac
 | Sound | Score that follows the emotion, ambience (wind, fire, birds), sound effects on actions |
 | Packaging | Feeling-plus-reveal title, thumbnail with a clear face and emotion, hook description |
 | Shorts | Native 9:16, 30-45 s, hook text on frame 1, end card to the next part |
-**Hold lifted by the owner (2026-12-30 14:45 UTC, "finish fast and upload"):** post the upgraded Part 2 at about 9 and its Shorts. Keep aiming at 9.5 with free tools only. Write the score in the episode's script_plan.md. Anything under 9.5 gets fixed before it ships. Report honestly when a fix needs credits or the owner.
+**Hold lifted by the owner (2026-12-30 14:45 UTC, "finish fast and upload"):** post the upgraded Part 2 at about 9 and its Shorts. Free tools only. Write the score in the episode's script_plan.md. **Minimum 9/10 for every video and Short** (owner: "keep 9 minimum, that's it, for every video"). Anything under 9 gets fixed before it ships. Report honestly when a fix needs credits or the owner.
 
 ## The 7-step script chart: every video and Short goes through it before writing
 Inputs for this channel:
