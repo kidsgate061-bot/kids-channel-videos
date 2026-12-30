@@ -30,3 +30,13 @@ Chosen: text **"This time, it was their turn."** · verbal **#1**
 Title: **This Time, the Cubs Dug Through the Snow for Their Dad ❄️🦊 | A Cozy Animated Story (Part 2)**
 Thumbnail: two tiny cubs digging at night, Dad's window glowing · text **"THEIR TURN"** / "Part 2"
 Shorts: (A) "Dad was too sick to dig..." (B) "He woke up... and the door was clear."
+
+## Quality gate score (2026-12-30, upgraded render)
+| Area | Score | Notes |
+|---|---|---|
+| Story | 9 | Hook in the first second, payoff "you did it for us first", Part 3 promised |
+| Look | 8.5 | Dressed den (window, shelves, jars, books, rug, herbs, mushrooms), lantern and fairy lights, snow shader, rim light, breathing and tail life. Still simple shapes next to the reference channels |
+| Voice | 6.5 | Free Kokoro voice; premium voice waits on the vidIQ top-up |
+| Sound | 8.5 | Strings, music box, fire and wind ambience, footsteps, sniffles |
+| Packaging | 8.5 | Feeling-plus-reveal title, linked Part 1, Part 3 promise |
+| **Overall** | **about 8.5** | Posted because the owner lifted the hold. Next: the premium voice and expressive faces |

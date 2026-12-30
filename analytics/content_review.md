@@ -29,3 +29,7 @@
 - **Comments:** only our own 2 questions; nothing to reply to.
 - **9.5 gate progress:** Part 2 upgraded (dressed winter set and den, snow shader, rim light, breathing and tail life, strings and music box, fire and wind ambience, footsteps). Full render started 07:50 UTC, about 8 h. Gate score after it: about 8.5-9. **The voice holds it under 9.5: vidIQ has 4 credits and needs about 56 for Part 2.**
 - **Lesson:** the long videos get no impressions without Shorts feeding them. When the gate passes, post Part 2 together with 2 upgraded vertical Shorts the same day.
+
+## 2026-12-30 17:25 UTC: Part 2 posted
+- "This Time, the Cubs Dug Through the Snow for Their Dad" (l9Tm2axMO1I), upgraded render, public, not made for kids, thumbnail set. Uploaded through Windsor because Uplika's shared cap ran out at 16:00 (the treehouse Short failed with youtube_daily_cap).
+- Shorts move to Dec 31: fox Short 08:02 (post_8c8022731c08226a), treehouse Short 08:06 (post_01e91433e8c2ec48).
