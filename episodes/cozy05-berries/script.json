@@ -1,0 +1,33 @@
+{
+ "title": "Mom Always Said She Wasn't Hungry... Then the Cubs Found Out Why 🦊🍓",
+ "audience": "general (not made for kids)",
+ "voice": "bm_fable",
+ "speed": 0.9,
+ "lead": 0.8,
+ "gap": 1.0,
+ "lines": [
+  {"id": "hook", "text": "Every night, Mom gave the cubs her berries. And every night, she said the same thing... I'm not hungry."},
+  {"id": "title", "pause": 3.0},
+  {"id": "summer", "text": "It was a dry summer in the forest. The berry bushes near the den were almost empty, and every berry counted."},
+  {"id": "fern_eat", "who": "fern", "voice": "af_bella", "text": "Here, little ones. You have mine. I'm not hungry."},
+  {"id": "eat_beat", "pause": 2.0},
+  {"id": "notice", "text": "Juniper and Bramble ate every bite. But that night, Bramble heard something in the dark. A tiny rumble. It was coming from Mom's tummy."},
+  {"id": "bramble_whisper", "who": "bramble", "voice": "am_puck", "text": "Juni... I don't think Mama is really not hungry."},
+  {"id": "juni_idea", "who": "juni", "voice": "af_sky", "text": "Then tomorrow... we find her the biggest berries in the whole forest."},
+  {"id": "plan_beat", "pause": 2.5},
+  {"id": "journey", "text": "At sunrise, the two cubs slipped away to the far hill, where Dad said the berry bushes grew tall. The path was long. The sun was hot. Their little legs were tired."},
+  {"id": "hill_beat", "pause": 2.5},
+  {"id": "berries", "text": "And then they saw it. A whole hillside, glowing red with strawberries."},
+  {"id": "juni_wow", "who": "juni", "voice": "af_sky", "text": "Bramble! Look! There's enough for everyone!"},
+  {"id": "pick_beat", "pause": 2.5},
+  {"id": "carry", "text": "They picked until their basket was full. And they carried it home together, all the way, without eating a single one."},
+  {"id": "worry", "text": "Back at the den, Mom was searching everywhere, worried sick."},
+  {"id": "fern_worry", "who": "fern", "voice": "af_bella", "text": "Where were you? I was so scared!"},
+  {"id": "reveal_beat", "pause": 2.0},
+  {"id": "bramble_gift", "who": "bramble", "voice": "am_puck", "text": "We got these for you, Mama. Now it's your turn to eat."},
+  {"id": "tears_beat", "pause": 3.0},
+  {"id": "feast", "text": "That night, for the first time all summer, Mom ate until she was full. And the whole family sat together under the stars."},
+  {"id": "ending", "text": "Sometimes, the people who love us most say they're not hungry... just so we can eat."},
+  {"id": "end", "pause": 3.5}
+ ]
+}
