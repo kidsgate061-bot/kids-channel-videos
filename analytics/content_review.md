@@ -18,3 +18,14 @@
 ## 2026-12-30 00:55 UTC: upload hold
 - Owner's decision: hold everything until it scores 9.5/10. Part 2 (post_0bb9e86bd2c3d148) and Shorts post_8c8022731c08226a, post_82b41edb26da42b3, post_9eacf3c48ff567e0, post_a8c55d560837d665 moved to drafts. The 08:25 fallback check is deleted; the morning review now enforces the hold.
 - Upgrade order: look (sets, light, faces, motion), then sound (score, ambience, sound effects), then the premium voice once vidIQ is topped up. Packaging last.
+
+## 2026-12-30 morning review (08:02 UTC)
+| Video | Posted | Fix done? | Working? | Weakest point, likely cause | Next change |
+|---|---|---|---|---|---|
+| He Dug Through the Snow… (zn493CPQ9jg) | Dec 29 14:10 | Yes: hook first, feeling-plus-reveal title, thumbnail, description hook and CTA, not made for kids, comments on since Dec 29 evening | No: 2 views in 18 h, no avg % yet, 0 likes, 0 subs | **Impressions.** YouTube is barely showing it: a 0-subscriber channel whose history is kids content | Shorts drive discovery, but they're held under the 9.5 gate. The upgraded Part 2 and its Shorts carry the push when they pass |
+| The Tiny Treehouse… (k1aqGHrymog) | Dec 28 23:12 | Yes (same checklist; comments on since Dec 29) | No: 1 view in 33 h | Same: impressions | Same |
+
+- **Channel:** 33 views total, flat since yesterday. Only the story Shorts have ever held viewers (102%, 64%); gag and learning Shorts have 0 views.
+- **Comments:** only our own 2 questions; nothing to reply to.
+- **9.5 gate progress:** Part 2 upgraded (dressed winter set and den, snow shader, rim light, breathing and tail life, strings and music box, fire and wind ambience, footsteps). Full render started 07:50 UTC, about 8 h. Gate score after it: about 8.5-9. **The voice holds it under 9.5: vidIQ has 4 credits and needs about 56 for Part 2.**
+- **Lesson:** the long videos get no impressions without Shorts feeding them. When the gate passes, post Part 2 together with 2 upgraded vertical Shorts the same day.
