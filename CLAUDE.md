@@ -18,7 +18,7 @@ Score every video and Short before it ships, against the reference channels (eac
 | Sound | Score that follows the emotion, ambience (wind, fire, birds), sound effects on actions |
 | Packaging | Feeling-plus-reveal title, thumbnail with a clear face and emotion, hook description |
 | Shorts | Native 9:16, 30-45 s, hook text on frame 1, end card to the next part |
-**Hold lifted by the owner (2026-12-30 14:45 UTC, "finish fast and upload"):** post the upgraded Part 2 at about 9 and its Shorts. Free tools only. Write the score in the episode's script_plan.md. **Minimum 9/10 for every video and Short** (owner: "keep 9 minimum, that's it, for every video"). Anything under 9 gets fixed before it ships. Report honestly when a fix needs credits or the owner.
+**Hold lifted by the owner (2026-12-30 14:45 UTC, "finish fast and upload"):** post the upgraded Part 2 at about 9 and its Shorts. Free tools only. Write the score in the episode's script_plan.md. **Target 9/10 for every video and Short.** Owner's decision (2026-12-30, "Keep 3 a day"): 3 videos a day with free tools wins over holding for 9. Ship at 8 or higher; never ship below 8. Score honestly against the two reference channels (Look and Voice are capped at about 8-8.5 and 7-7.5 with free tools), and raise the score every week (painterly finish, expressive faces, fuller sets, film camera, thumbnails). Report honestly when a fix needs credits or the owner.
 
 ## The 7-step script chart: every video and Short goes through it before writing
 Inputs for this channel:
