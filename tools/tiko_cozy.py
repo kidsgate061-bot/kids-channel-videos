@@ -595,7 +595,7 @@ def log_pile(loc, rz=0):
     for i, (x, z) in enumerate(((-.22, .12), (0, .12), (.22, .12), (-.11, .32), (.11, .32), (0, .52))):
         c = cyl((x, 0, z), .11, 1.1, (.4, .26, .15), rot=(math.radians(90), 0, 0), parent=e, verts=10); assign(c, m)
         cyl((x, -.555, z), .095, .01, (.75, .6, .4), rot=(math.radians(90), 0, 0), parent=e, verts=10)
-    sphere((0, 0, .68), (.4, .6, .1), (.96, .97, 1), e, seg=12, rough=.7)
+    if globals().get('_LOGSNOW', True): sphere((0, 0, .68), (.4, .6, .1), (.96, .97, 1), e, seg=12, rough=.7)
     return e
 
 def breathe(chs, t0, t1, period=1.7, amt=.018):
@@ -613,7 +613,7 @@ def alive(chs, t0, t1, busy=()):
             k = t0 + r.uniform(0, .8); i = 0
             while k < t1: kr(ch.tail, k, (0, 0, 9 if i % 2 else -9)); k += 1.1 + r.uniform(0, .5); i += 1
 
-def winter_dress(IX, END):
+def winter_dress(IX, END, snow=True):
     """Detail for the fox den in winter: outside path, logs, rocks, lanterns, berries; inside a lived-in home."""
     r = random.Random(11)
     # outside: lantern post by the door, fairy lights over the entrance, logs, rocks, berry bushes, far hills
@@ -622,12 +622,12 @@ def winter_dress(IX, END):
     lantern((1.42, .9, .8), hang=.18, light=35, glow=.7)
     fairy_lights((-1.9, 2.0, 1.45), (1.9, 2.0, 1.45), sag=.25, n=16)
     log_pile((-2.6, 1.4, 0), 70)
-    for i in range(9): rock((r.uniform(-6, 6), r.uniform(-1, 5), 0), r.uniform(.2, .45), seed=i)
+    for i in range(9): rock((r.uniform(-6, 6), r.uniform(-1, 5), 0), r.uniform(.2, .45), snow=snow, seed=i)
     for i, (x, y) in enumerate(((2.8, 1.8), (-3.4, 2.6), (4.2, .5))):
         berry_bush((x, y, 0), .8, berries=12, seed=i)
-        sphere((x, y, .55), (.55, .5, .15), (.96, .97, 1), seg=12, rough=.7)
+        if snow: sphere((x, y, .55), (.55, .5, .15), (.96, .97, 1), seg=12, rough=.7)
     for i in range(6):                                 # distant snowy hills: depth behind the pines
-        h = sphere((-60 + i * 24 + r.uniform(-6, 6), 70 + r.uniform(0, 15), 0), (r.uniform(18, 26), 12, r.uniform(8, 14)), (.8, .85, .95), seg=20, rough=.9)
+        h = sphere((-60 + i * 24 + r.uniform(-6, 6), 70 + r.uniform(0, 15), 0), (r.uniform(18, 26), 12, r.uniform(8, 14)), (.8, .85, .95) if snow else (.45, .6, .4), seg=20, rough=.9)
     for o in bpy.data.objects:                         # aerial haze: far pines go paler and bluer
         if o.type == "MESH" and o.location.y > 18 and o.parent and o.parent.type == "EMPTY" and o.data.materials:
             b = o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
@@ -674,7 +674,7 @@ def winter_dress(IX, END):
     bpy.ops.mesh.primitive_torus_add(major_radius=.75, minor_radius=.09, location=(0, 0, 0)); fr = bpy.context.object; fr.parent = win; assign(fr, _wood((.4, .26, .15)))
     g = cyl((0, 0, -.02), .72, .02, (.55, .7, 1), parent=win, verts=32); assign(g, mat((.35, .5, .9), .3, emit=.5))
     for a in (0, 1.57): b2 = cyl((0, 0, 0), .025, 1.45, (.4, .26, .15), rot=(0, math.radians(90), a), parent=win, verts=6)
-    _shade_snow()
+    if snow: _shade_snow()
 
 def rim_lights(day=True):
     """Cool back light that outlines the fur, like the reference films."""
@@ -1044,3 +1044,196 @@ def ep_brave():
     CUES["amb"] = [[0, st["title"], "wind"], [st["dusk"], st["found"], "wind"], [st["found"], st["home"], "wind"], [st["home"], END, "wind"]]
     CUES["rain"] = []
     finish(END, "brave")
+
+
+# ================================================================== Part 4: Mom said she wasn't hungry
+def ep_berries():
+    """Part 4: a dry summer; Fern gives the cubs her berries; the cubs find out and bring her a basket from the far hill."""
+    global _LOGSNOW
+    _LOGSNOW = False
+    st, en, nx, who, END = _timing("cozy05-berries")
+    bg, TINT = sky((.75, .8, .9), 1.0); sun, fill = golden_lights(2.8, (1, .85, .65))
+    DAY, EVE, NIGHT, DAWN, SUNSET = ((.95, .85, .65), 1.15, 3.6, (1, .9, .7)), ((1, .6, .45), .8, 1.6, (1, .55, .35)), \
+        ((.07, .1, .22), .28, .25, (.55, .65, 1)), ((1, .75, .65), .9, 2.4, (1, .75, .55)), ((1, .55, .4), .85, 2.0, (1, .5, .3))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["summer"], NIGHT); span(st["summer"], st["fern_eat"], DAY); span(st["fern_eat"], st["journey"], NIGHT)
+    span(st["journey"], st["carry"], DAY); span(st["carry"], st["feast"], SUNSET); span(st["feast"], END + 1, NIGHT)
+    r = random.Random(9)
+    def pine(x, y, s, col=(.1, .32, .15)):
+        e = empty((x, y, 0)); cyl((0, 0, 1.0 * s), .25 * s, 2.0 * s, (.3, .18, .1), parent=e, verts=10)
+        for k in range(4): cone((0, 0, (1.6 + k * 1.1) * s), (1.9 - k * .38) * s, .05, 1.6 * s, col, parent=e, verts=14)
+        return e
+    def leafy(x, y, s, col=(.35, .55, .2)):
+        e = empty((x, y, 0)); cyl((0, 0, 1.2 * s), .22 * s, 2.4 * s, (.35, .22, .12), parent=e, verts=10)
+        for k in range(5): sphere((r.uniform(-.8, .8) * s, r.uniform(-.6, .6) * s, (2.6 + r.uniform(0, 1.2)) * s), (1.3 * s,) * 3, (col[0] + r.uniform(0, .1), col[1], col[2]), e, seg=14, rough=.8)
+        return e
+    # ---- dry summer meadow and den at x=0
+    ground(140, (.5, .55, .25), (0, 0, 0)); grass_patch((0, -1), (22, 12), 30000, (.48, .55, .22), length=.22)
+    for i in range(34): pine(r.uniform(-34, 34), r.uniform(10, 40), r.uniform(1.2, 2.2))
+    for i in range(10): leafy(r.uniform(-20, 20), r.uniform(6, 14), r.uniform(.8, 1.1), (.5, .55, .2))
+    pine(0, 6, 3.2); sphere((0, 3.6, 0), (3.2, 2.4, 1.6), (.42, .3, .18), seg=28, rough=.8)
+    for k in range(5):
+        a = -1.1 + k * .55; cyl((math.sin(a) * 2.4, 3.6 - math.cos(a) * 1.9, .6), .18, 2.2, (.33, .2, .12), rot=(math.radians(70), 0, a), verts=8)
+    sphere((0, 1.35, .55), (.85, .3, .75), (.05, .03, .02), seg=20); sphere((0, 1.42, .5), (.6, .2, .5), (1, .6, .25), seg=16, emit=3)
+    for i in range(70):
+        x, y = r.uniform(-12, 12), r.uniform(-6, 5)
+        if abs(x) < 3 and y > 0: continue
+        sphere((x, y, .07), (.06, .06, .05), r.choice([(1, .85, .3), (1, .6, .3), (1, 1, 1)]), seg=6)
+    for i in range(5): berry_bush((r.choice([-1, 1]) * r.uniform(3.5, 8), r.uniform(-3, 3), 0), r.uniform(.8, 1.0), berries=1, seed=i)
+    # stars for the feast at the end
+    for i in range(160):
+        a = r.uniform(-1.2, 1.2); el = r.uniform(.15, .9)
+        sphere((math.sin(a) * 90 * math.cos(el), 90 * math.cos(a) * math.cos(el), 90 * math.sin(el)), (.18,) * 3, (1, .95, .85), seg=6, emit=r.uniform(6, 14))
+    # ---- den interior at x=-200 (lived-in home from Part 2, no snow)
+    IX = -200
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, location=(IX, 0, 0)); dome = bpy.context.object
+    dome.scale = (11, 10, 5.0); assign(dome, mat((.36, .22, .13), .9))
+    for pp in dome.data.polygons: pp.use_smooth = True
+    bpy.ops.mesh.primitive_plane_add(size=24, location=(IX, 0, .01)); assign(bpy.context.object, mat((.32, .22, .14), .95))
+    sphere((IX - 1.4, 1.2, .18), (1.7, 1.2, .28), (.3, .5, .2), seg=24, rough=.95)
+    for i in range(40):
+        a = i * .157; sphere((IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.0, .32), (.18, .18, .1), (.25 + (i % 3) * .04, .45, .18), seg=8, rough=.95)
+    fire = empty((IX + 2.2, .4, 0))
+    for k in range(6): cyl((math.cos(k) * .25, math.sin(k) * .25, .1), .07, .7, (.3, .18, .1), rot=(math.radians(80), 0, k), parent=fire, verts=8)
+    flame = sphere((0, 0, .45), (.25, .25, .4), (1, .55, .15), fire, seg=12, emit=4)
+    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 380; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
+    flo = bpy.data.objects.new("fire", fl); sc.collection.objects.link(flo); flo.location = (IX + 2.2, .4, 1.0)
+    k = 0.0; i = 0
+    while k < END + 1:
+        fl.energy = 340 + 90 * ((i * 37) % 5) / 4; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.25, .25, .4 + .08 * ((i * 13) % 3) / 2)); k += .25; i += 1
+    rl = bpy.data.lights.new("room", "AREA"); rl.energy = 450; rl.size = 6; rl.color = (1, .75, .5)
+    rlo = bpy.data.objects.new("room", rl); sc.collection.objects.link(rlo); rlo.location = (IX - 1, -5, 3.5); rlo.rotation_euler = (math.radians(60), 0, 0); rlo.visible_camera = False
+    bowl = empty((IX + .6, -.4, 0)); cyl((0, 0, .08), .26, .16, (.6, .4, .22), parent=bowl, verts=16)
+    bowl_berries = [sphere((math.cos(q) * .1, math.sin(q) * .1, .2), (.06,) * 3, (.85, .08, .18), bowl, seg=8, rough=.25) for q in (0, 2.1, 4.2)]
+    winter_dress(IX, END, snow=False)
+    # ---- the far hill at x=100: strawberries everywhere
+    HX = 100; ground(90, (.35, .6, .22), (HX, 0, 0)); grass_patch((HX, 0), (16, 10), 22000, (.32, .6, .18))
+    sphere((HX, 14, -4), (22, 12, 9), (.35, .6, .22), seg=32, rough=.9)
+    for i in range(26): leafy(HX + r.uniform(-25, 25), r.uniform(12, 30), r.uniform(.9, 1.3), (.3, .6, .2))
+    for i in range(60):
+        x, y = r.uniform(-8, 8), r.uniform(-4, 6)
+        e = empty((HX + x, y, 0))
+        for q in range(3): sphere((r.uniform(-.2, .2), r.uniform(-.2, .2), .1), (.22, .22, .1), (.2, .5, .15), e, seg=8, rough=.85)
+        for q in range(4): sphere((r.uniform(-.25, .25), r.uniform(-.25, .1), .14), (.06, .06, .08), (.95, .12, .15), e, seg=8, rough=.25)
+        for q in range(2): sphere((r.uniform(-.25, .25), r.uniform(-.25, .25), .2), (.04, .04, .02), (1, 1, 1), e, seg=6)
+    rim_lights(day=True)
+    fireflies((0, -1), 7, 30, st["feast"], END, seed=6)
+    # ---- family
+    R = make_fox(Fox, (0, 0, -60), 1.0); FN = make_fox(FoxFern, (0, 0, 0), .92)
+    bow = empty((-.2, .05, .45), FN.head)
+    for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
+    sc_ = empty((0, -.05, 1.22), R.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.07, location=(0, 0, 0)); scarf = bpy.context.object
+    scarf.parent = sc_; scarf.scale = (1, .9, .7); assign(scarf, mat((.2, .45, .35), .7))
+    BR, JU = make_fox(Fox, (0, 0, -60), .5), make_fox(FoxFern, (0, 0, -60), .48)
+    jb = empty((-.2, .05, .45), JU.head); sphere((0, 0, 0), (.07, .04, .05), (1, .8, .3), jb, seg=8)
+    C = {"rusty": R, "fern": FN, "juni": JU, "bramble": BR}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in C.values(): ch.face(0, "neutral"); kr(ch.rig, 0, (0, 0, 0)); kl(ch.rig, 0, (0, 0, 0))
+    tears = []
+    for sx in (-1, 1):
+        tr = sphere((sx * .17, -.33, .02), (.035, .03, .055), (.7, .85, 1), FN.head, seg=8, emit=.8); sk(tr, 0, 0); tears.append(tr)
+    bk = basket((0, -.42, .35), BR.rig, full=False); bkfill = [sphere((math.cos(q * .9) * .11 * (q < 6), math.sin(q * .9) * .11 * (q < 6), .3 + .05 * (q >= 6)), (.075,) * 3, (.9, .1, .16), bk, seg=8, rough=.25) for q in range(10)]
+    for b_ in bkfill: sk(b_, 0, 0)
+    sk(bk, 0, 0)
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def away(t, *chs):
+        for ch in chs: tele(ch, t, 0, 0, 0, z=-60)
+    def lie(ch, t, on=True):
+        for tt, o in ((t - 1 / FPS, not on), (t, on)): kr(ch.rig, tt, (0, 75 if o else 0, 0)); kl(ch.rig, tt, (0, 0, .35 if o else 0))
+    def eat(ch, t0, t1):
+        k = t0
+        while k < t1: kr(ch.head, k, (18, 0, 0)); kr(ch.head, k + .25, (0, 0, 0)); k += .6
+    def pick(ch, t0, t1):
+        for i in range(int((t1 - t0) / .35)): kr(ch.arms[i % 2], t0 + i * .35, (-95 if i % 2 else -20, 0, ch.arms[i % 2]["side"] * 10))
+    def hold(ch, t):
+        for A in ch.arms: kr(A, t, (-75, 0, A["side"] * 8))
+
+    # ---- hook: night in the den, Fern gives her berries
+    a = 0; tele(FN, a, IX + 1.4, -.6, -60); tele(BR, a, IX + .3, -1.2, 40); tele(JU, a, IX + .8, -1.5, 10); away(a, R)
+    FN.face(a, "happy"); kr(FN.head, a + 1.0, (12, 0, 0)); kl(bowl, a, (IX + 1.0, -.7, 0)); kl(bowl, a + 2.5, (IX + .55, -1.1, 0))
+    for ch in (BR, JU): ch.face(a + 2.6, "happy"); eat(ch, a + 3.0, nx["hook"])
+    FN.face(nx["hook"] - 2.5, "sad")
+    ccam(a, (IX + 3.6, -3.2, 1.2), (IX + 1.2, -.8, .9), 45, fstop=1.8, loc2=(IX + 3.0, -2.6, 1.1), t2=nx["hook"])
+    t1 = text("\"I'm Not Hungry.\"", (-400, 0, 3.4), .95, (1, .85, .6), emit=.6)
+    t2 = text("Part 4", (-400, 0, 1.9), .9, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-400, -12, 2.7), (-400, 0, 2.6), 35, fstop=8, loc2=(-400, -10.8, 2.7), t2=nx["title"])
+    # ---- dry summer
+    a = st["summer"]; tele(FN, a, 3.4, -1.0, -40); tele(BR, a, 2.4, -1.6, -20); tele(JU, a, 3.0, -2.0, -10); tele(R, a, 4.2, -.4, -60)
+    for ch in C.values(): ch.face(a, "neutral")
+    ccam(a, (-6, -13, 3.0), (1, 0, 1.0), 28, fstop=5, loc2=(-3.5, -10.5, 2.2), t2=nx["summer"]); sfx(a + .5, "birds")
+    FN.walk(a + 2.0, 4.6, -2.4, 2.5, bounce=.03); kr(FN.arms[0], a + 4.8, (-90, 0, -10))
+    # ---- evening meal in the den
+    a = st["fern_eat"]; tele(FN, a, IX + 1.4, -.6, -60); tele(BR, a, IX + .3, -1.2, 40); tele(JU, a, IX + .8, -1.5, 10); tele(R, a, IX - 1.6, .4, -30)
+    kl(bowl, a, (IX + 1.0, -.7, 0)); kl(bowl, a + 1.5, (IX + .55, -1.1, 0)); FN.face(a, "happy"); FN.look(a, 10, -30)
+    ccam(a, (IX + 2.4, -3.0, 1.6), None, 50, follow=FN, fz=1.6, fstop=1.8)
+    a = st["eat_beat"]; ccam(a, (IX + .4, -3.2, .6), (IX + .55, -1.2, .4), 40, fstop=1.8)
+    for ch in (BR, JU): ch.face(a, "happy"); eat(ch, a, nx["eat_beat"])
+    for b_ in bowl_berries: sk(b_, nx["eat_beat"] - .1, 1); sk(b_, nx["eat_beat"], 0)
+    # ---- night: Bramble hears Mom's tummy
+    a = st["notice"]; tele(FN, a, IX - 1.6, 1.4, 0); lie(FN, a); _lid(FN, a, 0); tele(R, a, IX - .8, .8, 0); lie(R, a); _lid(R, a, 0)
+    tele(BR, a, IX - 2.2, .4, 20); lie(BR, a); tele(JU, a, IX - 1.4, .2, -20); lie(JU, a); _lid(JU, a, 0)
+    ccam(a, (IX - 4.4, -3.4, 1.8), (IX - 1.4, .8, .5), 30, fstop=2.6, loc2=(IX - 3.6, -2.8, 1.5), t2=a + 5)
+    T = st["notice"] + 5.2; sfx(T, "gulp"); sfx(T + .5, "gulp"); _lid(BR, T - .3, 1); BR.face(T, "shock")
+    ccam(T, (IX - 3.0, -1.4, .7), None, 50, follow=BR, fz=.5, fstop=1.6); kr(BR.head, T + .4, (0, 0, 25))
+    a = st["bramble_whisper"]; lie(BR, a, False); lie(JU, a, False); _lid(JU, a, 1); BR.face(a, "sad"); BR.look(a, 0, -30); JU.look(a, 0, 30)
+    ccam(a, (IX - 2.3, -1.6, .55), None, 50, follow=BR, fz=.8, fstop=1.6)
+    a = st["juni_idea"]; JU.face(a, "determined"); ccam(a, (IX - 1.0, -1.7, .55), None, 50, follow=JU, fz=.75, fstop=1.6)
+    a = st["plan_beat"]; ccam(a, (IX - 1.8, -2.8, .9), (IX - 1.8, .3, .4), 34, fstop=2.0); BR.face(a, "determined")
+    # ---- journey to the far hill
+    a = st["journey"]; away(a, R, FN); tele(BR, a, -.4, -.6, 0); tele(JU, a, .3, -.8, 0)
+    ccam(a, (5, -11, 2.4), (0, -4, .6), 30, fstop=4, loc2=(4, -10, 2.0), t2=a + 5)
+    BR.walk(a + .5, -1.0, -9.0, 5.0, bounce=.08); JU.walk(a + .5, .0, -9.2, 5.0, bounce=.08)
+    T = a + 6.0; tele(BR, T, HX - 6, -6, -60); tele(JU, T, HX - 6.6, -5.4, -60)
+    BR.walk(T + .2, HX - 2.5, -3.5, nx["journey"] - T - .4, bounce=.05, steps_per_s=3); JU.walk(T + .2, HX - 3.2, -3.0, nx["journey"] - T - .4, bounce=.05, steps_per_s=3)
+    BR.face(T, "sad"); JU.face(T, "sad"); ccam(T, (HX - 10, -10, 1.0), (HX - 4, -4, .5), 32, fstop=2.6, loc2=(HX - 8.5, -9, .9), t2=nx["journey"])
+    a = st["hill_beat"]; ccam(a, (HX - 1.0, -7.5, .5), None, 45, follow=JU, fz=.6, fstop=2.0); JU.face(a + 1.2, "shock"); BR.face(a + 1.4, "shock")
+    a = st["berries"]; ccam(a, (HX - 4.0, -6.0, .5), (HX + 1, 2, 1.4), 26, fstop=6, loc2=(HX - 4.0, -6.0, 1.8), t2=nx["berries"]); sfx(a + .4, "chime")
+    a = st["juni_wow"]; JU.face(a, "laugh"); JU.hop(a + .2, .35, .4); ccam(a, (HX - 2.0, -5.6, .55), None, 50, follow=JU, fz=.75, fstop=1.6)
+    a = st["pick_beat"]; tele(BR, a, HX - .6, -1.0, 0); tele(JU, a, HX + .4, -1.2, 0)
+    for ch in (BR, JU): ch.face(a, "happy")
+    pick(BR, a, nx["pick_beat"]); pick(JU, a + .15, nx["pick_beat"]); sk(bk, a - .05, 0); sk(bk, a, 1); kl(bk, a, (.35, -.4, .02))
+    for q, b_ in enumerate(bkfill): sk(b_, a + .2 * q - .05, 0); sk(b_, a + .2 * q, 1)
+    ccam(a, (HX - .2, -3.6, .7), (HX - .1, -1.0, .35), 40, fstop=1.8, loc2=(HX - .2, -3.2, .6), t2=nx["pick_beat"])
+    # ---- carrying it home at sunset
+    a = st["carry"]; kl(bk, a, (.3, -.42, .45)); tele(BR, a, 1.6, -10, 180); tele(JU, a, 2.2, -10.2, 180); hold(BR, a); hold(JU, a)
+    BR.walk(a + .2, .3, -2.4, nx["carry"] - a - .4, bounce=.05, steps_per_s=3); JU.walk(a + .2, .9, -2.6, nx["carry"] - a - .4, bounce=.05, steps_per_s=3)
+    hold(BR, nx["carry"] - .1); hold(JU, nx["carry"] - .1); BR.face(a, "determined"); JU.face(a, "happy")
+    ccam(a, (-3.5, -12, 1.2), None, 32, follow=BR, fz=.5, fstop=2.4)
+    # ---- Mom searching
+    a = st["worry"]; tele(FN, a, -1.6, 1.2, 0); FN.face(a, "scared"); away(a, BR, JU); tele(R, a, 2.4, 1.0, 30); R.face(a, "sad")
+    FN.walk(a + .5, -2.6, -.6, 1.6, bounce=.03); FN.look(a + 2.3, 0, -40); FN.look(a + 3.0, 0, 40)
+    ccam(a, (-6, -6, 1.6), (-1.8, .4, .9), 34, fstop=2.6)
+    a = st["fern_worry"]; tele(FN, a, -2.0, -.8, 10); ccam(a, (-1.2, -4.0, 1.5), None, 50, follow=FN, fz=1.6, fstop=1.8); FN.face(a, "scared")
+    tele(BR, a, -1.6, -2.6, 180); tele(JU, a, -2.4, -2.5, 180)
+    a = st["reveal_beat"]; ccam(a, (-1.4, 1.6, 1.2), (-2.0, -2.0, .5), 40, fstop=2.0); BR.face(a, "happy"); JU.face(a, "happy"); hold(BR, a)
+    a = st["bramble_gift"]; kl(bk, a, (0, -.45, .6)); ccam(a, (-2.0, -.4, .7), None, 50, follow=BR, fz=.7, fstop=1.6); BR.look(a, 25, 0)
+    a = st["tears_beat"]; FN.face(a, "sad"); FN.face(a + 1.6, "happy")
+    for tr in tears: sk(tr, a + .3, 0); sk(tr, a + .8, 1); kl(tr, a + .8, (tr.location.x, -.33, .02)); kl(tr, nx["tears_beat"], (tr.location.x, -.33, -.18))
+    ccam(a, (-1.6, -3.2, 1.4), None, 55, follow=FN, fz=1.55, fstop=1.6); kr(FN.head, a + .5, (10, 0, 0))
+    # ---- feast under the stars
+    a = st["feast"]
+    for tr in tears: sk(tr, a, 0)
+    tele(FN, a, -.6, -1.6, 20); tele(R, a, .9, -1.4, -30); tele(BR, a, -.2, -2.6, 170); tele(JU, a, .5, -2.7, 190); kl(bk, a, (.1, -.6, .02))
+    lantern((-1.6, -2.0, 0), light=50, glow=.9)
+    for ch in C.values(): ch.face(a, "happy")
+    eat(FN, a + 1.0, a + 5); ccam(a, (2.8, -5.6, 1.0), (0, -2.0, .6), 34, fstop=2.2, loc2=(2.2, -5.0, .9), t2=nx["feast"])
+    a = st["ending"]; ccam(a, (3, -12, 2.0), (0, 0, 4), 28, fstop=5, loc2=(1, -15, 3.0), t2=END)
+    show(text("Rusty, Fern, Juniper & Bramble", (0, 5, 7.5), .8, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
+    for k, m in (("hook", "tender"), ("title", "cozy"), ("summer", "cozy"), ("notice", "sad"), ("journey", "hope"), ("berries", "happy"),
+                 ("carry", "hope"), ("worry", "sad"), ("bramble_gift", "tender"), ("feast", "cozy")):
+        mood(0 if k == "hook" else st[k], m)
+    breathe(list(C.values()), 0, END); alive(list(C.values()), 0, END); CUES["rich"] = True
+    CUES["amb"] = [[0, st["title"], "fire"], [st["fern_eat"], st["journey"], "fire"], [st["worry"], st["feast"], "wind"]]
+    for k in range(8): sfx(st["journey"] + .6 + k * .6, "step")
+    for k in range(6): sfx(st["carry"] + .4 + k * .7, "step")
+    CUES["rain"] = []
+    finish(END, "berries")
