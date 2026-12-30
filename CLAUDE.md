@@ -56,6 +56,9 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 - **Voice: free only (owner, 2026-12-30: "stick to free").** Use Kokoro (tools/narrate.py); spend no vidIQ credits on voice. Raise the voice score with free means: the best-fitting Kokoro voices per character, slower and warmer pacing, pauses before emotional lines, and gentle room reverb.
 - Commit straight to main.
 
+## Daily output (owner rule, 2026-12-30)
+**3 videos every day** (the owner's day is India time, UTC+5:30): normally 1 long video through Windsor plus 2 story Shorts through Uplika, all scheduled from 08:02 UTC. Keep the next day's 3 rendered and scheduled the evening before. After posting, analyse that day's numbers, name the problem and fix it in the next video.
+
 ## Daily content review (every morning, and on every new post)
 For every video posted in the last 7 days, write a row in `analytics/content_review.md`:
 1. **Did the fix happen?** Check it against the chart: hook in the first 3 s, title is feeling plus reveal, thumbnail matches the hook, description hook and CTA, made-for-kids setting, length, a Short cut exists, the Part 2 promise.
