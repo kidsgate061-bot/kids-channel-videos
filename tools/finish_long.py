@@ -253,10 +253,12 @@ with wave.open(os.path.join(W, "bed.wav"), "w") as f:
     bed = np.clip(mus + sfxb, -1, 1)
     f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes((bed * 32767).astype(np.int16).tobytes())
 
+# Free voice polish (owner: free tools only): warmer tone, gentle compression, soft room so Kokoro sounds less dry.
+VOICE = "" if os.environ.get("RAWVOICE") else "highpass=f=70,equalizer=f=180:t=q:w=1.2:g=2.5,equalizer=f=3200:t=q:w=1.5:g=-2,deesser=i=0.3,acompressor=threshold=0.12:ratio=2.5:attack=15:release=200:makeup=1.3,aecho=0.85:0.5:38|71:0.16|0.09,"
 flt = "hqdn3d=6:5:8:7,scale=1920:1080:flags=lanczos,unsharp=5:5:.5," + ("" if SRC_FPS == "24" else "minterpolate=fps=24:mi_mode=blend,") + "format=yuv420p"
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", SRC_FPS, "-pattern_type", "glob", "-i", os.path.join(W, "f_*.png"),
                 "-i", os.path.join(W, "narration.wav"), "-i", os.path.join(W, "bed.wav"),
-                "-filter_complex", f"[0:v]{flt}[v];[1:a]aresample=44100,volume=1.7,asplit=2[n][nk];[2:a]volume=1.0[m];"
+                "-filter_complex", f"[0:v]{flt}[v];[1:a]aresample=44100," + VOICE + "volume=1.7,asplit=2[n][nk];[2:a]volume=1.0[m];"
                                    "[m][nk]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=300[md];[n][md]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]",
                 "-map", "[v]", "-map", "[a]", "-t", f"{T:.2f}", "-c:v", "libx264", "-crf", "21", "-preset", "medium",
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], check=True)
