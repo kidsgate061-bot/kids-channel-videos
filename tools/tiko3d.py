@@ -390,7 +390,7 @@ exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep02.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_ep03.py")).read())
 exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index("-P") + 1])), "tiko_cozy.py")).read())
-EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear, "city": ep_city, "treehouse": ep_treehouse, "foxden": ep_foxden, "cubsnow": ep_cubsnow}
+EPISODES = {"cast": ep_cast, "storm": ep_storm, "bear": ep_bear, "city": ep_city, "treehouse": ep_treehouse, "foxden": ep_foxden, "cubsnow": ep_cubsnow, "brave": ep_brave}
 if os.environ.get("DBG"):
     _f = finish; finish = lambda *a, **k: None
 EPISODES[EP]()

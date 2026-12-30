@@ -851,3 +851,196 @@ def ep_cubsnow():
         for k in range(5): sfx(st["play"] + .3 + k * .5, "step")
     CUES["rain"] = []
     finish(END, "cubsnow")
+
+
+# ================================================================== Part 3: the scared cub finds his sister
+def fireflies(center, size, n, t0, t1, seed=1, z=(.3, 2.2)):
+    """Glowing fireflies drifting slowly; hidden before t0."""
+    r = random.Random(seed)
+    for i in range(n):
+        o = sphere((center[0], center[1], -50), (.035, .035, .035), (1, .9, .35), seg=6, emit=18); sk(o, 0, 0)
+        if t0 > 0: sk(o, t0 - .05, 0)
+        sk(o, t0, 1); k = t0; x, y = center[0] + r.uniform(-size, size), center[1] + r.uniform(-size * .6, size * .6)
+        while k < t1:
+            kl(o, k, (x + r.uniform(-.4, .4), y + r.uniform(-.4, .4), r.uniform(*z))); k += r.uniform(1.2, 2.0)
+            sk(o, k - .3, r.uniform(.5, 1.2))
+
+def butterfly(col=(1, .82, .2)):
+    e = empty((0, 0, -50)); wings = []
+    for sx in (-1, 1):
+        p = empty((0, 0, 0), e); sphere((sx * .09, 0, 0), (.09, .06, .012), col, p, seg=10, emit=1.5); wings.append((p, sx))
+    sphere((0, 0, 0), (.015, .06, .015), (.15, .1, .05), e, seg=6)
+    return e, wings
+
+def flap(wings, t0, t1, rate=.12):
+    k = t0; i = 0
+    while k < t1:
+        for p, sx in wings: kr(p, k, (0, sx * (55 if i % 2 else -10), 0))
+        k += rate; i += 1
+
+def ep_brave():
+    """Part 3: spring; scared little Bramble crosses the stream at night to find his lost sister Juniper."""
+    st, en, nx, who, END = _timing("cozy04-brave")
+    bg, TINT = sky((.75, .8, .9), 1.0); sun, fill = golden_lights(2.6, (1, .85, .7))
+    SPR, DUSK, NIGHT, HOME = ((.65, .85, 1), 1.1, 3.4, (1, .95, .85)), ((1, .62, .5), .8, 1.6, (1, .55, .35)), \
+        ((.07, .1, .22), .28, .25, (.55, .65, 1)), ((.12, .14, .3), .35, .3, (.7, .7, 1))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["spring"], NIGHT); span(st["spring"], st["dusk"], SPR); span(st["dusk"], st["ears"], DUSK); span(st["ears"], st["home"], NIGHT); span(st["home"], END + 1, HOME)
+    r = random.Random(7)
+    def pine(x, y, s, col=(.08, .3, .16)):
+        e = empty((x, y, 0)); cyl((0, 0, 1.0 * s), .25 * s, 2.0 * s, (.3, .18, .1), parent=e, verts=10)
+        for k in range(4): cone((0, 0, (1.6 + k * 1.1) * s), (1.9 - k * .38) * s, .05, 1.6 * s, col, parent=e, verts=14)
+        return e
+    def leafy(x, y, s):
+        e = empty((x, y, 0)); cyl((0, 0, 1.2 * s), .22 * s, 2.4 * s, (.35, .22, .12), parent=e, verts=10)
+        for k in range(5): sphere((r.uniform(-.8, .8) * s, r.uniform(-.6, .6) * s, (2.6 + r.uniform(0, 1.2)) * s), (1.3 * s,) * 3, (.25 + r.uniform(0, .1), .55, .2), e, seg=14, rough=.8)
+        return e
+    # ---- spring meadow with the den (y>0) and the stream (y=-7) at x=0
+    ground(140, (.3, .55, .18), (0, 0, 0)); grass_patch((0, 1), (22, 10), 30000, (.3, .58, .16))
+    for i in range(36): pine(r.uniform(-34, 34), r.uniform(10, 40), r.uniform(1.2, 2.2))
+    for i in range(10): leafy(r.uniform(-20, 20), r.uniform(6, 14), r.uniform(.8, 1.1))
+    pine(0, 6, 3.2); sphere((0, 3.6, 0), (3.2, 2.4, 1.6), (.38, .26, .16), seg=28, rough=.8)
+    for k in range(5):
+        a = -1.1 + k * .55; cyl((math.sin(a) * 2.4, 3.6 - math.cos(a) * 1.9, .6), .18, 2.2, (.33, .2, .12), rot=(math.radians(70), 0, a), verts=8)
+    sphere((0, 1.35, .55), (.85, .3, .75), (.05, .03, .02), seg=20); sphere((0, 1.42, .5), (.6, .2, .5), (1, .6, .25), seg=16, emit=3)
+    lantern((1.6, 1.0, 0), light=40, glow=.8); fairy_lights((-2.6, 1.9, 1.9), (2.6, 1.9, 1.9), n=16)
+    for i in range(160):
+        x, y = r.uniform(-12, 12), r.uniform(-5.5, 5)
+        if abs(x) < 3 and y > 0: continue
+        sphere((x, y, .07), (.07, .07, .05), r.choice([(1, .5, .7), (1, .9, .3), (.8, .6, 1), (1, 1, 1), (1, .55, .35)]), seg=6, emit=.15)
+    for i in range(6): berry_bush((r.choice([-1, 1]) * r.uniform(4, 9), r.uniform(-4, 3), 0), r.uniform(.8, 1.1), seed=i)
+    # stream along x at y=-7, with stepping stones
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -7, .03)); wat = bpy.context.object; wat.scale = (90, 2.6, 1)
+    wm = mat((.18, .38, .55), .05); wm.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = .3; assign(wat, wm)
+    for i in range(80): sphere((r.uniform(-40, 40), -7 + r.choice([-1, 1]) * r.uniform(1.25, 1.5), .05), (r.uniform(.15, .35),) * 2 + (.1,), (.45, .45, .48), seg=8, rough=.9)
+    STONES = [(-.3, -6.1), (.2, -6.75), (-.2, -7.4), (.3, -8.0)]
+    for x, y in STONES: sphere((x, y, .06), (.32, .28, .14), (.5, .5, .55), seg=12, rough=.85)
+    for i in range(30): pine(r.uniform(-30, 30), r.uniform(-30, -11), r.uniform(1.3, 2.4), (.06, .2, .12))
+    # ---- deep woods set at x=100: dark pines, mossy log
+    WX = 100; ground(80, (.18, .3, .14), (WX, 0, 0)); grass_patch((WX, 0), (10, 8), 14000, (.2, .38, .14))
+    for i in range(60):
+        x, y = r.uniform(-25, 25), r.uniform(-20, 25)
+        if abs(x) < 3 and abs(y) < 3: continue
+        pine(WX + x, y, r.uniform(1.4, 2.6), (.05, .18, .1))
+    logo = cyl((WX + .2, 1.2, .45), .45, 3.4, (.36, .24, .14), rot=(0, math.radians(90), math.radians(10)), verts=16); assign(logo, _wood((.36, .24, .14), 3))
+    for i in range(14): sphere((WX + r.uniform(-1.4, 1.8), 1.2 + r.uniform(-.2, .2), .85), (r.uniform(.2, .4), .25, .1), (.25, .5, .2), seg=8, rough=.95)
+    for i in range(8): sphere((WX + r.uniform(-3, 3), r.uniform(-1, 3), .08), (.06, .06, .08), (.6, .9, 1), seg=6, emit=4)   # glowing mushrooms
+    fireflies((0, -5), 8, 40, st["ears"], st["home"] + 2, seed=2); fireflies((WX, 0), 6, 30, 0, END, seed=3)
+    fireflies((0, -3), 9, 45, st["home"], END, seed=4); fireflies((0, -6), 5, 25, 0, st["title"], seed=5)
+    rim_lights(day=True)
+    bf, wings = butterfly(); flap(wings, 0, END)
+    # ---- family
+    R = make_fox(Fox, (0, 0, 0), 1.0); FN = make_fox(FoxFern, (0, 0, 0), .92)
+    bow = empty((-.2, .05, .45), FN.head)
+    for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
+    sc_ = empty((0, -.05, 1.22), R.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.07, location=(0, 0, 0)); scarf = bpy.context.object
+    scarf.parent = sc_; scarf.scale = (1, .9, .7); assign(scarf, mat((.2, .45, .35), .7))
+    BR, JU = make_fox(Fox, (0, 0, -60), .5), make_fox(FoxFern, (0, 0, -60), .48)
+    jb = empty((-.2, .05, .45), JU.head); sphere((0, 0, 0), (.07, .04, .05), (1, .8, .3), jb, seg=8)
+    C = {"rusty": R, "fern": FN, "juni": JU, "bramble": BR}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in C.values(): ch.face(0, "neutral"); kr(ch.rig, 0, (0, 0, 0)); kl(ch.rig, 0, (0, 0, 0))
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def away(t, *chs):
+        for ch in chs: tele(ch, t, 0, 0, 0, z=-60)
+    def curl(ch, t, on=True):
+        for tt, o in ((t - 1 / FPS, not on), (t, on)): kr(ch.rig, tt, (0, 55 if o else 0, 0)); kl(ch.rig, tt, (0, 0, .2 if o else 0))
+    def shake(ch, t, dur):
+        k, j = t, 0
+        while k < t + dur: kr(ch.head, k, (0, 0, 4 if j % 2 else -4)); k += .08; j += 1
+        kr(ch.head, k, (0, 0, 0))
+    def bfly(t, pts):
+        for i, p in enumerate(pts): kl(bf, t + i * .9, p)
+
+    # ---- hook: night, tiny Bramble alone at the stream, fireflies
+    away(0, R, FN, JU); tele(BR, 0, .1, -5.4, 0); BR.face(0, "scared"); shake(BR, .5, 2.0); BR.face(nx["hook"] - 2.5, "determined")
+    ccam(0, (1.6, -9.6, .7), (.1, -5.4, .45), 40, fstop=1.8, loc2=(.8, -8.4, .55), t2=nx["hook"]); sfx(0, "water")
+    t1 = text("The Scared One Found Her", (-400, 0, 3.4), .85, (1, .85, .6), emit=.6)
+    t2 = text("Part 3", (-400, 0, 1.9), .9, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-400, -12, 2.7), (-400, 0, 2.6), 35, fstop=8, loc2=(-400, -10.8, 2.7), t2=nx["title"])
+    # ---- spring meadow
+    a = st["spring"]; tele(R, a, 1.6, -.6, -20); tele(FN, a, 2.6, -.2, -30); tele(BR, a, 1.0, -1.2, 10); tele(JU, a, -.6, -1.8, -20)
+    for ch in C.values(): ch.face(a, "happy")
+    ccam(a, (-6, -14, 3.4), (0, 0, 1.0), 28, fstop=5, loc2=(-3, -10.5, 2.2), t2=nx["spring"]); sfx(a + .3, "birds")
+    bfly(a, [(-2, -1, 1.2), (-1, -2, 1.5), (0, -1.5, 1.1), (1, -2.5, 1.4)])
+    a = st["juni_race"]; ccam(a, (-1.4, -4.6, .65), None, 50, follow=JU, fz=1.45, fstop=1.8); JU.look(a, -25, 15); JU.face(a, "laugh")
+    a = st["play_beat"]; ccam(a, (-4.5, -9.0, 1.1), (-.3, -5.0, .4), 32, fstop=2.6)
+    JU.walk(a + .1, -.3, -5.2, 1.8, bounce=.12, steps_per_s=5); sfx(a + .3, "step"); sfx(a + .8, "step")
+    a = st["play"]; tele(JU, a, -.3, -5.5, 0); tele(R, a, 1.4, -4.4, -20); tele(BR, a, 1.0, -4.1, -20)
+    ccam(a, (2.8, -10.4, 1.2), (0, -6.4, .4), 34, fstop=2.4, loc2=(2.0, -9.6, 1.0), t2=a + 4)
+    JU.hop(a + .4, .4, .45, STONES[0][0], STONES[0][1]); JU.hop(a + 1.1, .4, .45, STONES[1][0], STONES[1][1]); JU.hop(a + 1.8, .4, .45, STONES[2][0], STONES[2][1])
+    JU.hop(a + 2.5, .4, .45, STONES[3][0], STONES[3][1]); JU.hop(a + 3.2, .3, .45, .2, -8.9)
+    for k in range(5): sfx(a + .45 + k * .7, "splash" if k == 4 else "step")
+    JU.face(a + .4, "laugh"); JU.hop(a + 4.2, .3, .4); JU.walk(a + 4.8, .2, -6.5, .1)
+    ccam(a + 4.5, (3.0, -3.0, 1.0), None, 45, follow=BR, fz=.75, fstop=1.8); BR.face(a + 4.5, "scared"); BR.walk(a + 5.0, 1.3, -3.9, .8, bounce=.03)
+    shake(BR, a + 5.5, 1.5); R.look(a + 6, 20, -25)
+    a = st["rusty_brave"]; tele(R, a, 1.7, -3.9, -120); R.look(a, 25, 0); R.face(a, "happy"); BR.look(a, -15, 30)
+    ccam(a, (-.6, -5.6, 1.2), None, 45, follow=R, fz=1.4, fstop=1.8)
+    a = st["advice_beat"]; ccam(a, (2.2, -6.0, .5), None, 50, follow=BR, fz=.8, fstop=1.6); BR.face(a + .3, "determined"); BR.look(a + .2, -10, 40)
+    # ---- the butterfly leads Juniper into the woods
+    a = st["butterfly"]; tele(JU, a, .2, -9.0, 0); away(a, R, BR, FN); JU.face(a, "happy")
+    bfly(a, [(.1, -9.5, 1.0), (-.6, -10.6, 1.4), (.4, -11.8, 1.2), (-.3, -13.2, 1.5), (.2, -14.6, 1.3), (0, -16, 1.6)])
+    JU.walk(a + .5, .1, -14.5, nx["butterfly"] - a - .6, bounce=.12, steps_per_s=5); JU.look(a + .3, -30, 0)
+    ccam(a, (1.4, -6.2, .8), (0, -10, .6), 32, fstop=2.4, loc2=(1.0, -7.0, .7), t2=nx["butterfly"])
+    a = st["butterfly_beat"]; ccam(a, (0, -9.0, .9), (0, -20, 1.2), 28, fstop=4); sfx(a + .5, "wind")
+    # ---- dusk: she's gone
+    a = st["dusk"]; away(a, JU); tele(R, a, 2.0, -2.0, 20); tele(FN, a, -1.6, -2.6, -20); tele(BR, a, .6, -1.0, 0)
+    for ch in (R, FN): ch.face(a, "sad"); ch.look(a + .3, -10, 20)
+    R.walk(a + 1.0, 3.0, -4.5, 3.0, bounce=.04, steps_per_s=3); FN.walk(a + 1.0, -2.8, -4.6, 3.0, bounce=.04, steps_per_s=3); BR.face(a, "sad")
+    ccam(a, (-1.0, -13.5, 2.4), (.3, -2.4, .9), 30, fstop=3, loc2=(-.6, -12.0, 2.0), t2=nx["dusk"])
+    a = st["fern_call"]; ccam(a, (-2.6, -7.6, 1.4), None, 50, follow=FN, fz=1.65, fstop=1.8); FN.look(a, -20, 10); FN.face(a, "scared")
+    a = st["search_beat"]; ccam(a, (.6, -3.6, .55), None, 50, follow=BR, fz=.8, fstop=1.6); BR.face(a + .3, "sad"); BR.look(a + .3, 10, 0)
+    # ---- Bramble listens
+    a = st["ears"]; tele(BR, a, .1, -5.2, 0); away(a, R, FN); BR.face(a, "neutral")
+    ccam(a, (-1.4, -2.0, .7), (.1, -5.2, .55), 45, fstop=2.0, loc2=(-.8, -2.8, .6), t2=nx["ears"])
+    for k in range(3): kr(BR.head, a + 1.5 + k * 1.4, (-10, (-12 if k % 2 else 12), 0))
+    a = st["bramble_hear"]; ccam(a, (.6, -7.8, .6), None, 55, follow=BR, fz=.8, fstop=1.6); BR.face(a, "determined"); kr(BR.head, a, (5, 0, 0))
+    # ---- the jump
+    a = st["stream"]; tele(BR, a, .1, -5.4, 0); BR.face(a, "scared"); shake(BR, a + .3, 2.2)
+    ccam(a, (2.2, -9.4, .5), (0, -6.6, .3), 36, fstop=2.0, loc2=(1.6, -8.8, .45), t2=a + 4.5); sfx(a, "water")
+    T = nx["stream"] - 3.4; BR.face(T - .5, "determined")
+    for k, (x, y) in enumerate(STONES): BR.hop(T + k * .75, .35, .45, x, y); sfx(T + k * .75 + .5, "step")
+    BR.hop(T + 3.0, .3, .45, .1, -8.9)
+    ccam(T - .3, (.3, -12.0, .7), None, 40, follow=BR, fz=.6, fstop=2.0)
+    a = st["jump_beat"]; ccam(a, (0, -15, 1.4), (0, -8.9, .4), 30, fstop=3); BR.walk(a + .3, .0, -12.5, 2.0, bounce=.08, steps_per_s=4); BR.face(a, "determined")
+    # ---- found her under the mossy log
+    a = st["found"]; tele(JU, a, WX + .2, .4, 0); curl(JU, a); JU.face(a, "sad"); shake(JU, a + 1, 2.5)
+    tele(BR, a, WX - 3.0, -2.4, -50); BR.walk(a + .8, WX - .5, -.4, 3.0, bounce=.06, steps_per_s=4)
+    ccam(a, (WX + 2.8, -3.8, 1.2), (WX - .6, .0, .4), 30, fstop=2.4, loc2=(WX + 2.2, -3.0, 1.0), t2=nx["found"])
+    a = st["juni_sad"]; curl(JU, a, False); JU.at(a, rz=-130); ccam(a, (WX + 1.0, -1.8, .6), None, 50, follow=JU, fz=.75, fstop=1.6); JU.look(a, 10, -20)
+    a = st["bramble_brave"]; BR.at(a, rz=50); ccam(a, (WX + .4, -2.1, .55), None, 55, follow=BR, fz=.8, fstop=1.6); BR.face(a, "happy"); BR.look(a, 10, 20)
+    a = st["hug_beat"]; JU.face(a, "happy"); JU.walk(a + .2, WX - .2, -.3, .5, bounce=.04)
+    for ch in (BR, JU): kr(ch.arms[0], a + .6, (-70, 0, 0)); kr(ch.arms[1], a + .6, (-70, 0, 0))
+    ccam(a, (WX - 1.8, -2.6, .9), (WX - .35, -.35, .35), 40, fstop=1.8, loc2=(WX - 1.4, -2.0, .75), t2=nx["hug_beat"])
+    # ---- home by the fireflies
+    a = st["home"]
+    for ch in (BR, JU): kr(ch.arms[0], a, (0, 0, -10)); kr(ch.arms[1], a, (0, 0, 10))
+    tele(BR, a, -.4, -10.2, 0); tele(JU, a, .2, -10.4, 0); BR.walk(a + .3, -.3, -8.9, 2.0, bounce=.06); JU.walk(a + .3, .3, -9.0, 2.0, bounce=.06)
+    tele(R, a, 1.0, -2.2, 0); tele(FN, a, -1.2, -2.0, 0); R.face(a, "sad"); FN.face(a, "sad")
+    ccam(a, (-2.6, -1.0, 1.5), (0, -8.0, .6), 34, fstop=2.6)
+    T = a + 4.0; R.face(T, "shock"); R.walk(T + .3, .6, -5.4, 1.2, bounce=.1, steps_per_s=6); FN.walk(T + .5, -.4, -5.2, 1.4, bounce=.08, steps_per_s=5)
+    for ch in (BR, JU): ch.face(T, "happy")
+    for ch, (x, y) in ((BR, (-.3, -6.1)), (JU, (.4, -6.3))): ch.walk(T, x, y, 1.6, bounce=.08)
+    ccam(T, (3.6, -7.6, 1.2), (0, -5.6, .6), 32, fstop=2.4, loc2=(3.0, -7.0, 1.1), t2=nx["home"])
+    for k in range(8): sfx(T + .3 + k * .2, "step")
+    a = st["rusty_proud"]; R.at(a, rz=-10); R.look(a, 30, 0); R.face(a, "happy"); ccam(a, (-1.0, -8.6, 1.2), None, 45, follow=R, fz=1.3, fstop=1.8)
+    a = st["family_beat"]; kr(R.arms[0], a + .3, (-60, 0, 0)); kr(R.arms[1], a + .3, (-60, 0, 0)); FN.face(a, "happy"); kr(R.head, a + .3, (20, 0, 0))
+    BR.hop(a + 1.0, .25, .4); ccam(a, (2.6, -9.4, 1.1), (.1, -5.8, .6), 36, fstop=2.2, loc2=(2.0, -8.6, 1.0), t2=nx["family_beat"])
+    a = st["ending"]; ccam(a, (4, -15, 2.4), (0, -4, 1.2), 30, fstop=4, loc2=(1, -18, 3.6), t2=END)
+    show(text("Rusty, Fern, Juniper & Bramble", (0, 5, 7.5), .8, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
+    for k, m in (("hook", "tense"), ("title", "cozy"), ("spring", "happy"), ("rusty_brave", "tender"), ("butterfly", "cozy"), ("dusk", "sad"),
+                 ("ears", "tense"), ("found", "tender"), ("home", "hope"), ("rusty_proud", "tender")):
+        mood(0 if k == "hook" else st[k], m)
+    breathe(list(C.values()), 0, END); alive(list(C.values()), 0, END); CUES["rich"] = True
+    CUES["amb"] = [[0, st["title"], "wind"], [st["dusk"], st["found"], "wind"], [st["found"], st["home"], "wind"], [st["home"], END, "wind"]]
+    CUES["rain"] = []
+    finish(END, "brave")
