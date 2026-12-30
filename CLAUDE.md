@@ -40,6 +40,7 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 - The cloud container restarts when idle and kills background renders: stay in the turn while rendering, or schedule check-ins that relaunch `render_cozy.sh`.
 - Upload limits: the shared Uplika YouTube cap and Windsor's 1 upload a day both reset at 08:00 UTC.
 - Never handle the owner's Google password. Spending credits (vidIQ, Keyframe, Meshy) needs the owner's yes.
+- **Approved (2026-12-30): premium narration voice through vidIQ** (`vidiq_voiceover_generate`, about 28 credits a minute) for long videos and story Shorts, as soon as the vidIQ balance covers it. Check `vidiq_balance` each morning; until then, use Kokoro. Balance on 2026-12-30: 9 credits.
 - Commit straight to main.
 
 ## Daily content review (every morning, and on every new post)
