@@ -1161,7 +1161,7 @@ def ep_berries():
     FN.face(a, "happy"); kr(FN.head, a + 1.0, (12, 0, 0)); kl(bowl, a, (IX + 1.0, -.7, 0)); kl(bowl, a + 2.5, (IX + .55, -1.1, 0))
     for ch in (BR, JU): ch.face(a + 2.6, "happy"); eat(ch, a + 3.0, nx["hook"])
     FN.face(nx["hook"] - 2.5, "sad")
-    ccam(a, (IX + 3.6, -3.2, 1.2), (IX + 1.2, -.8, .9), 45, fstop=1.8, loc2=(IX + 3.0, -2.6, 1.1), t2=nx["hook"])
+    ccam(a, (IX + 3.4, -4.6, 1.4), (IX + 1.0, -1.0, .7), 34, fstop=2.0, loc2=(IX + 2.9, -4.0, 1.3), t2=nx["hook"])
     t1 = text("\"I'm Not Hungry.\"", (-400, 0, 3.4), .95, (1, .85, .6), emit=.6)
     t2 = text("Part 4", (-400, 0, 1.9), .9, (1, 1, 1), emit=.8)
     show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
@@ -1185,8 +1185,8 @@ def ep_berries():
     T = st["notice"] + 5.2; sfx(T, "gulp"); sfx(T + .5, "gulp"); _lid(BR, T - .3, 1); BR.face(T, "shock")
     ccam(T, (IX - 3.0, -1.4, .7), None, 50, follow=BR, fz=.5, fstop=1.6); kr(BR.head, T + .4, (0, 0, 25))
     a = st["bramble_whisper"]; lie(BR, a, False); lie(JU, a, False); _lid(JU, a, 1); BR.face(a, "sad"); BR.look(a, 0, -30); JU.look(a, 0, 30)
-    ccam(a, (IX - 2.3, -1.6, .55), None, 50, follow=BR, fz=.8, fstop=1.6)
-    a = st["juni_idea"]; JU.face(a, "determined"); ccam(a, (IX - 1.0, -1.7, .55), None, 50, follow=JU, fz=.75, fstop=1.6)
+    ccam(a, (IX - 2.4, -2.7, 1.0), None, 45, follow=BR, fz=.7, fstop=1.6)
+    a = st["juni_idea"]; JU.face(a, "determined"); ccam(a, (IX - .9, -2.7, 1.0), None, 45, follow=JU, fz=.7, fstop=1.6)
     a = st["plan_beat"]; ccam(a, (IX - 1.8, -2.8, .9), (IX - 1.8, .3, .4), 34, fstop=2.0); BR.face(a, "determined")
     # ---- journey to the far hill
     a = st["journey"]; away(a, R, FN); tele(BR, a, -.4, -.6, 0); tele(JU, a, .3, -.8, 0)
@@ -1218,14 +1218,14 @@ def ep_berries():
     a = st["bramble_gift"]; kl(bk, a, (0, -.45, .6)); ccam(a, (-2.0, -.4, .7), None, 50, follow=BR, fz=.7, fstop=1.6); BR.look(a, 25, 0)
     a = st["tears_beat"]; FN.face(a, "sad"); FN.face(a + 1.6, "happy")
     for tr in tears: sk(tr, a + .3, 0); sk(tr, a + .8, 1); kl(tr, a + .8, (tr.location.x, -.33, .02)); kl(tr, nx["tears_beat"], (tr.location.x, -.33, -.18))
-    ccam(a, (-1.6, -3.2, 1.4), None, 55, follow=FN, fz=1.55, fstop=1.6); kr(FN.head, a + .5, (10, 0, 0))
+    ccam(a, (-1.6, -3.6, 1.4), None, 42, follow=FN, fz=1.45, fstop=1.6); kr(FN.head, a + .5, (10, 0, 0))
     # ---- feast under the stars
     a = st["feast"]
     for tr in tears: sk(tr, a, 0)
     tele(FN, a, -.6, -1.6, 20); tele(R, a, .9, -1.4, -30); tele(BR, a, -.2, -2.6, 170); tele(JU, a, .5, -2.7, 190); kl(bk, a, (.1, -.6, .02))
     lantern((-1.6, -2.0, 0), light=50, glow=.9)
     for ch in C.values(): ch.face(a, "happy")
-    eat(FN, a + 1.0, a + 5); ccam(a, (2.8, -5.6, 1.0), (0, -2.0, .6), 34, fstop=2.2, loc2=(2.2, -5.0, .9), t2=nx["feast"])
+    eat(FN, a + 1.0, a + 5); ccam(a, (3.6, -6.6, 1.9), (0, -1.9, .6), 30, fstop=2.6, loc2=(3.0, -6.0, 1.7), t2=nx["feast"])
     a = st["ending"]; ccam(a, (3, -12, 2.0), (0, 0, 4), 28, fstop=5, loc2=(1, -15, 3.0), t2=END)
     show(text("Rusty, Fern, Juniper & Bramble", (0, 5, 7.5), .8, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
     for k, m in (("hook", "tender"), ("title", "cozy"), ("summer", "cozy"), ("notice", "sad"), ("journey", "hope"), ("berries", "happy"),
