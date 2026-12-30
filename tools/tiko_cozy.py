@@ -522,9 +522,174 @@ def ep_foxden():
     CUES["rain"] = []
     finish(END, "foxden")
 
+
+# ================================================================== 9.5 upgrade: set dressing, materials, light, life
+def _shade_snow():
+    """Every near-white, non-glowing material becomes real snow: subsurface glow, soft bumps, tiny sparkles."""
+    for m in list(bpy.data.materials):
+        if not m.use_nodes or m.get("snowed"): continue
+        b = m.node_tree.nodes.get("Principled BSDF")
+        if not b: continue
+        c = b.inputs["Base Color"].default_value
+        if min(c[0], c[1], c[2]) < .88 or b.inputs["Emission Strength"].default_value > 0 or b.inputs["Base Color"].is_linked: continue
+        nt = m.node_tree; m["snowed"] = 1
+        b.inputs["Subsurface Weight"].default_value = .35; b.inputs["Subsurface Radius"].default_value = (.9, .95, 1.2)
+        b.inputs["Roughness"].default_value = .55
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 3.0; nz.inputs["Detail"].default_value = 8
+        nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .25
+        nt.links.new(nz.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+        vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 140
+        nt.links.new(tc.outputs["Object"], vo.inputs["Vector"])
+        rp = nt.nodes.new("ShaderNodeValToRGB"); e = rp.color_ramp.elements; e[0].position = 0; e[0].color = (1, 1, 1, 1); e[1].position = .05; e[1].color = (0, 0, 0, 1)
+        nt.links.new(vo.outputs["Distance"], rp.inputs[0])
+        b.inputs["Emission Color"].default_value = (.85, .92, 1, 1)
+        mth = nt.nodes.new("ShaderNodeMath"); mth.operation = "MULTIPLY"; mth.inputs[1].default_value = 1.6
+        nt.links.new(rp.outputs[0], mth.inputs[0]); nt.links.new(mth.outputs[0], b.inputs["Emission Strength"])
+
+def _wood(col, scale=6):
+    """Wood with grain instead of a flat colour."""
+    m = bpy.data.materials.new("wood"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = .75
+    w = nt.nodes.new("ShaderNodeTexWave"); w.inputs["Scale"].default_value = scale; w.inputs["Distortion"].default_value = 6; w.inputs["Detail"].default_value = 3
+    r = nt.nodes.new("ShaderNodeValToRGB"); e = r.color_ramp.elements
+    e[0].color = (col[0] * .6, col[1] * .6, col[2] * .6, 1); e[1].color = (min(1, col[0] * 1.25), min(1, col[1] * 1.2), col[2] * 1.1, 1)
+    nt.links.new(w.outputs["Fac"], r.inputs[0]); nt.links.new(r.outputs[0], b.inputs["Base Color"])
+    bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .2
+    nt.links.new(w.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+def lantern(loc, parent=None, glow=1.0, light=120, hang=0):
+    """Little glowing lantern: frame, warm glass and a real light so it lights faces nearby."""
+    e = empty(loc, parent)
+    cyl((0, 0, .02), .09, .04, (.15, .1, .07), parent=e, verts=12); cyl((0, 0, .26), .07, .04, (.15, .1, .07), parent=e, verts=12)
+    sphere((0, 0, .14), (.07, .07, .1), (1, .7, .3), e, seg=12, emit=6 * glow)
+    for a in range(4): cyl((math.cos(a * 1.57) * .075, math.sin(a * 1.57) * .075, .14), .008, .24, (.15, .1, .07), parent=e, verts=6)
+    if hang: cyl((0, 0, .28 + hang / 2), .006, hang, (.2, .18, .15), parent=e, verts=4)
+    if light:
+        l = bpy.data.lights.new("lant", "POINT"); l.energy = light; l.color = (1, .62, .3); l.shadow_soft_size = .15
+        lo = bpy.data.objects.new("lant", l); sc.collection.objects.link(lo); lo.parent = e; lo.location = (0, 0, .14)
+    return e
+
+def fairy_lights(p0, p1, sag=.35, n=14, cols=((1, .75, .35), (1, .55, .5), (.9, .85, .5))):
+    """A sagging string of tiny warm bulbs between two points."""
+    for i in range(n + 1):
+        u = i / n; x = p0[0] + (p1[0] - p0[0]) * u; y = p0[1] + (p1[1] - p0[1]) * u
+        z = p0[2] + (p1[2] - p0[2]) * u - sag * 4 * u * (1 - u)
+        sphere((x, y, z), (.035, .035, .045), cols[i % len(cols)], seg=8, emit=9)
+        if i < n:
+            v = (i + .5) / n; zz = p0[2] + (p1[2] - p0[2]) * v - sag * 4 * v * (1 - v)
+            cyl((p0[0] + (p1[0] - p0[0]) * v, p0[1] + (p1[1] - p0[1]) * v, zz), .004, math.dist(p0, p1) / n * 1.05, (.1, .12, .08),
+                rot=(0, math.radians(90), math.atan2(p1[1] - p0[1], p1[0] - p0[0])), verts=4)
+
+def rock(loc, s, snow=True, seed=0):
+    r = random.Random(seed)
+    o = sphere(loc, (s * r.uniform(.9, 1.4), s * r.uniform(.8, 1.1), s * r.uniform(.45, .7)), (.36, .36, .4), seg=10, rough=.9)
+    o.rotation_euler = (0, 0, r.uniform(0, 6.28))
+    if snow: sphere((loc[0], loc[1], loc[2] + s * .45), (s * 1.05, s * .9, s * .25), (.96, .97, 1), seg=12, rough=.7)
+    return o
+
+def log_pile(loc, rz=0):
+    e = empty(loc); e.rotation_euler = (0, 0, math.radians(rz)); m = _wood((.4, .26, .15), 3)
+    for i, (x, z) in enumerate(((-.22, .12), (0, .12), (.22, .12), (-.11, .32), (.11, .32), (0, .52))):
+        c = cyl((x, 0, z), .11, 1.1, (.4, .26, .15), rot=(math.radians(90), 0, 0), parent=e, verts=10); assign(c, m)
+        cyl((x, -.555, z), .095, .01, (.75, .6, .4), rot=(math.radians(90), 0, 0), parent=e, verts=10)
+    sphere((0, 0, .68), (.4, .6, .1), (.96, .97, 1), e, seg=12, rough=.7)
+    return e
+
+def breathe(chs, t0, t1, period=1.7, amt=.018):
+    """Soft idle breathing so nobody stands frozen."""
+    for j, ch in enumerate(chs):
+        k = t0 + j * .37; i = 0
+        while k < t1:
+            ks(ch.rig, k, (1, 1, 1 + (amt if i % 2 else 0))); k += period / 2; i += 1
+
+def alive(chs, t0, t1, busy=()):
+    """Small life between lines: slow tail swish and a soft head tilt every few seconds."""
+    r = random.Random(5)
+    for ch in chs:
+        if hasattr(ch, "tail"):
+            k = t0 + r.uniform(0, .8); i = 0
+            while k < t1: kr(ch.tail, k, (0, 0, 9 if i % 2 else -9)); k += 1.1 + r.uniform(0, .5); i += 1
+
+def winter_dress(IX, END):
+    """Detail for the fox den in winter: outside path, logs, rocks, lanterns, berries; inside a lived-in home."""
+    r = random.Random(11)
+    # outside: lantern post by the door, fairy lights over the entrance, logs, rocks, berry bushes, far hills
+    post = cyl((1.7, .9, .55), .05, 1.1, (.3, .2, .12), verts=8); assign(post, _wood((.35, .22, .12)))
+    cyl((1.55, .9, 1.08), .03, .32, (.3, .2, .12), rot=(0, math.radians(90), 0), verts=6)
+    lantern((1.42, .9, .8), hang=.18, light=35, glow=.7)
+    fairy_lights((-1.9, 2.0, 1.45), (1.9, 2.0, 1.45), sag=.25, n=16)
+    log_pile((-2.6, 1.4, 0), 70)
+    for i in range(9): rock((r.uniform(-6, 6), r.uniform(-1, 5), 0), r.uniform(.2, .45), seed=i)
+    for i, (x, y) in enumerate(((2.8, 1.8), (-3.4, 2.6), (4.2, .5))):
+        berry_bush((x, y, 0), .8, berries=12, seed=i)
+        sphere((x, y, .55), (.55, .5, .15), (.96, .97, 1), seg=12, rough=.7)
+    for i in range(6):                                 # distant snowy hills: depth behind the pines
+        h = sphere((-60 + i * 24 + r.uniform(-6, 6), 70 + r.uniform(0, 15), 0), (r.uniform(18, 26), 12, r.uniform(8, 14)), (.8, .85, .95), seg=20, rough=.9)
+    for o in bpy.data.objects:                         # aerial haze: far pines go paler and bluer
+        if o.type == "MESH" and o.location.y > 18 and o.parent and o.parent.type == "EMPTY" and o.data.materials:
+            b = o.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value
+            if b[1] > b[0] and b[1] < .5: assign(o, mat((.45, .58, .62), .8))
+    # inside: plank floor, roots in the ceiling, shelves with glowing jars, hanging herbs and lanterns, books, rug rings
+    fl = [o for o in bpy.data.objects if o.type == "MESH" and abs(o.location.x - IX) < .01 and abs(o.location.z - .01) < .001]
+    for o in fl: assign(o, _wood((.42, .28, .16), 2.5))
+    for i in range(9):
+        a = i * .7; cyl((IX + math.cos(a) * 5, math.sin(a) * 4.5, 3.6 + r.uniform(-.3, .4)), .09, r.uniform(2, 4), (.3, .19, .11),
+                       rot=(math.radians(r.uniform(60, 120)), 0, a + 1.57), verts=8)
+    shelf = empty((IX - 3.4, 4.4, 1.1)); shelf.rotation_euler = (0, 0, math.radians(-12))
+    for z in (0, .75):
+        b = cyl((0, 0, z), .02, 2.2, (.4, .26, .15), rot=(0, math.radians(90), 0), parent=shelf, verts=4); b.scale = (14, 1, 1); assign(b, _wood((.45, .3, .17)))
+        for j in range(5):
+            c = [(1, .75, .3), (.95, .45, .3), (.6, .85, .4), (1, .9, .5), (.9, .6, .8)][(j + int(z * 4)) % 5]
+            sphere((-.85 + j * .42, 0, z + .17), (.09, .09, .14), c, shelf, seg=10, emit=1.2 if j % 2 == 0 else 0)
+    for j in range(4):                                  # a short stack of books
+        bk = cyl((IX + 2.6, 4.2, .06 + j * .09), .02, .5, [(.6, .2, .2), (.2, .35, .55), (.75, .6, .25), (.3, .5, .3)][j], rot=(0, math.radians(90), j * .2), verts=4)
+        bk.scale = (4, 14, 1)
+    for k, (x, y) in enumerate(((IX - 2.6, -.6), (IX + .8, 2.4), (IX + 3.0, -.2))):
+        lantern((x, y, 2.9), hang=.8, light=70, glow=.8)
+    for k in range(6):                                  # bundles of dried herbs and flowers on the ceiling
+        hx, hy = IX - 3 + k * 1.1, 2.8 - (k % 2) * .5
+        cyl((hx, hy, 3.3), .005, .5, (.3, .25, .15), verts=4)
+        for q in range(5): sphere((hx + r.uniform(-.08, .08), hy + r.uniform(-.05, .05), 2.95 + r.uniform(-.05, .05)), (.05, .05, .12),
+                                  [(.55, .7, .35), (.85, .55, .7), (.95, .8, .4)][k % 3], seg=6, rough=.9)
+    for k, (rr, c) in enumerate(((1.6, (.75, .35, .25)), (1.25, (.95, .8, .5)), (.9, (.55, .3, .35)), (.55, (.95, .75, .45)))):
+        d = cyl((IX + .8, -.6, .015 + k * .002), rr, .01, c, verts=40); d.scale = (1, .75, 1)
+    for i in range(7):                                  # glowing mushrooms along the wall: magic and warmth
+        a = .5 + i * .32; x, y = IX + math.cos(a) * 5.5, 3.6 + math.sin(a) * 1.2
+        cyl((x, y, .12), .03, .24, (.95, .9, .8), verts=6); sphere((x, y, .26), (.12, .12, .07), (1, .6, .35), seg=10, emit=2.5)
+    for i in range(3):                                  # pillows by the bed
+        sphere((IX - 2.6 + i * .5, 2.0, .4), (.28, .2, .14), [(.85, .55, .4), (.6, .75, .55), (.9, .8, .55)][i], seg=14, rough=.95)
+    dome = [o for o in bpy.data.objects if o.type == "MESH" and abs(o.location.x - IX) < .01 and o.scale.x > 10]
+    for o in dome:                                      # earthy wall: packed soil, roots, stones
+        m = bpy.data.materials.new("earth"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .95
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 10; nz.inputs["Roughness"].default_value = .65
+        rp = nt.nodes.new("ShaderNodeValToRGB"); e = rp.color_ramp.elements
+        e[0].position = .35; e[0].color = (.2, .12, .07, 1); e[1].position = .7; e[1].color = (.5, .33, .2, 1)
+        nt.links.new(nz.outputs["Fac"], rp.inputs[0]); nt.links.new(rp.outputs[0], b.inputs["Base Color"])
+        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = .6
+        nt.links.new(nz.outputs["Fac"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], b.inputs["Normal"]); assign(o, m)
+    win = empty((IX + 1.2, 8.6, 2.0)); win.rotation_euler = (math.radians(90), 0, 0)     # round window to the snowy night
+    bpy.ops.mesh.primitive_torus_add(major_radius=.75, minor_radius=.09, location=(0, 0, 0)); fr = bpy.context.object; fr.parent = win; assign(fr, _wood((.4, .26, .15)))
+    g = cyl((0, 0, -.02), .72, .02, (.55, .7, 1), parent=win, verts=32); assign(g, mat((.35, .5, .9), .3, emit=.5))
+    for a in (0, 1.57): b2 = cyl((0, 0, 0), .025, 1.45, (.4, .26, .15), rot=(0, math.radians(90), a), parent=win, verts=6)
+    _shade_snow()
+
+def rim_lights(day=True):
+    """Cool back light that outlines the fur, like the reference films."""
+    l = bpy.data.lights.new("rim", "AREA"); l.energy = 900 if day else 500; l.size = 8; l.color = (.75, .85, 1) if day else (.55, .65, 1)
+    o = bpy.data.objects.new("rim", l); sc.collection.objects.link(o); o.visible_camera = False
+    o.location = (-3, 9, 5); o.rotation_euler = (math.radians(-60), 0, math.radians(200))
+    l2 = bpy.data.lights.new("rimIn", "AREA"); l2.energy = 260; l2.size = 4; l2.color = (1, .7, .45)
+    o2 = bpy.data.objects.new("rimIn", l2); sc.collection.objects.link(o2); o2.visible_camera = False
+    o2.location = (-200 - 1, 5, 3.2); o2.rotation_euler = (math.radians(-55), 0, math.radians(180))
+    return l, l2
+
 def ep_cubsnow():
     """Part 2: the cubs' first snow; Dad catches a cold; the cubs dig the door for him."""
     st, en, nx, who, END = _timing("cozy03-cubsnow")
+    UP = os.environ.get("UPGRADE", "1") == "1"
     bg, TINT = sky((.75, .8, .9), 1.0); sun, fill = golden_lights(2.6, (1, .85, .7))
     WIN, NIGHTB, DAWN = ((.72, .8, .95), 1.0, 2.6, (1, .95, .9)), ((.06, .08, .16), .3, .2, (.6, .7, 1)), ((1, .7, .6), .9, 2.4, (1, .7, .5))
     def weather(t, w):
@@ -562,12 +727,12 @@ def ep_cubsnow():
         a = i * .157; sphere((IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.0, .32), (.18, .18, .1), (.25 + (i % 3) * .04, .45, .18), seg=8, rough=.95)
     fire = empty((IX + 2.2, .4, 0))
     for k in range(6): cyl((math.cos(k) * .25, math.sin(k) * .25, .1), .07, .7, (.3, .18, .1), rot=(math.radians(80), 0, k), parent=fire, verts=8)
-    flame = sphere((0, 0, .45), (.28, .28, .5), (1, .55, .15), fire, seg=12, emit=12)
-    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 600; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
+    flame = sphere((0, 0, .45), (.28, .28, .5), (1, .55, .15), fire, seg=12, emit=4)
+    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 420; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
     flo = bpy.data.objects.new("fire", fl); sc.collection.objects.link(flo); flo.location = (IX + 2.2, .4, 1.0)
     k = 0.0; i = 0
     while k < END + 1:
-        fl.energy = 560 + 140 * ((i * 37) % 5) / 4; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.28, .28, .45 + .1 * ((i * 13) % 3) / 2)); k += .25; i += 1
+        fl.energy = 380 + 100 * ((i * 37) % 5) / 4; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.28, .28, .45 + .1 * ((i * 13) % 3) / 2)); k += .25; i += 1
     rl = bpy.data.lights.new("room", "AREA"); rl.energy = 450; rl.size = 6; rl.color = (1, .75, .5)
     rlo = bpy.data.objects.new("room", rl); sc.collection.objects.link(rlo); rlo.location = (IX - 1, -5, 3.5); rlo.rotation_euler = (math.radians(60), 0, 0); rlo.visible_camera = False
     blanket = sphere((IX - 1.6, 1.0, .55), (.9, .7, .25), (.2, .45, .35), seg=20, rough=.9); ks(blanket, 0, 0)
@@ -577,6 +742,7 @@ def ep_cubsnow():
     snowfall(st["storm"], st["dawn"], (0, -2, 0), size=24, rate=2600, flake=.03, name="snowB")
     snowfall(st["cold"], st["story"], (IX, 0, 30), size=2, rate=1, name="dummy")
 
+    if UP: winter_dress(IX, END); rim_lights()
     R = make_fox(Fox, (0, 0, 0), 1.0); FN = make_fox(FoxFern, (0, 0, 0), .92)
     bow = empty((-.2, .05, .45), FN.head)
     for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
@@ -676,5 +842,12 @@ def ep_cubsnow():
     show(text("Rusty, Fern, Juniper & Bramble", (0, 5, 7.5), .8, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
     for k, m in (("hook", "tense"), ("title", "cozy"), ("cold", "tender"), ("storm", "storm"), ("dig", "tense"), ("dawn", "hope"), ("rusty_who", "tender")):
         mood(0 if k == "hook" else st[k], m)
+    if UP:
+        breathe(list(C.values()), 0, END); alive(list(C.values()), 0, END); CUES["rich"] = True
+        CUES["amb"] = [[0, st["title"], "storm"], [st["first_snow"], st["cold"], "wind"], [st["cold"], st["storm"], "fire"],
+                       [st["storm"], st["storm_beat"], "storm"], [st["storm_beat"], st["dig"], "fire"], [st["dig"], st["dawn"], "storm"], [st["dawn"], END, "wind"]]
+        sfx(st["cold"] + .05, "blanket"); sfx(st["snowball_beat"] + 1.0, "sniff"); sfx(st["cold"] + 1.5, "sniff")
+        for k in range(6): sfx(st["dawn"] + 2.0 + k * .4, "step")
+        for k in range(5): sfx(st["play"] + .3 + k * .5, "step")
     CUES["rain"] = []
     finish(END, "cubsnow")

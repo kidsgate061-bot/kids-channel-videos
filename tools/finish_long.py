@@ -27,6 +27,18 @@ def pluck(f, dur=.6, bright=1.0):
     w = sum(a * np.sin(2 * np.pi * f * h * x) * np.exp(-x * (3 + h * 2.5 / bright)) for h, a in ((1, 1), (2, .5), (3, .25), (4, .12)))
     return w * np.minimum(1, x * 400)
 
+def strings(f, dur, att=.9, rel=1.0):
+    """Soft string section: detuned saws, low-passed, slow vibrato."""
+    k = int(dur * SR); x = np.arange(k) / SR; w = np.zeros(k)
+    for d in (-.004, 0, .005):
+        ph = np.cumsum(f * (1 + d) * (1 + .003 * np.sin(2 * np.pi * 5.2 * x))) / SR; w += 2 * (ph % 1) - 1
+    w = np.convolve(w, np.ones(24) / 24, "same")
+    return w * np.clip(np.minimum(1, x / att) * np.minimum(1, (dur - x) / rel), 0, 1) * .5
+
+def musicbox(f, dur=1.8):
+    k = int(dur * SR); x = np.arange(k) / SR
+    return (np.sin(2 * np.pi * f * x) + .35 * np.sin(2 * np.pi * f * 3.01 * x) * np.exp(-x * 6)) * np.exp(-x * 2.2) * np.minimum(1, x * 900)
+
 def pad(f, dur, att=.4, rel=.6):
     k = int(dur * SR); x = np.arange(k) / SR
     w = sum(np.sin(2 * np.pi * f * m * x + .3 * np.sin(2 * np.pi * .3 * x)) / (i + 1) for i, m in enumerate((1, 2, 1.5, 3)))
@@ -59,6 +71,7 @@ MOOD = {   # (bpm, chord roots/qualities as midi triads, style)
     "cozy":    (76, [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]], "rise"),
     "tender":  (70, [[53, 57, 60], [60, 64, 67], [57, 60, 64], [55, 59, 62]], "piano"),
 }
+RICH = cues.get("rich", False)
 mus = np.zeros(n)
 moods = sorted(cues["moods"]) + [[T + .5, "end"]]
 for (a, m), (b, _) in zip(moods, moods[1:]):
@@ -91,6 +104,12 @@ for (a, m), (b, _) in zip(moods, moods[1:]):
             line = [0, None, 3, None, 4, 3, None, 0]
             if line[i % 8] is not None: put(seg, pluck(hz(root - 12 + line[i % 8]), .2, .6), t, .4)
             if i % 4 == 0: put(seg, pluck(hz(root - 24), .3, .5), t, .3)
+        if RICH and style in ("piano", "rise", "drone") and i % 8 == 0:      # warm strings under every chord
+            for nt in ch: put(seg, strings(hz(nt), beat * 8 + .6), t, .07)
+            put(seg, strings(hz(root - 12), beat * 8 + .6), t, .08)
+        if RICH and m in ("tender", "cozy", "hope") and i % 2 == 0:          # music box melody from the chord
+            mel = [2, 1, 0, 1, 2, 2, 1, 0][(i // 2) % 8]
+            put(seg, musicbox(hz(ch[mel] + 24)), t, .1 if m != "hope" else .13)
         t += beat; i += 1
     s0, s1 = int(a * SR), min(n, int(b * SR) + int(.4 * SR))
     fade = np.ones(s1 - s0); f = min(len(fade) // 2, int(.4 * SR)); fade[:f] = np.linspace(0, 1, f); fade[-f:] = np.linspace(1, 0, f)
@@ -182,6 +201,15 @@ def fx(kind):
     if kind == "wind":
         k = int(4.0 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 25) * 5
         return nz * (.5 + .5 * np.sin(2 * np.pi * .35 * x)) * np.minimum(1, x / .8) * np.minimum(1, (4 - x) / 1.0) * .6
+    if kind == "step":
+        k = int(.22 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 10)
+        return nz * (rng.rand(k) > .55) * np.exp(-x * 22) * .45
+    if kind == "blanket":
+        k = int(.7 * SR); x = np.arange(k) / SR; nz = lp_fast(rng.randn(k), 10) * 2
+        return nz * np.sin(np.pi * x / .7) ** 2 * .5
+    if kind == "sniff":
+        k = int(.5 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 3)
+        return nz * (np.sin(2 * np.pi * 6 * x) > 0) * np.sin(np.pi * x / .5) * .25
     if kind == "crunch":
         k = int(.3 * SR); x = np.arange(k) / SR; nz = rng.randn(k) - lp_fast(rng.randn(k), 6)
         return nz * (rng.rand(k) > .7) * np.exp(-x * 12) * .6
@@ -206,6 +234,20 @@ for a, b in spans:
     s0, s1 = int(a * SR), int(b * SR); rmask[s0:s1] = 1
 rmask = lp_fast(rmask, int(.5 * SR))
 sfxb += rain * rmask * .05
+def bedmask(a, b):
+    m = np.zeros(n); m[int(a * SR):min(n, int(b * SR))] = 1; return lp_fast(m, int(.4 * SR))
+for a, b, kind in cues.get("amb", []):
+    if kind == "fire":     # crackle + low roar
+        roar = lp_fast(rng.randn(n), 80) * 2.5
+        crk = np.zeros(n); idx = rng.rand(n) > .9993
+        crk[idx] = rng.randn(idx.sum()) * 3; crk = crk - lp_fast(crk, 3)
+        sfxb += (roar * .05 + crk * .06) * bedmask(a, b)
+    if kind == "wind":     # soft winter air
+        w = lp_fast(rng.randn(n), 40) * 4; sw = .6 + .4 * np.sin(2 * np.pi * .12 * np.arange(n) / SR)
+        sfxb += w * sw * .06 * bedmask(a, b)
+    if kind == "storm":    # howling blizzard
+        w = lp_fast(rng.randn(n), 18) * 4; sw = .5 + .5 * np.sin(2 * np.pi * .3 * np.arange(n) / SR)
+        sfxb += w * sw * .09 * bedmask(a, b)
 
 with wave.open(os.path.join(W, "bed.wav"), "w") as f:
     bed = np.clip(mus + sfxb, -1, 1)
