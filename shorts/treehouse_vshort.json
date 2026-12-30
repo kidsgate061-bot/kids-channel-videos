@@ -1,0 +1,16 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/treehouse.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/cozy01/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/cozy01v","b":"/tmp/claude-0/s/805711451866/scratchpad/cozy01w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":86.0,"say":"Last year, the storm took everything Bo had.","text":"Last year the storm took everything."},
+{"src":26.0,"dir":"b","dur":3.7,"orig":true,"caption":"\"Last year we didn't save a single basket, Tiko.\""},
+{"src":32.6,"say":"So this year, Tiko had a plan."},
+{"src":41.0,"say":"Plank by plank...","text":"plank by plank"},
+{"src":50.5,"say":"a tiny treehouse."},
+{"src":57.0,"say":"With a little bell."},
+{"src":69.0,"dur":2.8,"orig":true,"caption":"\"Crows! Bo, the blankets! Now!\""},
+{"src":75.0,"say":"Bo covered every bush."},
+{"src":88.5,"say":"And then the storm hit.","text":"Will it hold?"},
+{"src":95.0,"dir":"b","say":"By morning..."},
+{"src":100.8,"dir":"b","dur":3.5,"orig":true,"caption":"\"Tiko! They're all safe! Every single berry!\"","text":"It held."},
+{"src":117.2,"say":"Winter is coming next. Subscribe so you don't miss it."}
+],
+"endcard":["Part 2: Winter in the Orchard","Subscribe"]}

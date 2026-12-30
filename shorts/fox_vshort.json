@@ -1,0 +1,18 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/foxden.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/cozy02/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/cozy02v","b":"/tmp/claude-0/s/805711451866/scratchpad/cozy02w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":78.5,"say":"While she slept... he was outside in the storm.","text":"He never told her about this night."},
+{"src":75.2,"say":"The snow was burying their only door."},
+{"src":10.5,"say":"She was expecting their first babies."},
+{"src":37.0,"say":"So every day, he brought moss,","text":"every single day"},
+{"src":43.5,"say":"firewood,"},
+{"src":51.0,"say":"and warm soup."},
+{"src":59.9,"dir":"b","dur":3.0,"orig":true,"caption":"\"I'm fine. You just keep those little ones warm.\""},
+{"src":81.5,"say":"Then the biggest storm came. He dug all night."},
+{"src":90.0,"dir":"b","say":"At sunrise, he was covered in frost. And he never said a word.","text":"until sunrise"},
+{"src":99.0,"say":"In spring, two tiny cubs were born."},
+{"src":110.8,"dur":4.0,"orig":true,"caption":"\"I heard you, you know. That night. Digging in the snow.\""},
+{"src":114.9,"dir":"b","dur":2.2,"orig":true,"caption":"\"You weren't supposed to know.\""},
+{"src":117.3,"dir":"b","dur":2.2,"orig":true,"caption":"\"That's why I love you.\"","text":"She knew."},
+{"src":122.6,"say":"Part 2 is on our channel now. Subscribe!"}
+],
+"endcard":["Part 2 is out now","Subscribe"]}

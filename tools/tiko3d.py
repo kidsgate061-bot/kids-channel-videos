@@ -353,6 +353,9 @@ def finish(end_s, title):
         sc.view_layers[0].cycles.denoising_store_passes = True
         sc.render.image_settings.file_format = "OPEN_EXR_MULTILAYER"
         sc.render.image_settings.color_depth = "16"; sc.render.image_settings.exr_codec = "DWAA"
+    if os.environ.get("VERT"):   # native 9:16 for Shorts: portrait frame, every camera a bit tighter
+        sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+        for c in bpy.data.cameras: c.lens *= float(os.environ.get("VERT_ZOOM", "1.3")); c.sensor_fit = "AUTO"
     if os.environ.get("NORENDER"): return
     if os.environ.get("STILLS"):   # contact sheet: several frames in one run, e.g. STILLS=100,400,900
         for fr in map(int, os.environ["STILLS"].split(",")):
@@ -364,7 +367,12 @@ def finish(end_s, title):
     else:
         if os.environ.get("FSTART"): sc.frame_start = int(os.environ["FSTART"])
         sc.frame_step = STEP; sc.render.use_overwrite = False; sc.render.filepath = os.path.join(OUT, "f_")
-        bpy.ops.render.render(animation=True)
+        if os.environ.get("FRAMES"):   # only these ranges, e.g. FRAMES=100-180,400-460 (for Short cuts)
+            for rg in os.environ["FRAMES"].split(","):
+                a, b = map(int, rg.split("-")); sc.frame_start, sc.frame_end = a, b
+                bpy.ops.render.render(animation=True)
+        else:
+            bpy.ops.render.render(animation=True)
 
 # ================================================================== EPISODES
 def ep_cast():
