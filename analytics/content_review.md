@@ -37,3 +37,6 @@
 ## 2026-12-30 20:25 UTC: Part 2 vertical Short scheduled
 - "Their Dad Dug Through a Blizzard Once... Tonight It Was Their Turn" (post_34dfe05acf9a2758, med_0e14ab23a879de44), 39 s, native 9:16, hook text, end card. Scheduled 2026-12-31 08:10 UTC, right after the cap reset (new posting-slot rule).
 - Dec 31 queue: fox Short 08:02, treehouse Short 08:06, Part 2 Short 08:10. Next: fox Part 3 ("The Most Scared Little Cub...").
+
+## 2026-12-30 23:20 UTC: posting at the best viewing time
+- The owner asked to schedule by the best time. Shorts still upload at 08:02-08:10 UTC (the slot that can't fail) but stay private until publishAt: fox 13:30, Part 2 Short 14:30, treehouse 16:00 UTC. Part 3 (long) goes public at 15:00 UTC through Windsor publish_at. In India time: 19:00, 20:00, 20:30 and 21:30.
