@@ -18,7 +18,7 @@ Score every video and Short before it ships, against the reference channels (eac
 | Sound | Score that follows the emotion, ambience (wind, fire, birds), sound effects on actions |
 | Packaging | Feeling-plus-reveal title, thumbnail with a clear face and emotion, hook description |
 | Shorts | Native 9:16, 30-45 s, hook text on frame 1, end card to the next part |
-Write the score in the episode's script_plan.md. Anything under 9.5 gets fixed before it ships. Report honestly when a fix needs credits or the owner.
+**Upload hold (owner, 2026-12-30): nothing new goes public until it scores 9.5.** Part 2 and 4 story Shorts wait as Uplika drafts. Write the score in the episode's script_plan.md. Anything under 9.5 gets fixed before it ships. Report honestly when a fix needs credits or the owner.
 
 ## The 7-step script chart: every video and Short goes through it before writing
 Inputs for this channel:

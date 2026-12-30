@@ -14,3 +14,7 @@
 - Fix: Shorts were a 16:9 picture inside a blurred 9:16 frame, 47-55 s. Re-rendered natively in 9:16 (VERT=1, lens x1.3, x0.9 for close-ups) and cut to 35 s (treehouse) and 44 s (fox), hook text and captions inside the safe area, end card for the next part.
 - Swapped into the Dec 30 posts: post_8c8022731c08226a (fox, med_0eac208a9c59b42f) and post_82b41edb26da42b3 (treehouse, med_f9f0d814930eec22).
 - Check on Dec 31: compare the Shorts-feed views and average % with the earlier letterboxed story Shorts (102%, 64%).
+
+## 2026-12-30 00:55 UTC: upload hold
+- Owner's decision: hold everything until it scores 9.5/10. Part 2 (post_0bb9e86bd2c3d148) and Shorts post_8c8022731c08226a, post_82b41edb26da42b3, post_9eacf3c48ff567e0, post_a8c55d560837d665 moved to drafts. The 08:25 fallback check is deleted; the morning review now enforces the hold.
+- Upgrade order: look (sets, light, faces, motion), then sound (score, ambience, sound effects), then the premium voice once vidIQ is topped up. Packaging last.
