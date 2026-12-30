@@ -1,0 +1,17 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/cubsnow_up.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up03/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up03v","b":"/tmp/claude-0/s/805711451866/scratchpad/up03w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":78.0,"say":"Their dad dug through a blizzard for them once.","text":"Tonight, it was their turn."},
+{"src":81.0,"say":"Tonight... it was their turn."},
+{"src":9.6,"say":"It was the cubs' very first snow."},
+{"src":17.4,"dir":"b","dur":2.1,"orig":true,"caption":"\"Dad! It's falling from the sky!\""},
+{"src":23.5,"say":"Dad played with them all day... until he caught a cold."},
+{"src":41.2,"dir":"b","dur":2.3,"orig":true,"caption":"\"No digging tonight, Rusty. You rest.\""},
+{"src":61.8,"say":"Then the storm buried the door. And Dad was too sick to get up.","text":"Dad couldn't get up"},
+{"src":72.0,"dir":"b","dur":2.3,"orig":true,"caption":"\"Bramble... we can do it. Like Dad did.\""},
+{"src":84.0,"say":"Their paws were small. But they dug, and dug, and didn't stop."},
+{"src":88.0,"say":"At sunrise... the door was clear."},
+{"src":97.9,"dir":"b","dur":1.5,"orig":true,"caption":"\"You did this? For me?\""},
+{"src":100.3,"dir":"b","dur":1.4,"orig":true,"caption":"\"You did it for us first.\"","text":"Love comes back."},
+{"src":106.0,"say":"The full story is on our channel. Subscribe!"}
+],
+"endcard":["Full story on our channel","Subscribe"]}
