@@ -51,6 +51,7 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 - Pipeline: `tools/narrate.py`, then `tools/tiko3d.py` (scenes in `tools/tiko_cozy.py`), then `tools/oidn_frames.py` (GRADE=cozy), then `tools/finish_long.py`.
 - The cloud container restarts when idle and kills background renders: stay in the turn while rendering, or schedule check-ins that relaunch `render_cozy.sh`.
 - Upload limits: the shared Uplika YouTube cap and Windsor's 1 upload a day both reset at 08:00 UTC.
+- **Posting slots (learned 2026-12-30, only 1 video went out that day):** Uplika's cap is shared with every Uplika user and runs out during the day, so schedule Shorts for 08:02-08:30 UTC, right after the reset. Use Windsor's 1 daily upload for the long video. Have the next day's videos rendered and scheduled the evening before; never leave a day's posts depending on a same-day render.
 - Never handle the owner's Google password. Spending credits (vidIQ, Keyframe, Meshy) needs the owner's yes; the owner chose free tools only.
 - **Voice: free only (owner, 2026-12-30: "stick to free").** Use Kokoro (tools/narrate.py); spend no vidIQ credits on voice. Raise the voice score with free means: the best-fitting Kokoro voices per character, slower and warmer pacing, pauses before emotional lines, and gentle room reverb.
 - Commit straight to main.
