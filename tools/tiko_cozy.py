@@ -922,6 +922,10 @@ def ep_brave():
     for i in range(30): pine(r.uniform(-30, 30), r.uniform(-30, -11), r.uniform(1.3, 2.4), (.06, .2, .12))
     # ---- deep woods set at x=100: dark pines, mossy log
     WX = 100; ground(80, (.18, .3, .14), (WX, 0, 0)); grass_patch((WX, 0), (10, 8), 14000, (.2, .38, .14))
+    ml = bpy.data.lights.new("moonWX", "AREA"); ml.energy = 1400; ml.size = 9; ml.color = (.6, .7, 1)
+    mlo = bpy.data.objects.new("moonWX", ml); sc.collection.objects.link(mlo); mlo.visible_camera = False; mlo.location = (WX + 2, -5, 6); mlo.rotation_euler = (math.radians(40), 0, math.radians(15))
+    wl = bpy.data.lights.new("warmWX", "POINT"); wl.energy = 250; wl.color = (1, .7, .4); wl.shadow_soft_size = 1
+    wlo = bpy.data.objects.new("warmWX", wl); sc.collection.objects.link(wlo); wlo.location = (WX - .4, -1.6, 1.4)
     for i in range(60):
         x, y = r.uniform(-25, 25), r.uniform(-20, 25)
         if abs(x) < 3 and abs(y) < 3: continue
@@ -996,7 +1000,7 @@ def ep_brave():
     a = st["dusk"]; away(a, JU); tele(R, a, 2.0, -2.0, 20); tele(FN, a, -1.6, -2.6, -20); tele(BR, a, .6, -1.0, 0)
     for ch in (R, FN): ch.face(a, "sad"); ch.look(a + .3, -10, 20)
     R.walk(a + 1.0, 3.0, -4.5, 3.0, bounce=.04, steps_per_s=3); FN.walk(a + 1.0, -2.8, -4.6, 3.0, bounce=.04, steps_per_s=3); BR.face(a, "sad")
-    ccam(a, (-1.0, -13.5, 2.4), (.3, -2.4, .9), 30, fstop=3, loc2=(-.6, -12.0, 2.0), t2=nx["dusk"])
+    ccam(a, (-.8, -6.2, 1.7), (.3, -2.0, .8), 30, fstop=3, loc2=(-.5, -5.6, 1.5), t2=nx["dusk"])
     a = st["fern_call"]; ccam(a, (-2.6, -7.6, 1.4), None, 50, follow=FN, fz=1.65, fstop=1.8); FN.look(a, -20, 10); FN.face(a, "scared")
     a = st["search_beat"]; ccam(a, (.6, -3.6, .55), None, 50, follow=BR, fz=.8, fstop=1.6); BR.face(a + .3, "sad"); BR.look(a + .3, 10, 0)
     # ---- Bramble listens
@@ -1016,7 +1020,7 @@ def ep_brave():
     a = st["found"]; tele(JU, a, WX + .2, .4, 0); curl(JU, a); JU.face(a, "sad"); shake(JU, a + 1, 2.5)
     tele(BR, a, WX - 3.0, -2.4, -50); BR.walk(a + .8, WX - .5, -.4, 3.0, bounce=.06, steps_per_s=4)
     ccam(a, (WX + 2.8, -3.8, 1.2), (WX - .6, .0, .4), 30, fstop=2.4, loc2=(WX + 2.2, -3.0, 1.0), t2=nx["found"])
-    a = st["juni_sad"]; curl(JU, a, False); JU.at(a, rz=-130); ccam(a, (WX + 1.0, -1.8, .6), None, 50, follow=JU, fz=.75, fstop=1.6); JU.look(a, 10, -20)
+    a = st["juni_sad"]; curl(JU, a, False); JU.at(a, rz=20); ccam(a, (WX + 1.0, -1.8, .6), None, 50, follow=JU, fz=.75, fstop=1.6); JU.look(a, 10, -20)
     a = st["bramble_brave"]; BR.at(a, rz=50); ccam(a, (WX + .4, -2.1, .55), None, 55, follow=BR, fz=.8, fstop=1.6); BR.face(a, "happy"); BR.look(a, 10, 20)
     a = st["hug_beat"]; JU.face(a, "happy"); JU.walk(a + .2, WX - .2, -.3, .5, bounce=.04)
     for ch in (BR, JU): kr(ch.arms[0], a + .6, (-70, 0, 0)); kr(ch.arms[1], a + .6, (-70, 0, 0))
