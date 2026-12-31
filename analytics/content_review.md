@@ -40,3 +40,7 @@
 
 ## 2026-12-30 23:20 UTC: posting at the best viewing time
 - The owner asked to schedule by the best time. Shorts still upload at 08:02-08:10 UTC (the slot that can't fail) but stay private until publishAt: fox 13:30, Part 2 Short 14:30, treehouse 16:00 UTC. Part 3 (long) goes public at 15:00 UTC through Windsor publish_at. In India time: 19:00, 20:00, 20:30 and 21:30.
+
+## 2026-12-31: Part 3 posted
+- "The Most Scared Little Cub Was the Only One Who Could Find His Sister" (sTEAIFQHLR8): uploaded 08:04 UTC as private, public at 15:00 UTC (20:30 India). Chart fixes: hook in 3 s, feeling-plus-reveal title, Part 1 and 2 links, Part 4 tease, not made for kids, 128 s. Before posting, two broken shots were found and re-rendered (black dusk shot, dark woods scene). Honest gate score 7.7 (look and voice keep it under 9).
+- Custom thumbnail ("HE WENT ANYWAY") not set yet: the thumbnail call waited for an approval that nobody answered. Retry when possible.
