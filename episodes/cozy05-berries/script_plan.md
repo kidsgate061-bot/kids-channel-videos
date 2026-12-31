@@ -31,3 +31,14 @@ Chosen: text **"\"I'm not hungry.\""** · verbal **#1**
 Title: **Mom Always Said She Wasn't Hungry... Then the Cubs Found Out Why 🦊🍓 | A Cozy Animated Story (Part 4)**
 Thumbnail: Fern's face close-up with teary eyes, the cubs holding up a basket of strawberries · text **"I'M NOT HUNGRY"**
 Shorts: (A) "Every night she said I'm not hungry..." up to the tummy rumble; (B) "Now it's your turn to eat, Mama."
+
+## Quality gate (honest score, 2026-12-31 15:20 UTC)
+Checked: 112 s, contact sheet, per-second brightness, audio. One shot had the camera inside Fern (4 s of black); it was re-shot and re-rendered.
+| Area | Score | Why |
+|---|---|---|
+| Story | 8.5 | Strong emotional hook ("I'm not hungry"), clear secret plan, tearful reveal, feast payoff |
+| Look | 7 | Warm den, summer meadow, strawberry hill, tears on Fern; still simple shapes, some cubs seen from behind on the hill |
+| Voice | 7 | Kokoro with polish |
+| Sound | 8 | Mood score, fire, wind, steps, tummy rumble |
+| Packaging | 8.5 | Feeling-plus-reveal title; teary close-up thumbnail "I'M NOT HUNGRY" |
+| **Overall** | **7.8** | Under 9: look and voice (free tools) |
