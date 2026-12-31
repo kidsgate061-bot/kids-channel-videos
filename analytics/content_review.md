@@ -44,3 +44,4 @@
 ## 2026-12-31: Part 3 posted
 - "The Most Scared Little Cub Was the Only One Who Could Find His Sister" (sTEAIFQHLR8): uploaded 08:04 UTC as private, public at 15:00 UTC (20:30 India). Chart fixes: hook in 3 s, feeling-plus-reveal title, Part 1 and 2 links, Part 4 tease, not made for kids, 128 s. Before posting, two broken shots were found and re-rendered (black dusk shot, dark woods scene). Honest gate score 7.7 (look and voice keep it under 9).
 - Custom thumbnail ("HE WENT ANYWAY") not set yet: the thumbnail call waited for an approval that nobody answered. Retry when possible.
+- Jan 1 Part 3 Shorts are built, checked (38 s and 37 s, 9:16) and in Uplika storage: A med_a19dfdc59b8741ea, B med_50c7331e8aab5810. Still to schedule (08:02 and 08:06 UTC Jan 1; public at 13:30 and 16:00 UTC). The publish call waited for an approval nobody answered.
