@@ -1219,7 +1219,7 @@ def ep_berries():
     a = st["fern_worry"]; tele(FN, a, -2.0, -.8, 10); ccam(a, (-1.2, -4.0, 1.5), None, 50, follow=FN, fz=1.6, fstop=1.8); FN.face(a, "scared")
     tele(BR, a, -1.6, -2.6, 180); tele(JU, a, -2.4, -2.5, 180)
     a = st["reveal_beat"]; ccam(a, (-1.4, 1.6, 1.2), (-2.0, -2.0, .5), 40, fstop=2.0); BR.face(a, "happy"); JU.face(a, "happy"); hold(BR, a)
-    a = st["bramble_gift"]; kl(bk, a, (0, -.45, .6)); ccam(a, (-2.0, -.4, .7), None, 50, follow=BR, fz=.7, fstop=1.6); BR.look(a, 25, 0)
+    a = st["bramble_gift"]; kl(bk, a, (0, -.45, .6)); ccam(a, (-.4, -.9, .9), None, 45, follow=BR, fz=.7, fstop=1.8); BR.look(a, 25, 0)
     a = st["tears_beat"]; FN.face(a, "sad"); FN.face(a + 1.6, "happy")
     for tr in tears: sk(tr, a + .3, 0); sk(tr, a + .8, 1); kl(tr, a + .8, (tr.location.x, -.33, .02)); kl(tr, nx["tears_beat"], (tr.location.x, -.33, -.18))
     ccam(a, (-1.6, -3.6, 1.4), None, 42, follow=FN, fz=1.45, fstop=1.6); kr(FN.head, a + .5, (10, 0, 0))
