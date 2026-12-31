@@ -61,6 +61,21 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 ## Daily output (owner rule, 2026-12-30)
 **3 videos every day** (the owner's day is India time, UTC+5:30): normally 1 long video through Windsor plus 2 story Shorts through Uplika, all scheduled from 08:02 UTC. Keep the next day's 3 rendered and scheduled the evening before. After posting, analyse that day's numbers, name the problem and fix it in the next video.
 
+## Analyse before every new video (owner, 2026-12-31: "analyse every time and fix when you generate new videos")
+Before writing or rendering ANY new video or Short:
+1. Pull the latest numbers (Windsor get_data, youtube, account 219075): views, average % watched, likes, comments and traffic source per video, plus the retention curve of the newest long video. Data lags 2-3 days.
+2. Read analytics/content_review.md and the newest analytics/channel_analytics_*.md.
+3. Write 3 lines into the new episode's script_plan.md under "What the data says": what worked, what failed, and the fix this video carries.
+4. Apply the fix in the script, title, thumbnail or Short before rendering. After posting, check it again.
+
+## New-video checklist (from the 2026-12-31 analysis)
+- Story only: story videos hold viewers (Chick Best Friend Short 102%, Treehouse 99.5%); gag, counting and learning Shorts got 0 views. Keep the old ones public, make no new ones.
+- Open on the emotional moment in the first second. The old kids long videos lost viewers in seconds (6% watched).
+- Every long video gets a story Short that links to it, and the next part is promised at the end.
+- Post a question comment on every new video right after it goes up (the channel has 0 comments, so YouTube has no sign that people like it).
+- Same fox family, numbered parts, the same title style, so suggested videos (85% of our views) can chain Part 1 → 2 → 3.
+- Check every finished video before posting: per-second brightness (no black or too-dark shot), contact sheet, audio level. Parts 3 and 4 each had a broken shot caught this way.
+
 ## Daily content review (every morning, and on every new post)
 For every video posted in the last 7 days, write a row in `analytics/content_review.md`:
 1. **Did the fix happen?** Check it against the chart: hook in the first 3 s, title is feeling plus reveal, thumbnail matches the hook, description hook and CTA, made-for-kids setting, length, a Short cut exists, the Part 2 promise.

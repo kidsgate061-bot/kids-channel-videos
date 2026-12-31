@@ -46,3 +46,4 @@
 - Custom thumbnail ("HE WENT ANYWAY") not set yet: the thumbnail call waited for an approval that nobody answered. Retry when possible.
 - Jan 1 Part 3 Shorts are built, checked (38 s and 37 s, 9:16) and in Uplika storage: A med_a19dfdc59b8741ea, B med_50c7331e8aab5810. Still to schedule (08:02 and 08:06 UTC Jan 1; public at 13:30 and 16:00 UTC). The publish call waited for an approval nobody answered.
 - 16:08 UTC: Part 3 custom thumbnail "HE WENT ANYWAY" set (about an hour after it went public). Jan 1 Part 3 Shorts scheduled: A post_123729077e58f14a (upload 08:02 UTC, public 13:30 UTC), B post_564c7615c06bbb54 (upload 08:06 UTC, public 16:00 UTC). Part 4 files ready; posts through Windsor after 08:00 UTC Jan 1, public 15:00 UTC.
+- 16:26 UTC: question comment posted on Part 3 (post_fc5f1e6877e361ac). New rule pinned in CLAUDE.md: analyse before every new video and carry the fix into it.
