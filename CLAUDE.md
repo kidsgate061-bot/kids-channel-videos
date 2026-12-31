@@ -55,6 +55,7 @@ Worked example: `episodes/cozy02-foxden/short_script.md`.
 - **Posting slots (learned 2026-12-30, only 1 video went out that day):** Uplika's cap is shared with every Uplika user and runs out during the day, so schedule Shorts for 08:02-08:30 UTC, right after the reset. Use Windsor's 1 daily upload for the long video. Have the next day's videos rendered and scheduled the evening before; never leave a day's posts depending on a same-day render.
 - Never handle the owner's Google password. Spending credits (vidIQ, Keyframe, Meshy) needs the owner's yes; the owner chose free tools only.
 - **Voice: free only (owner, 2026-12-30: "stick to free").** Use Kokoro (tools/narrate.py); spend no vidIQ credits on voice. Raise the voice score with free means: the best-fitting Kokoro voices per character, slower and warmer pacing, pauses before emotional lines, and gentle room reverb.
+- Keep old Shorts public (owner, 2026-12-31): never hide or delete the old learning and gag Shorts.
 - Commit straight to main.
 
 ## Daily output (owner rule, 2026-12-30)
