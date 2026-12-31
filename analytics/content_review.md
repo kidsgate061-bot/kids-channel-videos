@@ -47,3 +47,7 @@
 - Jan 1 Part 3 Shorts are built, checked (38 s and 37 s, 9:16) and in Uplika storage: A med_a19dfdc59b8741ea, B med_50c7331e8aab5810. Still to schedule (08:02 and 08:06 UTC Jan 1; public at 13:30 and 16:00 UTC). The publish call waited for an approval nobody answered.
 - 16:08 UTC: Part 3 custom thumbnail "HE WENT ANYWAY" set (about an hour after it went public). Jan 1 Part 3 Shorts scheduled: A post_123729077e58f14a (upload 08:02 UTC, public 13:30 UTC), B post_564c7615c06bbb54 (upload 08:06 UTC, public 16:00 UTC). Part 4 files ready; posts through Windsor after 08:00 UTC Jan 1, public 15:00 UTC.
 - 16:26 UTC: question comment posted on Part 3 (post_fc5f1e6877e361ac). New rule pinned in CLAUDE.md: analyse before every new video and carry the fix into it.
+- 16:52 UTC, fixes applied to live videos (owner: "and fix"):
+  - Series chaining: Part 1 (zn493CPQ9jg) and Part 2 (l9Tm2axMO1I) descriptions now open with "WATCH NEXT" links to the next part and Part 3.
+  - Question comments with a link to the full story on: Part 1, the fox Short (30ePFkJFEr4), the Part 2 Short (hT9-UZDjSPM) and the treehouse Short (jvLLxhajyqc). Part 3 got one at 16:26.
+  - Still open: a fox-series playlist. Windsor can add videos to a playlist but cannot create one; the owner needs to create an empty "Fox Family" playlist in YouTube Studio once.
