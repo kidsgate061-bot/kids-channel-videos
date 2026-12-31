@@ -1,0 +1,14 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/brave.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up04/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up04v","b":"/tmp/claude-0/s/805711451866/scratchpad/up04w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":76.6,"say":"He was the most scared cub in the whole forest.","text":"He was afraid of everything"},
+{"src":25.3,"say":"Scared of the dark. Scared of the water. His sister Juniper was the brave one."},
+{"src":44.8,"say":"Then one evening, she chased a butterfly into the dark woods... and didn't come back."},
+{"src":60.7,"dir":"b","dur":1.9,"orig":true,"caption":"\"Juniper! Juni, where are you?\""},
+{"src":66.2,"say":"But Bramble had the best ears in the family."},
+{"src":73.66,"dir":"b","dur":1.9,"orig":true,"caption":"\"I can hear her. She's across the stream.\""},
+{"src":36.83,"dir":"b","dur":4.9,"orig":true,"caption":"\"Being brave just means you go anyway.\""},
+{"src":79.5,"say":"The water was dark and fast. His little paws were shaking..."},
+{"src":82.6,"say":"And he jumped.","text":"He went anyway."},
+{"src":88.1,"say":"Did he find her? The full story is on our channel. Subscribe!"}
+],
+"endcard":["Full story on our channel","Subscribe"]}
