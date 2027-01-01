@@ -1,0 +1,11 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/berries.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up05/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up05v","b":"/tmp/claude-0/s/805711451866/scratchpad/up05w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":1.5,"say":"Every night, Mom gave the cubs her berries.","text":"\"I'm not hungry.\""},
+{"src":19.2,"dir":"b","dur":2.8,"orig":true,"caption":"\"Here, little ones. You have mine. I'm not hungry.\""},
+{"src":12.0,"say":"It was a dry summer. Every berry counted."},
+{"src":26.0,"say":"But that night, Bramble heard a tiny rumble... coming from Mom's tummy."},
+{"src":33.8,"dir":"b","dur":2.6,"orig":true,"caption":"\"I don't think Mama is really not hungry.\""},
+{"src":37.4,"dir":"b","dur":3.7,"orig":true,"caption":"\"Then tomorrow... we find her the biggest berries in the whole forest.\""},
+{"src":57.5,"say":"What they found... changed everything. Full story on our channel. Subscribe!"}
+],
+"endcard":["Full story on our channel","Subscribe"]}

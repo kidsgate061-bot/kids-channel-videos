@@ -1,0 +1,11 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/berries.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up05/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up05v","b":"/tmp/claude-0/s/805711451866/scratchpad/up05w"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":86.0,"dir":"b","dur":2.8,"orig":true,"caption":"\"We got these for you, Mama. Now it's your turn to eat.\""},
+{"src":3.0,"say":"All summer, Mom said she wasn't hungry. So her cubs could eat.","text":"She lied. Out of love."},
+{"src":45.5,"say":"So two tiny cubs walked all the way to the far hill..."},
+{"src":69.0,"say":"And carried a whole basket home, without eating a single one."},
+{"src":80.8,"dir":"b","dur":1.9,"orig":true,"caption":"\"Where were you? I was so scared!\""},
+{"src":89.6,"say":"For the first time all summer... Mom ate until she was full.","text":"Her turn to eat 🥹"},
+{"src":100.5,"say":"Send this to your mom. Full story on our channel."}
+],
+"endcard":["Full story on our channel","Subscribe"]}
