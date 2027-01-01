@@ -54,3 +54,4 @@
 - 2027-01-01 08:01 UTC: Part 4 uploaded (ARHtCbj3EqM), public 15:00 UTC, "I'M NOT HUNGRY" thumbnail set. Jan 1 Shorts uploaded by Uplika: A 6WcztPkgMM8 (public 13:30 UTC), B yGsMs1Hn3wQ (public 16:00 UTC). Part 3 description now opens with "WATCH NEXT: Part 4".
 - Windsor and Uplika YouTube allowances were used up before 08:00 UTC, so the 07:41 review ran without numbers; retry after 08:00.
 - Fox Part 5 "Hazel" (autumn, lost baby hedgehog) written, voiced (1:40), camera stills checked and fixed (6 blocked or too-close shots). Full render started; the worker restart killed it at frame 66, relaunched 13:43 UTC. Goes out Jan 2.
+- 2027-01-01 15:32 UTC: question comments posted on Part 4 (post_fd351d715fe6737f) and Short A (post_7575f3ba6bf6bd7c). Part 5 render at 264 frames after another container restart; relaunched. Due about 22:00 UTC, posts Jan 2 after 08:00 UTC, public 15:00 UTC.
