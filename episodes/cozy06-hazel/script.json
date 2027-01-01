@@ -6,28 +6,115 @@
  "lead": 0.8,
  "gap": 1.0,
  "lines": [
-  {"id": "hook", "text": "Their den was already too small for four. But on the coldest night of autumn, Bramble found someone who had nowhere to go."},
-  {"id": "title", "pause": 3.0},
-  {"id": "autumn", "text": "The leaves were turning gold, and the wind was getting colder every day. The fox family was getting ready for winter."},
-  {"id": "leaf_play", "pause": 2.0},
-  {"id": "find", "text": "Then Bramble heard a tiny sound, coming from under a pile of leaves."},
-  {"id": "hazel_found", "pause": 2.0},
-  {"id": "hazel_cry", "who": "hazel", "voice": "af_nicole", "text": "I can't find my mama... and it's so cold."},
-  {"id": "juni_worry", "who": "juni", "voice": "af_sky", "text": "She's shivering. We can't leave her here."},
-  {"id": "bring_home", "text": "So the cubs brought the little hedgehog home. But the den was already full, and there was only one warm spot left."},
-  {"id": "full_beat", "pause": 2.0},
-  {"id": "bramble_give", "who": "bramble", "voice": "am_puck", "text": "She can have my spot. I'm not that cold."},
-  {"id": "fern_proud", "who": "fern", "voice": "af_bella", "text": "There's always room... when you make room."},
-  {"id": "night", "text": "That night, the whole family squeezed together. Tiny Hazel fell asleep, warm for the first time in days."},
-  {"id": "sleep_beat", "pause": 2.5},
-  {"id": "search", "text": "At sunrise, the family set out to find Hazel's mama. They searched the whole forest, calling her name."},
-  {"id": "call_beat", "pause": 2.0},
-  {"id": "mama_call", "who": "mama", "voice": "bf_emma", "text": "Hazel! Hazel, where are you?"},
-  {"id": "run_beat", "pause": 2.5},
-  {"id": "hazel_mama", "who": "hazel", "voice": "af_nicole", "text": "Mama! These foxes kept me warm!"},
-  {"id": "hug_beat", "pause": 3.0},
-  {"id": "goodbye", "text": "Hazel's mama hugged her tight. And before they went home, Hazel gave Bramble a little red leaf, to say thank you."},
-  {"id": "ending", "text": "A home isn't about how big your den is. It's about how much room you make in your heart."},
-  {"id": "end", "pause": 3.5}
+  {
+   "id": "cold_open",
+   "who": "hazel",
+   "voice": "af_nicole",
+   "text": "Mama? Mama, where are you? It's so cold..."
+  },
+  {
+   "id": "hook",
+   "text": "Their den was already too small for four. But on the coldest night of autumn, Bramble found someone who had nowhere to go."
+  },
+  {
+   "id": "title",
+   "pause": 3.0
+  },
+  {
+   "id": "autumn",
+   "text": "The leaves were turning gold, and the wind was getting colder every day. The fox family was getting ready for winter."
+  },
+  {
+   "id": "leaf_play",
+   "pause": 2.0
+  },
+  {
+   "id": "find",
+   "text": "Then Bramble heard a tiny sound, coming from under a pile of leaves."
+  },
+  {
+   "id": "hazel_found",
+   "pause": 2.0
+  },
+  {
+   "id": "hazel_cry",
+   "who": "hazel",
+   "voice": "af_nicole",
+   "text": "I can't find my mama... and it's so cold."
+  },
+  {
+   "id": "juni_worry",
+   "who": "juni",
+   "voice": "af_sky",
+   "text": "She's shivering. We can't leave her here."
+  },
+  {
+   "id": "bring_home",
+   "text": "So the cubs brought the little hedgehog home. But the den was already full, and there was only one warm spot left."
+  },
+  {
+   "id": "full_beat",
+   "pause": 2.0
+  },
+  {
+   "id": "bramble_give",
+   "who": "bramble",
+   "voice": "am_puck",
+   "text": "She can have my spot. I'm not that cold."
+  },
+  {
+   "id": "fern_proud",
+   "who": "fern",
+   "voice": "af_bella",
+   "text": "There's always room... when you make room."
+  },
+  {
+   "id": "night",
+   "text": "That night, the whole family squeezed together. Tiny Hazel fell asleep, warm for the first time in days."
+  },
+  {
+   "id": "sleep_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "search",
+   "text": "At sunrise, the family set out to find Hazel's mama. They searched the whole forest, calling her name."
+  },
+  {
+   "id": "call_beat",
+   "pause": 2.0
+  },
+  {
+   "id": "mama_call",
+   "who": "mama",
+   "voice": "bf_emma",
+   "text": "Hazel! Hazel, where are you?"
+  },
+  {
+   "id": "run_beat",
+   "pause": 2.5
+  },
+  {
+   "id": "hazel_mama",
+   "who": "hazel",
+   "voice": "af_nicole",
+   "text": "Mama! These foxes kept me warm!"
+  },
+  {
+   "id": "hug_beat",
+   "pause": 3.0
+  },
+  {
+   "id": "goodbye",
+   "text": "Hazel's mama hugged her tight. And before they went home, Hazel gave Bramble a little red leaf, to say thank you."
+  },
+  {
+   "id": "ending",
+   "text": "A home isn't about how big your den is. It's about how much room you make in your heart."
+  },
+  {
+   "id": "end",
+   "pause": 3.5
+  }
  ]
 }

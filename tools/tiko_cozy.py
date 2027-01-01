@@ -1367,8 +1367,12 @@ def ep_hazel():
         for A in a.arms: kr(A, t, (-80, 0, A["side"] * -25))
         for A in b.arms: kr(A, t, (-80, 0, A["side"] * -25))
 
-    # ---- hook: cold night outside the den, Bramble hears something
-    a = 0; tele(BR, a, .6, -1.6, 20); tele(JU, a, -.4, -1.4, -10); away(a, R, FN, HZ, HM)
+    # ---- cold open: tiny Hazel alone in the leaves, shivering (data: viewers left in the first seconds of Part 1)
+    a = 0; tele(HZ, a, WX + .8, -.9, 10); HZ.face(a, "sad"); shiver(HZ, a, st["hook"]); away(a, R, FN, BR, JU, HM)
+    for t_, pos in ((0, (WX + 1.0, .1, -.25)), (st["find"] - .05, (WX + 1.0, .1, -.25)), (st["find"], (WX + .8, -.6, 0))): kl(hz_pile, t_, pos)
+    ccam(a, (WX + 1.0, -2.6, .4), (WX + .8, -.9, .3), 55, fstop=1.6, loc2=(WX + .9, -2.2, .36), t2=st["hook"])
+    # ---- hook: Bramble hears something
+    a = st["hook"]; tele(BR, a, .6, -1.6, 20); tele(JU, a, -.4, -1.4, -10); away(a, R, FN, HZ, HM)
     BR.face(a, "neutral"); BR.look(a + 2.0, 0, -50); BR.face(a + 2.4, "shock"); JU.look(a + 2.6, 0, 40)
     ccam(a, (3.2, -6.4, 1.2), (0, -1.2, .6), 32, fstop=2.2, loc2=(2.4, -5.2, 1.0), t2=nx["hook"])
     t1 = text("Nowhere to Go", (-400, 0, 3.4), .95, (1, .8, .5), emit=.6)
