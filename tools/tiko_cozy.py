@@ -1241,3 +1241,208 @@ def ep_berries():
     for k in range(6): sfx(st["carry"] + .4 + k * .7, "step")
     CUES["rain"] = []
     finish(END, "berries")
+
+
+class Hedge(Tiko):
+    """A small woodland hedgehog (not Tiko): lighter fur, own scarf colour."""
+    BODY = (.52, .34, .2); SPIKE = (.36, .22, .12); FACE = (1, .9, .74); SCARF = (.95, .45, .6)
+class HedgeMama(Hedge):
+    BODY = (.45, .3, .18); SPIKE = (.3, .19, .1); SCARF = (.3, .55, .35)
+
+def leaffall(t0, t1, center, size=24, rate=40, name="leaves"):
+    em = snowfall(t0, t1, center, size=size, rate=rate, flake=.09, name=name)
+    fl = bpy.data.objects[name + "_flake"]; fl.scale = (1.0, .6, .2)
+    assign(fl, mat((.95, .45, .1), .7)); s = em.particle_systems[0].settings
+    s.use_rotations = True; s.rotation_mode = "NONE"; s.phase_factor_random = 2.0; s.use_dynamic_rotation = True
+    s.angular_velocity_mode = "RAND"; s.angular_velocity_factor = 2.0; s.brownian_factor = .4; s.object_align_factor[2] = -.9
+    return em
+
+def ep_hazel():
+    """Part 5: autumn; the cubs find a lost baby hedgehog, make room in the full den, and help her find her mama."""
+    global _LOGSNOW
+    _LOGSNOW = False
+    st, en, nx, who, END = _timing("cozy06-hazel")
+    bg, TINT = sky((.8, .78, .85), 1.0); sun, fill = golden_lights(2.6, (1, .8, .6))
+    DAY, NIGHT, DAWN, GOLD = ((1, .82, .6), 1.1, 3.2, (1, .82, .6)), ((.07, .1, .22), .28, .25, (.55, .65, 1)), \
+        ((1, .72, .62), .9, 2.4, (1, .72, .5)), ((1, .62, .42), .95, 2.6, (1, .6, .35))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["autumn"], GOLD); span(st["autumn"], st["bring_home"], DAY); span(st["bring_home"], st["search"], NIGHT)
+    span(st["search"], st["goodbye"], DAWN); span(st["goodbye"], END + 1, GOLD)
+    r = random.Random(11)
+    AUT = [(.95, .45, .1), (.9, .25, .08), (1, .7, .15), (.75, .35, .1)]
+    def pine(x, y, s, col=(.1, .3, .15)):
+        e = empty((x, y, 0)); cyl((0, 0, 1.0 * s), .25 * s, 2.0 * s, (.3, .18, .1), parent=e, verts=10)
+        for k in range(4): cone((0, 0, (1.6 + k * 1.1) * s), (1.9 - k * .38) * s, .05, 1.6 * s, col, parent=e, verts=14)
+        return e
+    def autumn_tree(x, y, s):
+        e = empty((x, y, 0)); cyl((0, 0, 1.2 * s), .22 * s, 2.4 * s, (.35, .22, .12), parent=e, verts=10)
+        for k in range(5):
+            c = r.choice(AUT); sphere((r.uniform(-.8, .8) * s, r.uniform(-.6, .6) * s, (2.6 + r.uniform(0, 1.2)) * s), (1.3 * s,) * 3, c, e, seg=14, rough=.8)
+        return e
+    def leaf_carpet(cx, cy, w, h, n):
+        for i in range(n):
+            sphere((cx + r.uniform(-w, w), cy + r.uniform(-h, h), .02), (r.uniform(.06, .1), r.uniform(.04, .07), .012), r.choice(AUT), seg=6, rough=.8)
+    def leaf_pile(x, y, s=1.0):
+        e = empty((x, y, 0))
+        for i in range(40):
+            a = r.uniform(0, 6.28); d = r.uniform(0, .55) * s
+            sphere((math.cos(a) * d, math.sin(a) * d, r.uniform(.05, .45) * s * (1 - d / (.7 * s))), (.1 * s, .07 * s, .02), r.choice(AUT), e, seg=6, rough=.8)
+        return e
+    # ---- autumn meadow and den at x=0
+    ground(140, (.45, .45, .2), (0, 0, 0)); grass_patch((0, -1), (22, 12), 26000, (.5, .5, .2), length=.2)
+    for i in range(26): pine(r.uniform(-34, 34), r.uniform(14, 40), r.uniform(1.2, 2.2))
+    for i in range(16): autumn_tree(r.uniform(-22, 22), r.uniform(6, 16), r.uniform(.8, 1.15))
+    pine(0, 6, 3.2); sphere((0, 3.6, 0), (3.2, 2.4, 1.6), (.42, .3, .18), seg=28, rough=.8)
+    for k in range(5):
+        a = -1.1 + k * .55; cyl((math.sin(a) * 2.4, 3.6 - math.cos(a) * 1.9, .6), .18, 2.2, (.33, .2, .12), rot=(math.radians(70), 0, a), verts=8)
+    sphere((0, 1.35, .55), (.85, .3, .75), (.05, .03, .02), seg=20); sphere((0, 1.42, .5), (.6, .2, .5), (1, .6, .25), seg=16, emit=3)
+    leaf_carpet(0, -1, 10, 5, 260)
+    for (x, y) in ((-3.5, -1.5), (3.8, -.6), (5.5, -3.0)): leaf_pile(x, y, 1.0)
+    for i in range(160):
+        a = r.uniform(-1.2, 1.2); el = r.uniform(.15, .9)
+        sphere((math.sin(a) * 90 * math.cos(el), 90 * math.cos(a) * math.cos(el), 90 * math.sin(el)), (.18,) * 3, (1, .95, .85), seg=6, emit=r.uniform(6, 14))
+    leaffall(0, END, (0, -1, 0), size=22, rate=35, name="leaves0")
+    # ---- den interior at x=-200
+    IX = -200
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, location=(IX, 0, 0)); dome = bpy.context.object
+    dome.scale = (11, 10, 5.0); assign(dome, mat((.36, .22, .13), .9))
+    for pp in dome.data.polygons: pp.use_smooth = True
+    bpy.ops.mesh.primitive_plane_add(size=24, location=(IX, 0, .01)); assign(bpy.context.object, mat((.32, .22, .14), .95))
+    sphere((IX - 1.4, 1.2, .18), (1.7, 1.2, .28), (.55, .35, .15), seg=24, rough=.95)
+    for i in range(40):
+        a = i * .157; sphere((IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.0, .32), (.18, .18, .1), r.choice(AUT), seg=8, rough=.95)
+    fire = empty((IX + 2.2, .4, 0))
+    for k in range(6): cyl((math.cos(k) * .25, math.sin(k) * .25, .1), .07, .7, (.3, .18, .1), rot=(math.radians(80), 0, k), parent=fire, verts=8)
+    flame = sphere((0, 0, .45), (.25, .25, .4), (1, .55, .15), fire, seg=12, emit=4)
+    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 380; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
+    flo = bpy.data.objects.new("fire", fl); sc.collection.objects.link(flo); flo.location = (IX + 2.2, .4, 1.0)
+    k = 0.0; i = 0
+    while k < END + 1:
+        fl.energy = 340 + 90 * ((i * 37) % 5) / 4; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.25, .25, .4 + .08 * ((i * 13) % 3) / 2)); k += .25; i += 1
+    rl = bpy.data.lights.new("room", "AREA"); rl.energy = 450; rl.size = 6; rl.color = (1, .75, .5)
+    rlo = bpy.data.objects.new("room", rl); sc.collection.objects.link(rlo); rlo.location = (IX - 1, -5, 3.5); rlo.rotation_euler = (math.radians(60), 0, 0); rlo.visible_camera = False
+    winter_dress(IX, END, snow=False)
+    # ---- autumn woods at x=100
+    WX = 100; ground(90, (.42, .36, .18), (WX, 0, 0)); leaf_carpet(WX, 0, 12, 7, 420)
+    for i in range(30): autumn_tree(WX + r.uniform(-24, 24), r.uniform(4, 28), r.uniform(.9, 1.3))
+    for i in range(8): autumn_tree(WX + r.choice([-1, 1]) * r.uniform(6, 14), r.uniform(-4, 3), r.uniform(.9, 1.2))
+    hz_pile = leaf_pile(WX + .8, -.6, 1.1)
+    for (x, y) in ((WX - 3.5, 1.0), (WX + 4.5, 1.8), (WX - 5.5, -2.2)): leaf_pile(x, y, .9)
+    leaffall(0, END, (WX, 0, 0), size=22, rate=45, name="leaves1")
+    mw = bpy.data.lights.new("warmWX", "AREA"); mw.energy = 900; mw.size = 8; mw.color = (1, .8, .6)
+    mwo = bpy.data.objects.new("warmWX", mw); sc.collection.objects.link(mwo); mwo.location = (WX + 2, -6, 5); mwo.rotation_euler = (math.radians(50), 0, 0); mwo.visible_camera = False
+    rim_lights(day=True)
+    fireflies((IX, 0), 5, 14, st["night"], st["search"], seed=4)
+    # ---- family and hedgehogs
+    R = make_fox(Fox, (0, 0, -60), 1.0); FN = make_fox(FoxFern, (0, 0, -60), .92)
+    bow = empty((-.2, .05, .45), FN.head)
+    for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
+    sc_ = empty((0, -.05, 1.22), R.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.07, location=(0, 0, 0)); scarf = bpy.context.object
+    scarf.parent = sc_; scarf.scale = (1, .9, .7); assign(scarf, mat((.2, .45, .35), .7))
+    BR, JU = make_fox(Fox, (0, 0, -60), .5), make_fox(FoxFern, (0, 0, -60), .48)
+    jb = empty((-.2, .05, .45), JU.head); sphere((0, 0, 0), (.07, .04, .05), (1, .8, .3), jb, seg=8)
+    HZ = Hedge((0, 0, -60), .32); HM = HedgeMama((0, 0, -60), .55)
+    C = {"rusty": R, "fern": FN, "juni": JU, "bramble": BR, "hazel": HZ, "mama": HM}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in C.values(): ch.face(0, "neutral"); kr(ch.rig, 0, (0, 0, 0)); kl(ch.rig, 0, (0, 0, 0))
+    gift = sphere((0, -.5, .5), (.12, .08, .015), (.9, .15, .08), HZ.rig, seg=8, rough=.7); sk(gift, 0, 0)
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def away(t, *chs):
+        for ch in chs: tele(ch, t, 0, 0, 0, z=-60)
+    def lie(ch, t, on=True):
+        for tt, o in ((t - 1 / FPS, not on), (t, on)): kr(ch.rig, tt, (0, 75 if o else 0, 0)); kl(ch.rig, tt, (0, 0, .35 if o else 0))
+    def shiver(ch, t0, t1):
+        k = t0
+        while k < t1: kr(ch.rig, k, (0, 3, 0)); kr(ch.rig, k + .06, (0, -3, 0)); k += .12
+        kr(ch.rig, t1, (0, 0, 0))
+    def hug(a, b, t):
+        for A in a.arms: kr(A, t, (-80, 0, A["side"] * -25))
+        for A in b.arms: kr(A, t, (-80, 0, A["side"] * -25))
+
+    # ---- hook: cold night outside the den, Bramble hears something
+    a = 0; tele(BR, a, .6, -1.6, 20); tele(JU, a, -.4, -1.4, -10); away(a, R, FN, HZ, HM)
+    BR.face(a, "neutral"); BR.look(a + 2.0, 0, -50); BR.face(a + 2.4, "shock"); JU.look(a + 2.6, 0, 40)
+    ccam(a, (3.2, -6.4, 1.2), (0, -1.2, .6), 32, fstop=2.2, loc2=(2.4, -5.2, 1.0), t2=nx["hook"])
+    t1 = text("Nowhere to Go", (-400, 0, 3.4), .95, (1, .8, .5), emit=.6)
+    t2 = text("Part 5", (-400, 0, 1.9), .9, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-400, -12, 2.7), (-400, 0, 2.6), 35, fstop=8, loc2=(-400, -10.8, 2.7), t2=nx["title"])
+    # ---- autumn day: family getting ready for winter
+    a = st["autumn"]; tele(FN, a, 2.6, -.6, -40); tele(R, a, 3.8, -.2, -60); tele(BR, a, 1.0, -2.2, -20); tele(JU, a, 1.8, -2.6, 10)
+    for ch in (R, FN, BR, JU): ch.face(a, "happy")
+    ccam(a, (-6, -13, 3.0), (1, 0, 1.0), 28, fstop=5, loc2=(-3.5, -10.5, 2.2), t2=nx["autumn"]); sfx(a + .5, "birds")
+    R.walk(a + 1.5, 1.6, .6, 3.0, bounce=.03)
+    a = st["leaf_play"]; tele(BR, a, -3.2, -2.6, 40); tele(JU, a, -2.6, -3.0, -30)
+    BR.face(a, "laugh"); JU.face(a, "laugh"); BR.hop(a + .2, .5, .5); JU.hop(a + .6, .45, .5)
+    ccam(a, (-2.2, -6.0, .8), (-3.2, -1.8, .5), 36, fstop=2.2)
+    # ---- in the woods: a tiny sound under the leaves
+    a = st["find"]; away(a, R, FN); tele(BR, a, WX - 2.2, -2.4, -50); tele(JU, a, WX - 3.0, -2.0, -50)
+    BR.walk(a + .4, WX - .4, -1.4, 3.0, bounce=.05); JU.walk(a + .6, WX - 1.2, -1.2, 3.0, bounce=.05)
+    BR.look(a + 3.6, 10, 30); BR.face(a + 3.6, "shock"); sfx(a + 3.2, "gulp")
+    ccam(a, (WX - 6, -8, 1.4), (WX - 1, -1, .5), 30, fstop=2.6, loc2=(WX - 5, -7, 1.2), t2=nx["find"])
+    a = st["hazel_found"]; tele(HZ, a, WX + .8, -.9, 10); HZ.face(a, "scared"); kl(hz_pile, a, (WX + .8, -.6, 0)); kl(hz_pile, a + .6, (WX + 1.0, .1, -.25))
+    shiver(HZ, a, nx["juni_worry"]); ccam(a, (WX + .4, -3.4, .45), None, 50, follow=HZ, fz=.3, fstop=1.6)
+    a = st["hazel_cry"]; HZ.face(a, "sad"); ccam(a, (WX + .9, -2.6, .35), None, 60, follow=HZ, fz=.32, fstop=1.4)
+    a = st["juni_worry"]; JU.face(a, "sad"); tele(JU, a, WX - .2, -1.5, -40); tele(BR, a, WX + .2, -2.0, -10)
+    ccam(a, (WX - 1.6, -4.4, .9), None, 42, follow=JU, fz=.6, fstop=1.8)
+    # ---- bringing her home; the den is full
+    a = st["bring_home"]; tele(BR, a, -1.0, -8, 0); tele(JU, a, -.2, -8.2, 0); tele(HZ, a, -.6, -8.6, 0)
+    for ch in (BR, JU, HZ): ch.walk(a + .2, ch.root.location.x if False else (-1.0 if ch is BR else (-.2 if ch is JU else -.6)), -2.2, 5.0, bounce=.05, steps_per_s=3)
+    ccam(a, (3.5, -10.5, 1.6), (-.5, -4, .5), 30, fstop=3, loc2=(3.0, -8.5, 1.4), t2=a + 5.4)
+    T = a + 5.6; tele(R, T, IX - 1.9, 1.5, 0); lie(R, T); tele(FN, T, IX - 1.1, 1.6, 0); lie(FN, T)
+    tele(BR, T, IX + .2, -.9, 160); tele(JU, T, IX - .4, -1.0, 200); tele(HZ, T, IX - .1, -1.5, 180); HZ.face(T, "sad")
+    ccam(T, (IX + 1.6, -4.2, 1.5), (IX - 1.0, .8, .4), 30, fstop=2.4)
+    a = st["full_beat"]; FN.face(a, "sad"); BR.face(a, "sad"); ccam(a, (IX - .4, -4.2, 1.7), (IX - 1.0, .6, .4), 30, fstop=2.4)
+    a = st["bramble_give"]; tele(BR, a, IX + .7, -.5, -20); BR.face(a, "determined"); BR.look(a + .3, 0, 30)
+    ccam(a, (IX + 1.5, -2.6, .9), None, 45, follow=BR, fz=.7, fstop=1.6)
+    a = st["fern_proud"]; lie(FN, a, False); tele(FN, a, IX + 1.3, .2, 30); FN.face(a, "happy")
+    ccam(a, (IX + 2.3, -2.5, 1.5), None, 45, follow=FN, fz=1.3, fstop=1.8)
+    # ---- night: everyone squeezed together, Hazel asleep
+    a = st["night"]; tele(FN, a, IX - 1.6, 1.3, 0); lie(FN, a); _lid(FN, a + 2, 0); tele(R, a, IX - .8, 1.5, 0); lie(R, a); _lid(R, a + 1.5, 0)
+    tele(BR, a, IX - 2.2, .6, 20); lie(BR, a); tele(JU, a, IX - 1.0, .5, -20); lie(JU, a); _lid(JU, a + 2.5, 0)
+    tele(HZ, a, IX - 1.6, .4, 0); lie(HZ, a); HZ.face(a, "happy"); _lid(HZ, a + 3.0, 0); _lid(BR, a + 4.5, 0)
+    ccam(a, (IX - 4.4, -3.4, 1.8), (IX - 1.4, .8, .5), 30, fstop=2.6, loc2=(IX - 3.6, -2.8, 1.5), t2=nx["night"])
+    a = st["sleep_beat"]; ccam(a, (IX - 1.5, -1.5, .6), (IX - 1.6, .5, .3), 45, fstop=1.6, loc2=(IX - 1.5, -1.2, .55), t2=nx["sleep_beat"])
+    # ---- dawn search through the woods
+    a = st["search"]
+    for ch in (R, FN, BR, JU, HZ): lie(ch, a, False); _lid(ch, a, 1)
+    tele(R, a, WX - 6, -3.0, -60); tele(FN, a, WX - 6.8, -2.4, -60); tele(BR, a, WX - 7.4, -3.4, -60); tele(JU, a, WX - 7.9, -2.9, -60); tele(HZ, a, WX - 7.6, -3.9, -60)
+    for ch, (x, y) in ((R, (WX - 1.0, -1.2)), (FN, (WX - 1.8, -.6)), (BR, (WX - 2.4, -1.8)), (JU, (WX - 3.0, -1.2)), (HZ, (WX - 2.8, -2.3))):
+        ch.walk(a + .4, x, y, nx["search"] - a - .8, bounce=.04, steps_per_s=3)
+    ccam(a, (WX - 11, -9, 2.0), None, 30, follow=FN, fz=.8, fstop=3)
+    a = st["call_beat"]; FN.look(a, 0, -40); R.look(a + .5, 0, 40); ccam(a, (WX - 1.2, -5.2, 1.2), (WX - 2.0, -1.2, .8), 34, fstop=2.2)
+    a = st["mama_call"]; tele(HM, a, WX + 4.5, 1.6, 140); HM.face(a, "scared"); HM.walk(a + .3, WX + 3.2, .6, 2.0, bounce=.04)
+    ccam(a, (WX + 2.4, -2.2, .8), None, 48, follow=HM, fz=.6, fstop=1.6)
+    a = st["run_beat"]; HZ.face(a, "shock"); HZ.face(a + .6, "laugh"); HZ.walk(a + .5, WX + 1.2, -.4, 1.6, bounce=.1, steps_per_s=6)
+    HM.walk(a + .5, WX + 1.9, -.1, 1.5, bounce=.05); ccam(a, (WX - 1.4, -5.8, 1.0), (WX + 1.2, -.6, .4), 32, fstop=2.2)
+    a = st["hazel_mama"]; tele(HZ, a, WX + 1.35, -.45, 60); tele(HM, a, WX + 1.95, -.2, 300); HZ.face(a, "laugh"); HM.face(a, "happy")
+    ccam(a, (WX + .5, -2.9, .55), None, 45, follow=HZ, fz=.4, fstop=1.6)
+    a = st["hug_beat"]; HM.face(a, "happy"); hug(HM, HZ, a + .2); FN.face(a, "happy"); BR.face(a, "happy"); JU.face(a, "happy")
+    ccam(a, (WX + 1.0, -3.4, .7), (WX + 1.65, -.3, .45), 45, fstop=1.6, loc2=(WX + 1.1, -3.0, .65), t2=nx["hug_beat"])
+    a = st["goodbye"]; tele(HZ, a, WX - 1.5, -1.6, -60); tele(BR, a, WX - 2.4, -1.9, 60); tele(R, a, WX - 3.8, .8, 20); tele(FN, a, WX - 3.0, 1.1, 10); tele(JU, a, WX - 3.3, -.4, 40); sk(gift, a + 1.5, 1)
+    for A in HZ.arms: kr(A, a + 1.5, (-85, 0, A["side"] * 10))
+    BR.face(a + 2.0, "happy"); tele(HM, a, WX - .6, -.5, 30)
+    ccam(a, (WX - 2.3, -4.6, .9), (WX - 1.95, -1.75, .4), 40, fstop=2.0, loc2=(WX - 2.2, -4.1, .8), t2=nx["goodbye"])
+    # ---- ending: family walks home in golden light
+    a = st["ending"]; away(a, HZ, HM); sk(gift, a, 0)
+    tele(R, a, .6, -4.5, 180); tele(FN, a, -.3, -4.3, 180); tele(BR, a, .2, -5.4, 180); tele(JU, a, -.6, -5.2, 180)
+    for ch, x in ((R, .6), (FN, -.3), (BR, .2), (JU, -.6)): ch.walk(a + .3, x, -.4, 6.0, bounce=.04, steps_per_s=3); ch.face(a, "happy")
+    ccam(a, (3, -12, 2.0), (0, 0, 2.5), 28, fstop=5, loc2=(1, -15, 3.0), t2=END)
+    show(text("Rusty, Fern, Juniper, Bramble & Hazel", (0, 5, 7.5), .75, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
+    for k, m in (("hook", "tender"), ("title", "cozy"), ("autumn", "cozy"), ("find", "sad"), ("bring_home", "hope"), ("bramble_give", "tender"),
+                 ("night", "cozy"), ("search", "hope"), ("hazel_mama", "happy"), ("goodbye", "tender")):
+        mood(0 if k == "hook" else st[k], m)
+    breathe(list(C.values()), 0, END); alive(list(C.values()), 0, END); CUES["rich"] = True
+    CUES["amb"] = [[0, st["bring_home"], "wind"], [st["bring_home"] + 5.6, st["search"], "fire"], [st["search"], END, "wind"]]
+    for k in range(6): sfx(st["find"] + .5 + k * .5, "step")
+    for k in range(8): sfx(st["search"] + .5 + k * .6, "step")
+    CUES["rain"] = []
+    finish(END, "hazel")
