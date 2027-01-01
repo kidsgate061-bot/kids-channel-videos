@@ -51,3 +51,6 @@
   - Series chaining: Part 1 (zn493CPQ9jg) and Part 2 (l9Tm2axMO1I) descriptions now open with "WATCH NEXT" links to the next part and Part 3.
   - Question comments with a link to the full story on: Part 1, the fox Short (30ePFkJFEr4), the Part 2 Short (hT9-UZDjSPM) and the treehouse Short (jvLLxhajyqc). Part 3 got one at 16:26.
   - Still open: a fox-series playlist. Windsor can add videos to a playlist but cannot create one; the owner needs to create an empty "Fox Family" playlist in YouTube Studio once.
+- 2027-01-01 08:01 UTC: Part 4 uploaded (ARHtCbj3EqM), public 15:00 UTC, "I'M NOT HUNGRY" thumbnail set. Jan 1 Shorts uploaded by Uplika: A 6WcztPkgMM8 (public 13:30 UTC), B yGsMs1Hn3wQ (public 16:00 UTC). Part 3 description now opens with "WATCH NEXT: Part 4".
+- Windsor and Uplika YouTube allowances were used up before 08:00 UTC, so the 07:41 review ran without numbers; retry after 08:00.
+- Fox Part 5 "Hazel" (autumn, lost baby hedgehog) written, voiced (1:40), camera stills checked and fixed (6 blocked or too-close shots). Full render started; the worker restart killed it at frame 66, relaunched 13:43 UTC. Goes out Jan 2.
