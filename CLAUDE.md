@@ -70,7 +70,7 @@ Before writing or rendering ANY new video or Short:
 
 ## New-video checklist (from the 2026-12-31 analysis)
 - Story only: story videos hold viewers (Chick Best Friend Short 102%, Treehouse 99.5%); gag, counting and learning Shorts got 0 views. Keep the old ones public, make no new ones.
-- Open on the emotional moment in the first second. The old kids long videos lost viewers in seconds (6% watched).
+- Open on the emotional moment in the first second. (2027-01-01: fox Part 1 is only 2.9% watched, so viewers leave in about 4 s. The first 3 seconds must show a character in trouble, in close-up, with their own voice; never a wide establishing shot first.) The old kids long videos lost viewers in seconds (6% watched).
 - Every long video gets a story Short that links to it, and the next part is promised at the end.
 - Post a question comment on every new video right after it goes up (the channel has 0 comments, so YouTube has no sign that people like it).
 - Same fox family, numbered parts, the same title style, so suggested videos (85% of our views) can chain Part 1 → 2 → 3.
