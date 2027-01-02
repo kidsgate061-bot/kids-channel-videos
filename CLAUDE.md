@@ -83,3 +83,6 @@ For every video posted in the last 7 days, write a row in `analytics/content_rev
 3. **Where are we lacking?** Name the weakest metric and the likely cause (packaging = low views, hook = early drop, story = mid drop, ending = no subs).
 4. **Next change:** one concrete fix, applied that day (title, thumbnail or description through Windsor), or carried into the next script.
 If a fixed thing still doesn't work after 3 posts, change approach: a new format test, not the same again.
+
+## Shorts title rule (data, 2027-01-02)
+"\"Bramble? You Came?\" 🥹🦊 #shorts" got 163 views in under 24 h; the same story with a question title got 0. Title every story Short with the most emotional spoken line in quotes, then 🥹 and one emoji; open on that moment. Avoid question or teaser titles for Shorts.
