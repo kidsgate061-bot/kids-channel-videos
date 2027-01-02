@@ -62,3 +62,8 @@
 - 2027-01-02 08:01-11:01 UTC: both Part 4 Shorts uploaded as private with publish times: A iuXvmi9Ie2A (public 13:30 UTC), B _Adch2IJZig (public 16:00 UTC). Part 5: Windsor refused ("weekly YouTube upload limit for this team: 5 uploads a week", resets Monday midnight Pacific). Fallback Uplika publish hung on an approval prompt 3 times (08:05, 09:01, 10:01), so Part 5 is NOT on YouTube yet. Lesson: Windsor free plan = 5 uploads/week, so plan long videos on Uplika and keep Windsor for thumbnails and edits.
 - 2027-01-02 12:29 UTC: Part 5 scheduled through Uplika (post_41230c8b6b9ef1f1): uploads 13:05, public 15:00 UTC. Lesson: leave 30+ min between now and scheduledAt, because approval waits can push it under Uplika's 10-min minimum.
 - 2027-01-02 12:35 UTC: analysis: Short yGsMs1Hn3wQ "Bramble? You Came?" = 163 views and 2 likes (best ever). Quoted-line titles win; question titles got 0. Rule added to CLAUDE.md. Long videos still 0-4 views; Part 1 % watched up to 15%.
+- 2027-01-02 12:40 UTC: fixes from today's analysis:
+  1. Retitled 4 zero-view story Shorts to the quoted-line format: 30ePFkJFEr4 "You Weren't Supposed to Know" 🥹🦊; 6WcztPkgMM8 "Juni! Where Are You?" 🥹🦊; hT9-UZDjSPM "You Did This? For Me?" 🥹❄️; jvLLxhajyqc "Tiko! They're All Safe!" 🥹🍓. Check their views on Jan 4.
+  2. Tonight's Short A iuXvmi9Ie2A retitled before going public: "You Have Mine. I'm Not Hungry." 🥹🍓 (both Shorts tonight now use the format).
+  3. Jan 3 had nothing rendered: started two Part 5 Shorts in the winning format (shorts/hazel_vshort_a.json "She Can Have My Spot.", hazel_vshort_b.json "Mama! These Foxes Kept Me Warm!"), render_v5.sh, about 4 h.
+  4. CLAUDE.md: upload-limit lessons added.

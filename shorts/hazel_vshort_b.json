@@ -1,0 +1,12 @@
+{"long":"/tmp/claude-0/s/805711451866/scratchpad/hazel.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up06/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up06x","b":"/tmp/claude-0/s/805711451866/scratchpad/up06y"},"voice":"bm_fable","speed":0.97,
+"segments":[
+{"src":80.9,"dir":"b","dur":2.7,"orig":true,"caption":"\"Mama! These foxes kept me warm!\""},
+{"src":0.8,"say":"Last night, she was lost in the cold leaves. All alone.","text":"She was lost all night"},
+{"src":50.7,"dir":"b","dur":2.0,"orig":true,"caption":"\"She can have my spot. I'm not that cold.\""},
+{"src":57.0,"say":"So the whole fox family squeezed together, and kept her warm."},
+{"src":66.5,"say":"At sunrise, they searched the whole forest."},
+{"src":75.4,"dir":"b","dur":2.0,"orig":true,"caption":"\"Hazel! Hazel, where are you?\""},
+{"src":87.6,"say":"Before she left, Hazel gave Bramble a little red leaf.","text":"A thank-you 🍂"},
+{"src":95.1,"say":"Send this to someone kind. Full story on our channel."}
+],
+"endcard":["Full story on our channel","Subscribe"]}

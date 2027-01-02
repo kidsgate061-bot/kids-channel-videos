@@ -86,3 +86,7 @@ If a fixed thing still doesn't work after 3 posts, change approach: a new format
 
 ## Shorts title rule (data, 2027-01-02)
 "\"Bramble? You Came?\" 🥹🦊 #shorts" got 163 views in under 24 h; the same story with a question title got 0. Title every story Short with the most emotional spoken line in quotes, then 🥹 and one emoji; open on that moment. Avoid question or teaser titles for Shorts.
+
+## Upload limits learned (2027-01-02)
+- Windsor's free plan allows only **5 YouTube uploads a week** (resets Monday 00:00 Pacific). Post long videos and Shorts through Uplika; keep Windsor for thumbnails, title and description edits, and analytics.
+- Uplika scheduledAt must be 10+ min ahead when the call runs; approval waits can eat that, so set it 30+ min ahead.
