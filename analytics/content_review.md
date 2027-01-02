@@ -67,3 +67,4 @@
   2. Tonight's Short A iuXvmi9Ie2A retitled before going public: "You Have Mine. I'm Not Hungry." 🥹🍓 (both Shorts tonight now use the format).
   3. Jan 3 had nothing rendered: started two Part 5 Shorts in the winning format (shorts/hazel_vshort_a.json "She Can Have My Spot.", hazel_vshort_b.json "Mama! These Foxes Kept Me Warm!"), render_v5.sh, about 4 h.
   4. CLAUDE.md: upload-limit lessons added.
+- 2027-01-02 ~15:00 UTC: Part 6 "The Winter Lights" (episodes/cozy07-lights) written with the formula that works: Bramble + Juni sibling love, quotable lines ("Juni... go without me." / "The best lights are wherever you are."), cold open on sick Bramble in close-up in his own voice. Test stills showed 9 problem shots (blanket hid Bramble, hidden lanterns still lit the scene, 3 characters facing away, 2 blocked shots, Bramble sunk into the bed); all fixed and rechecked. Full render started (render_p6.sh → lights.mp4). Comment posted on yGsMs1Hn3wQ linking Part 3.

@@ -1450,3 +1450,194 @@ def ep_hazel():
     for k in range(8): sfx(st["search"] + .5 + k * .6, "step")
     CUES["rain"] = []
     finish(END, "hazel")
+
+
+# ================================================================== Part 6: the winter lights
+def ep_lights():
+    """Part 6: Bramble is too sick for the Winter Lights; Juni brings the lanterns home to him."""
+    global _LOGSNOW
+    _LOGSNOW = True
+    st, en, nx, who, END = _timing("cozy07-lights")
+    bg, TINT = sky((.5, .55, .75), 1.0); sun, fill = golden_lights(2.0, (1, .8, .65))
+    DUSK, NIGHT, DAY = ((.55, .5, .8), .6, .9, (1, .6, .5)), ((.12, .15, .32), .4, .35, (.6, .7, 1)), ((.8, .85, .95), 1.0, 2.4, (1, .92, .85))
+    def weather(t, w):
+        TINT.inputs[2].default_value = (*w[0], 1); TINT.inputs[2].keyframe_insert("default_value", frame=F(t))
+        bg.inputs["Strength"].default_value = w[1]; bg.inputs["Strength"].keyframe_insert("default_value", frame=F(t))
+        sun.energy = w[2]; sun.keyframe_insert("energy", frame=F(t)); sun.color = w[3]; sun.keyframe_insert("color", frame=F(t))
+    def span(a, b, w): weather(a, w); weather(b - 1 / FPS, w)
+    span(0, st["sick"], NIGHT); span(st["sick"], st["juni_go"], DAY); span(st["juni_go"], st["juni_plan"], DUSK); span(st["juni_plan"], END + 1, NIGHT)
+    r = random.Random(21)
+    def pine(x, y, s, col=(.08, .3, .16)):
+        e = empty((x, y, 0)); cyl((0, 0, 1.0 * s), .25 * s, 2.0 * s, (.3, .18, .1), parent=e, verts=10)
+        for k in range(4):
+            cone((0, 0, (1.6 + k * 1.1) * s), (1.9 - k * .38) * s, .05, 1.6 * s, col, parent=e, verts=14)
+            cone((0, 0, (1.75 + k * 1.1) * s), (1.6 - k * .33) * s, .05, 1.0 * s, (.95, .96, 1), parent=e, verts=14)
+        return e
+    # ---- snowy den outside at x=0
+    ground(140, (.92, .94, 1), (0, 0, 0))
+    for i in range(36): pine(r.uniform(-32, 32), r.uniform(9, 40), r.uniform(1.2, 2.2))
+    for i in range(10): pine(r.choice([-1, 1]) * r.uniform(7, 16), r.uniform(-14, -4), r.uniform(1.0, 1.6))
+    pine(0, 6, 3.2); sphere((0, 3.6, 0), (3.2, 2.4, 1.6), (.9, .92, .98), seg=28, rough=.8)
+    for k in range(5):
+        a = -1.1 + k * .55; cyl((math.sin(a) * 2.4, 3.6 - math.cos(a) * 1.9, .6), .18, 2.2, (.33, .2, .12), rot=(math.radians(70), 0, a), verts=8)
+    sphere((0, 1.35, .55), (.85, .3, .75), (.05, .03, .02), seg=20); sphere((0, 1.42, .5), (.6, .2, .5), (1, .6, .25), seg=16, emit=3)
+    for i in range(14): sphere((r.uniform(-8, 8), r.uniform(-9, 0), 0), (r.uniform(.4, .9),) * 2 + (r.uniform(.15, .35),), (.95, .96, 1), seg=12, rough=.8)
+    for i in range(160):
+        a = r.uniform(-1.2, 1.2); el = r.uniform(.15, .9)
+        sphere((math.sin(a) * 90 * math.cos(el), 90 * math.cos(a) * math.cos(el), 90 * math.sin(el)), (.18,) * 3, (1, .95, .85), seg=6, emit=r.uniform(6, 14))
+    snowfall(0, END, (0, -3, 0), size=26, rate=420, flake=.035, name="snow0")
+    # ---- den interior at x=-200
+    IX = -200
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=40, ring_count=20, location=(IX, 0, 0)); dome = bpy.context.object
+    dome.scale = (11, 10, 5.0); assign(dome, mat((.36, .22, .13), .9))
+    for pp in dome.data.polygons: pp.use_smooth = True
+    bpy.ops.mesh.primitive_plane_add(size=24, location=(IX, 0, .01)); assign(bpy.context.object, mat((.32, .22, .14), .95))
+    sphere((IX - 1.4, 1.2, .18), (1.7, 1.2, .28), (.3, .5, .2), seg=24, rough=.95)
+    for i in range(40):
+        a = i * .157; sphere((IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.0, .32), (.18, .18, .1), (.25 + (i % 3) * .04, .45, .18), seg=8, rough=.95)
+    fire = empty((IX + 2.2, .4, 0))
+    for k in range(6): cyl((math.cos(k) * .25, math.sin(k) * .25, .1), .07, .7, (.3, .18, .1), rot=(math.radians(80), 0, k), parent=fire, verts=8)
+    flame = sphere((0, 0, .45), (.22, .22, .35), (1, .55, .15), fire, seg=12, emit=4)
+    fl = bpy.data.lights.new("fire", "POINT"); fl.energy = 300; fl.color = (1, .55, .25); fl.shadow_soft_size = .3
+    flo = bpy.data.objects.new("fire", fl); sc.collection.objects.link(flo); flo.location = (IX + 2.2, .4, 1.0)
+    rl = bpy.data.lights.new("room", "AREA"); rl.energy = 450; rl.size = 6; rl.color = (1, .75, .5)
+    rlo = bpy.data.objects.new("room", rl); sc.collection.objects.link(rlo); rlo.location = (IX - 1, -5, 3.5); rlo.rotation_euler = (math.radians(60), 0, 0); rlo.visible_camera = False
+    winter_dress(IX, END, snow=True)
+    # the den gets dim while Bramble waits alone, then glows when Juni's lanterns go up
+    dims = [o.data for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("lant") and abs(o.matrix_world.translation.x - IX) < 20]
+    def room_level(t, v):
+        rl.energy = 450 * v; rl.keyframe_insert("energy", frame=F(t))
+        for d in dims: d.energy = 70 * v; d.keyframe_insert("energy", frame=F(t))
+    room_level(0, .8); room_level(st["den_night"] - .05, .8); room_level(st["den_night"], .35); room_level(st["lights_on"], .35); room_level(st["glow_beat"], 1.0)
+    k = 0.0; i = 0
+    while k < END + 1:
+        v = .35 if st["den_night"] <= k < st["lights_on"] else 1.0
+        fl.energy = (260 + 80 * ((i * 37) % 5) / 4) * v; fl.keyframe_insert("energy", frame=F(k)); ks(flame, k, (.22, .22, .35 + .08 * ((i * 13) % 3) / 2)); k += .25; i += 1
+    sphere((IX - 2.05, 1.15, .44), (.32, .4, .1), (.75, .35, .3), seg=16, rough=.9)          # small blanket at his feet
+    hang = []
+    for j in range(10):
+        a = j * .63; x, y = IX - 1.4 + math.cos(a) * 1.5, 1.2 + math.sin(a) * 1.1
+        L = lantern((x, y, 2.2 + (j % 3) * .25), hang=.6, light=60 if j % 3 == 0 else 0, glow=1.2); hang.append(L)
+        t_on = st["lights_on"] + .5 + j * .45; sk(L, 0, 0); sk(L, t_on - .05, 0); sk(L, t_on, 1)
+        for lo in [c for c in L.children if c.type == "LIGHT"]:
+            lo.data.energy = 0; lo.data.keyframe_insert("energy", frame=F(0)); lo.data.keyframe_insert("energy", frame=F(t_on - .05))
+            lo.data.energy = 60; lo.data.keyframe_insert("energy", frame=F(t_on))
+    fireflies((IX - 1.4, 1.0), 2.5, 10, st["glow_beat"], END, seed=9, z=(1.2, 2.8))
+    # ---- the Winter Lights clearing at x=100
+    WX = 100; ground(90, (.92, .94, 1), (WX, 0, 0))
+    for i in range(30): pine(WX + r.uniform(-26, 26), r.uniform(5, 30), r.uniform(1.2, 2.0))
+    for i in range(8): pine(WX + r.choice([-1, 1]) * r.uniform(8, 15), r.uniform(-6, 2), r.uniform(1.0, 1.5))
+    cols = ((1, .7, .3), (1, .5, .45), (.95, .85, .45), (.7, .8, 1))
+    for i in range(26):
+        a = i * .24 - 3.1; rr = 4.5 + (i % 3) * 1.6; x, y = WX + math.cos(a) * rr, 2 + math.sin(a) * rr * .6
+        cyl((x, y, .7), .04, 1.4, (.3, .2, .12), verts=6)
+        lantern((x, y, 1.35), light=90 if i % 5 == 0 else 0, glow=1.4)
+    for p0, p1 in (((WX - 6, 3, 2.4), (WX + 6, 3, 2.4)), ((WX - 5, 6, 2.8), (WX + 5, 6, 2.8)), ((WX - 7, -.5, 2.2), (WX - 1, 5, 2.6)), ((WX + 7, -.5, 2.2), (WX + 1, 5, 2.6))):
+        fairy_lights(p0, p1, sag=.4, n=20)
+    for i in range(12): sphere((WX + r.uniform(-9, 9), r.uniform(-8, 6), 0), (r.uniform(.4, .9),) * 2 + (r.uniform(.15, .3),), (.95, .96, 1), seg=12, rough=.8)
+    fireflies((WX, 2), 7, 26, 0, END, seed=3, z=(.6, 3.5))
+    snowfall(0, END, (WX, 0, 0), size=22, rate=300, flake=.035, name="snow1")
+    mw = bpy.data.lights.new("warmWX", "AREA"); mw.energy = 700; mw.size = 10; mw.color = (1, .7, .45)
+    mwo = bpy.data.objects.new("warmWX", mw); sc.collection.objects.link(mwo); mwo.location = (WX, -5, 6); mwo.rotation_euler = (math.radians(40), 0, 0); mwo.visible_camera = False
+    _shade_snow(); rim_lights(day=False)
+    # ---- the family
+    R = make_fox(Fox, (0, 0, -60), 1.0); FN = make_fox(FoxFern, (0, 0, -60), .92)
+    bow = empty((-.2, .05, .45), FN.head)
+    for sx in (-1, 1): sphere((sx * .08, 0, 0), (.08, .04, .06), (.95, .35, .55), bow, seg=10)
+    sc_ = empty((0, -.05, 1.22), R.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.07, location=(0, 0, 0)); scarf = bpy.context.object
+    scarf.parent = sc_; scarf.scale = (1, .9, .7); assign(scarf, mat((.2, .45, .35), .7))
+    BR, JU = make_fox(Fox, (0, 0, -60), .5), make_fox(FoxFern, (0, 0, -60), .48)
+    jb = empty((-.2, .05, .45), JU.head); sphere((0, 0, 0), (.07, .04, .05), (1, .8, .3), jb, seg=8)
+    js = empty((0, -.05, 1.22), JU.rig)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.3, minor_radius=.08, location=(0, 0, 0)); jsc = bpy.context.object
+    jsc.parent = js; jsc.scale = (1, .9, .7); assign(jsc, mat((.85, .2, .2), .7)); sk(js, 0, 0); sk(js, st["juni_go"] - .05, 0); sk(js, st["juni_go"], 1)
+    carry = [lantern((sx * .55, -.35, .75), JU.rig, glow=.7, light=0) for sx in (-1, 1)]
+    for L in carry: sk(L, 0, 0); sk(L, nx["juni_plan"] - 1.0, 0); sk(L, nx["juni_plan"] - .9, 1); sk(L, st["lights_on"] + .5, 1); sk(L, st["lights_on"] + .55, 0)
+    C = {"rusty": R, "fern": FN, "juni": JU, "bramble": BR}
+    for k, w in who.items():
+        if w in C and k in st: C[w].talk(st[k] + .05, en[k])
+    for ch in C.values(): ch.face(0, "neutral"); kr(ch.rig, 0, (0, 0, 0)); kl(ch.rig, 0, (0, 0, 0))
+    def tele(ch, t, x, y, rz=0, z=0):
+        p = ch.root.location; kl(ch.root, t - 1 / FPS, tuple(p)); kr(ch.root, t - 1 / FPS, tuple(math.degrees(a) for a in ch.root.rotation_euler))
+        kl(ch.root, t, (x, y, z)); kr(ch.root, t, (0, 0, rz))
+    def away(t, *chs):
+        for ch in chs: tele(ch, t, 0, 0, 0, z=-60)
+    def lie(ch, t, on=True):
+        for tt, o in ((t - 1 / FPS, not on), (t, on)): kr(ch.rig, tt, (0, 75 if o else 0, 0)); kl(ch.rig, tt, (0, 0, .35 if o else 0))
+    def shiver(ch, t0, t1):
+        k = t0
+        while k < t1: kr(ch.head, k, (0, 0, 4)); kr(ch.head, k + .07, (0, 0, -4)); k += .14
+        kr(ch.head, t1, (0, 0, 0))
+    BED = (IX - 1.5, 1.15)
+    # ---- cold open: Bramble in bed, sick, telling Juni to go without him
+    a = 0; tele(BR, a, *BED, 0); lie(BR, a); BR.face(a, "sad"); tele(JU, a, IX - 2.7, .2, 40); JU.face(a, "sad"); away(a, R, FN)
+    shiver(BR, .2, nx["cold_open"])
+    ccam(a, (IX - .55, -.5, .75), (IX - 1.05, 1.1, .5), 55, fstop=1.6, loc2=(IX - .6, -.3, .72), t2=nx["cold_open"])
+    # ---- hook: the Winter Lights clearing
+    a = st["hook"]; away(a, BR, JU)
+    ccam(a, (WX, -13, 1.8), (WX, 3, 1.6), 28, fstop=4, loc2=(WX, -10, 1.6), t2=nx["hook"]); sfx(a, "chime")
+    t1 = text("The Winter Lights", (-400, 0, 3.4), .95, (1, .85, .55), emit=.6)
+    t2 = text("Part 6", (-400, 0, 1.9), .9, (1, 1, 1), emit=.8)
+    show(t1, st["title"] + .15, pop=.5); show(t2, st["title"] + .8, pop=.5); sfx(st["title"] + .15, "chime")
+    ccam(st["title"], (-400, -12, 2.7), (-400, 0, 2.6), 35, fstop=8, loc2=(-400, -10.8, 2.7), t2=nx["title"])
+    a = st["lights_intro"]; ccam(a, (WX - 4, -4, .6), (WX + 1, 3, 1.8), 24, fstop=2.8, loc2=(WX + 3, -4.5, .8), t2=nx["lights_intro"])
+    # ---- the fever
+    a = st["sick"]; tele(BR, a, *BED, 0); lie(BR, a); BR.face(a, "sad"); tele(FN, a, IX - .2, .3, 25); FN.face(a, "sad"); tele(JU, a, IX + .4, -.6, -60); JU.face(a, "sad")
+    shiver(BR, a, nx["sad_beat"])
+    ccam(a, (IX + 2.5, -4.2, 1.8), (IX - 1.0, .8, .5), 30, fstop=2.6, loc2=(IX + 2.0, -3.6, 1.6), t2=nx["sick"])
+    a = st["fern_sorry"]; ccam(a, (IX + 1.2, -2.2, 1.5), None, 50, follow=FN, fz=1.6, fstop=1.8)
+    a = st["sad_beat"]; away(a, FN, JU); ccam(a, (IX - .6, -.5, .75), (IX - 1.1, 1.1, .55), 50, fstop=1.6); _lid(BR, a + 1.2, 0)
+    # ---- evening: everyone leaves for the lights... Juni stops
+    a = st["juni_go"]; lie(BR, a, False); away(a, BR)
+    tele(R, a, 1.6, -2.4, -20); tele(FN, a, .8, -2.8, -10); tele(JU, a, -.1, .3, 180); R.face(a, "happy"); FN.face(a, "happy")
+    JU.walk(a + .3, -.1, -1.6, 2.2, bounce=.05)
+    ccam(a, (-3.0, -7.0, 1.3), (.4, -1.2, .7), 32, fstop=2.6, loc2=(-2.4, -6.2, 1.1), t2=nx["juni_go"]); sfx(a + .3, "step")
+    a = st["juni_stop"]; JU.face(a, "determined"); tele(JU, a, -.1, -1.6, 20)
+    ccam(a, (-1.0, -3.3, .85), None, 42, follow=JU, fz=.8, fstop=1.6)
+    # ---- Juni runs to the clearing and gathers lanterns
+    a = st["juni_plan"]; away(a, R, FN); tele(JU, a, WX - 5, -6, -40); JU.face(a, "determined")
+    JU.walk(a + .2, WX - .6, -1.0, nx["juni_plan"] - a - 1.4, bounce=.1, steps_per_s=5)
+    ccam(a, (WX - 7.5, -9.5, 1.2), None, 32, follow=JU, fz=.5, fstop=2.2)
+    a = st["carry_beat"]; tele(JU, a, 4, -12, 150); JU.face(a, "determined")
+    JU.walk(a + .1, 2.2, -8.0, nx["carry_beat"] - a + 1.5, bounce=.06, steps_per_s=3)
+    ccam(a, (-1.0, -6.0, .6), (3.2, -10, .5), 36, fstop=2.2)
+    a = st["juni_trip"]; tele(JU, a, 1.4, -6.2, 160)
+    for tt, rx in ((a + 1.9, 0), (a + 2.2, -65), (a + 3.6, -65), (a + 4.3, 0)): kr(JU.rig, tt, (rx, 0, 0))
+    JU.face(a + 2.2, "sad"); JU.face(a + 4.0, "determined"); JU.walk(a + 4.6, .6, -3.6, nx["juni_trip"] - a - 4.6, bounce=.05); sfx(a + 2.2, "crunch")
+    ccam(a, (-.4, -3.8, .35), None, 40, follow=JU, fz=.5, fstop=1.8)
+    # ---- Bramble alone in the dim den
+    a = st["den_night"]; away(a, JU); tele(BR, a, *BED, 0); lie(BR, a); _lid(BR, a, 1); BR.face(a, "sad"); BR.look(a + .5, -25, 0)
+    ccam(a, (IX - 4.2, -3.0, 1.6), (IX - 1.4, .9, .5), 30, fstop=2.2, loc2=(IX - 3.4, -2.2, 1.3), t2=nx["den_night"])
+    a = st["bramble_whisper"]; ccam(a, (IX - .6, -.5, .75), (IX - 1.1, 1.1, .55), 50, fstop=1.6)
+    a = st["door_beat"]; tele(JU, a, IX + 3.6, -3.2, 140); JU.face(a, "happy"); JU.walk(a + .1, IX + .4, -.9, 2.0, bounce=.06, steps_per_s=4)
+    BR.look(a + .6, -5, -40); ccam(a, (IX - 2.2, -2.8, 1.0), (IX + 2.0, -2.0, .6), 34, fstop=2.0); sfx(a + .2, "step")
+    a = st["juni_arrive"]; tele(JU, a, IX - .3, .05, -30); JU.face(a, "laugh")
+    ccam(a, (IX - 1.3, -1.6, .85), None, 42, follow=JU, fz=.8, fstop=1.6); _lid(BR, a + 1.2, 0)
+    # ---- the lanterns go up
+    a = st["lights_on"]; ccam(a, (IX + 1.6, -3.4, .9), (IX - 1.4, 1.0, 1.9), 26, fstop=2.6, loc2=(IX + 1.2, -3.0, .8), t2=nx["lights_on"])
+    for j in range(10): sfx(a + .5 + j * .45, "pop") if j % 3 == 0 else None
+    JU.walk(a + .3, IX - .6, -.2, 3.0, bounce=.05); JU.face(a, "happy")
+    a = st["glow_beat"]; ccam(a, (IX - 4.0, -4.2, 2.4), (IX - 1.4, 1.0, 1.4), 28, fstop=3.2, loc2=(IX - 3.4, -3.6, 2.0), t2=nx["glow_beat"]); sfx(a, "chime")
+    a = st["bramble_open"]; lie(BR, a, False); tele(BR, a, IX - 1.5, .9, 10, z=.35); _lid(BR, a, 1); BR.face(a, "happy")
+    ccam(a, (IX - 1.0, -1.2, 1.25), None, 42, follow=BR, fz=1.05, fstop=1.6)
+    a = st["juni_answer"]; tele(JU, a, IX - .6, .3, 20); JU.face(a, "happy"); ccam(a, (IX + .1, -1.6, .85), None, 42, follow=JU, fz=.8, fstop=1.6)
+    # ---- the family comes home
+    a = st["family"]; tele(BR, a, *BED, -10); lie(BR, a); _lid(BR, a, 0); tele(JU, a, IX - .9, 1.0, 10); lie(JU, a); _lid(JU, a, 0)
+    tele(R, a, IX + 3.4, -3.0, 140); tele(FN, a, IX + 2.8, -3.5, 140); R.face(a, "happy"); FN.face(a, "happy")
+    R.walk(a + .3, IX + 1.0, -1.2, 3.0, bounce=.03); FN.walk(a + .3, IX + .4, -1.7, 3.0, bounce=.03)
+    ccam(a, (IX - 4.6, -4.6, 2.0), (IX - .6, .5, .8), 28, fstop=3.0, loc2=(IX - 4.0, -4.0, 1.8), t2=nx["family"])
+    a = st["ending"]; away(a, R, FN, BR, JU)
+    ccam(a, (3, -12, 2.0), (0, 1, 1.6), 28, fstop=5, loc2=(1, -15, 3.0), t2=END)
+    show(text("Rusty, Fern, Juniper & Bramble", (0, 5, 7.5), .8, (1, .85, .6), emit=1.0), st["end"] + .8, pop=.5)
+    for k, m in (("hook", "tender"), ("title", "cozy"), ("sick", "sad"), ("juni_stop", "hope"), ("juni_trip", "tense"), ("den_night", "sad"),
+                 ("lights_on", "hope"), ("bramble_open", "tender"), ("family", "cozy")):
+        mood(0 if k == "hook" else st[k], m)
+    breathe(list(C.values()), 0, END); alive(list(C.values()), 0, END); CUES["rich"] = True
+    CUES["amb"] = [[0, st["hook"], "fire"], [st["hook"], st["sick"], "wind"], [st["sick"], st["juni_go"], "fire"], [st["juni_go"], st["den_night"], "wind"],
+                   [st["den_night"], st["ending"], "fire"], [st["ending"], END, "wind"]]
+    for k in range(8): sfx(st["juni_plan"] + .4 + k * .4, "step")
+    for k in range(6): sfx(st["carry_beat"] + .3 + k * .5, "crunch")
+    sfx(st["sick"] + 1.0, "sniff"); sfx(st["cold_open"] + 2.5, "sniff")
+    CUES["rain"] = []
+    finish(END, "lights")
