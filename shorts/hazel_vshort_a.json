@@ -1,11 +1,57 @@
-{"long":"/tmp/claude-0/s/805711451866/scratchpad/hazel.mp4","bed":"/tmp/claude-0/s/805711451866/scratchpad/up06/bed.wav","dirs":{"a":"/tmp/claude-0/s/805711451866/scratchpad/up06v","b":"/tmp/claude-0/s/805711451866/scratchpad/up06w"},"voice":"bm_fable","speed":0.97,
-"segments":[
-{"src":50.7,"dir":"b","dur":2.0,"orig":true,"caption":"\"She can have my spot. I'm not that cold.\""},
-{"src":0.8,"say":"A tiny hedgehog was lost in the cold, calling for her mama.","text":"Lost. Alone. So cold."},
-{"src":33.1,"dir":"b","dur":4.1,"orig":true,"caption":"\"I can't find my mama... and it's so cold.\""},
-{"src":41.4,"say":"The fox cubs took her home. But their den was already full."},
-{"src":48.7,"say":"So the littlest cub gave up his own warm spot.","text":"He gave her his spot 🥹"},
-{"src":53.7,"dir":"b","dur":2.3,"orig":true,"caption":"\"There's always room... when you make room.\""},
-{"src":57.0,"say":"Did they find her mama? Full story on our channel. Subscribe!"}
-],
-"endcard":["Full story on our channel","Subscribe"]}
+{
+ "long": "/tmp/claude-0/s/805711451866/scratchpad/hazel.mp4",
+ "bed": "/tmp/claude-0/s/805711451866/scratchpad/up06/bed.wav",
+ "dirs": {
+  "a": "/tmp/claude-0/s/805711451866/scratchpad/up06v",
+  "b": "/tmp/claude-0/s/805711451866/scratchpad/up06w"
+ },
+ "voice": "bm_fable",
+ "speed": 0.97,
+ "segments": [
+  {
+   "src": 50.7,
+   "dir": "b",
+   "dur": 2.0,
+   "orig": true,
+   "caption": "\"She can have my spot. I'm not that cold.\""
+  },
+  {
+   "src": 0.8,
+   "say": "A tiny hedgehog was lost in the cold, calling for her mama.",
+   "text": "Lost. Alone. So cold."
+  },
+  {
+   "src": 33.1,
+   "dir": "b",
+   "dur": 4.1,
+   "orig": true,
+   "caption": "\"I can't find my mama... and it's so cold.\""
+  },
+  {
+   "src": 41.4,
+   "say": "The fox cubs took her home. But their den was already full."
+  },
+  {
+   "src": 48.7,
+   "say": "So the littlest cub gave up his own warm spot.",
+   "text": "He gave her his spot 🥹"
+  },
+  {
+   "src": 53.7,
+   "dir": "b",
+   "dur": 2.3,
+   "orig": true,
+   "caption": "\"There's always room... when you make room.\""
+  },
+  {
+   "src": 57.0,
+   "say": "Did they find her mama? Full story on our channel. Subscribe!"
+  }
+ ],
+ "endcard": [
+  "Full story on our channel",
+  "Subscribe"
+ ],
+ "uplika_media": "med_cf629c350571558c",
+ "status": "rendered and checked 2027-01-02 18:40 UTC; uploaded to Uplika storage; publish call waiting for approval"
+}
