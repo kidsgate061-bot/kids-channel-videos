@@ -58,3 +58,4 @@
 - 2027-01-01 21:55 UTC: Part 5 finished and checked (1:47, no dark shots, -25 dB), honest score 7.7; thumbnail made; files in Uplika storage. Posts through Windsor after 08:00 UTC Jan 2, public 15:00 UTC. Part 4 Shorts now rendering.
 - 2027-01-02 01:05 UTC: Part 4 Shorts A (28.2 s) and B (27.3 s) rendered and checked (no dark shots; B fades to a readable end card; -26 dB). In Uplika storage: A med_6109f56b603229aa, B med_ab5c6b8ad857dcff. Scheduling A hung on an approval prompt (session restarted); retrying.
 - 2027-01-02 02:18 UTC: Part 4 Shorts scheduled through Uplika. A post_4f7415d6ee067e75 (uploads 08:02, public 13:30 UTC), B post_ae460ba7051e1216 (uploads 08:06, public 16:00 UTC). Private with publishAt, not made for kids, both link Part 4.
+- 2027-01-02 07:41 UTC: morning review. Windsor data limit used up until 08:00 UTC; the Part 5 upload goes first at 08:01, then the numbers pull.
